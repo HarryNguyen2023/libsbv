@@ -1,6 +1,8 @@
 #ifndef SBV_LOG_H
 #define SBV_LOG_H
 
+#include "sbv_queue.h"
+
 #define SBV_LOG_MAX_LEN  (40)
 
 typedef enum {

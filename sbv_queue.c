@@ -4,8 +4,8 @@
 #include "sbv.h"
 #include "sbv_rtos.h"
 #include "sbv_task.h"
-#include "sbv_log.h"
 #include "sbv_queue.h"
+#include "sbv_log.h"
 
 sbv_rtos_queue_handle_t sbv_task_queues[SBV_TASK_MAX] = {0};
 

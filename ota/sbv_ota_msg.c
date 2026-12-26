@@ -19,19 +19,19 @@ sbv_ota_msg_hw_cb_t sbv_ota_msg_hw_cb = {
     .sbv_ota_rcv_data = NULL,
 #endif /* SBV_OTA_CAN */
 #ifdef SBV_OTA_UART
-    .sbv_ota_msg_send = sbv_uart_send_ota_data,
+    // .sbv_ota_msg_send = sbv_uart_send_ota_data,
     .sbv_ota_reg_cb   = sbv_uart_register_rx_cb,
-    .sbv_ota_rcv_data = sbv_uart_rx_rcv_data,
+    .sbv_ota_rcv_data = sbv_uart_rcv_data,
 #endif /* SBV_OTA_UART */
 };
 
 static int
 sbv_ota_msg_send (uint8_t *data, uint16_t length, uint16_t timeout_ms)
 {
-    if (sbv_ota_msg_hw_cb.sbv_ota_msg_send) {
-        // When sending OTA msg via UART, the first parameters will be ignored
-        return (sbv_ota_msg_hw_cb.sbv_ota_msg_send) (SBV_CAN_MSG_OTA, data, length, timeout_ms);
-    }
+    // if (sbv_ota_msg_hw_cb.sbv_ota_msg_send) {
+    //     // When sending OTA msg via UART, the first parameters will be ignored
+    //     return (sbv_ota_msg_hw_cb.sbv_ota_msg_send) (SBV_CAN_MSG_OTA, data, length, timeout_ms);
+    // }
 
     return SBV_ERROR;
 }

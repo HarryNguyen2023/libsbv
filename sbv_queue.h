@@ -14,7 +14,7 @@ typedef struct {
 } sbv_queue_msg_header_t __attribute__ ((packed));
 
 sbv_rtos_queue_handle_t
-sbv_queue_create (int length);
+sbv_queue_create (int length, int size);
 sbv_rtos_queue_handle_t
 sbv_get_task_queue (sbv_task_id_t task);
 int

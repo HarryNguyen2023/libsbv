@@ -4,10 +4,11 @@
 
 #include "sbv.h"
 #include "sbv_rtos.h"
+#include "sbv_task.h"
+#include "sbv_queue.h"
 #include "sbv_system.h"
 #include "sbv_log.h"
 #include "sbv_cqbuff.h"
-#include "sbv_task.h"
 #include "sbv_can.h"
 #include "sbv_uart.h"
 #include "sbv_debug.h"
@@ -46,7 +47,7 @@ extern sbv_i2c_handle_t hi2c1;
 /* Debug task's objects */
 extern sbv_uart_handle_t     huart1;
 extern sbv_uart_dma_handle_t hdma_usart1_rx;
-sbv_gpio_num_t               uart_pin[2] = {SBV_GPIO_NUM_17, SBV_GPIO_NUM_18};
+sbv_gpio_num_t               uart_pin[2] = {SBV_GPIO_NUM_3, SBV_GPIO_NUM_4};
 sbv_uart_instance_t          sbv_uart_1 = {0};
 
 /* CAN router task's object */
@@ -56,6 +57,37 @@ sbv_can_instance_t          sbv_can_instance;
 #ifdef ESP32xx_IDF
 sbv_ota_ipc_t               sbv_ota_queues;
 #endif /* ESP32xx_IDF */
+
+uint8_t
+sbv_task_is_valid_task_id (sbv_task_id_t task_id) {
+    return (task_id > SBV_TASK_UNKONWN && task_id < SBV_TASK_MAX);
+}
+
+char*
+sbv_task_get_name_from_id(sbv_task_id_t task_id) {
+    if (! sbv_task_is_valid_task_id(task_id)) {
+        return "";
+    }
+
+    return sbv_task_names[task_id];
+}
+
+sbv_task_id_t
+sbv_task_get_id_from_name(const char* task_name) {
+    sbv_task_id_t i;
+
+    if (task_name == NULL) {
+        return SBV_TASK_UNKONWN;
+    }
+
+    for (i = SBV_TASK_UNKONWN + 1; i < SBV_TASK_MAX; ++i) {
+        if (strcmp (sbv_task_names[i], task_name) == 0) {
+            return i;
+        }
+    }
+
+    return SBV_TASK_UNKONWN;
+}
 
 void sbv_led_init_blink (void);
 void sbv_task_init(void);
@@ -117,10 +149,10 @@ sbv_task_init(void)
     LOG_INFO ("SBV system starting up... !");
 
     sbv_rtos_task_create_static(sbv_task_debug_console_task, "debug", STACK_SIZE_BASE,
-                        NULL, 2, debug_stack, &sbv_debug_handle);
+                                NULL, 2, debug_stack, &sbv_debug_handle);
 #ifdef STM32F1xx
     sbv_rtos_task_create_static(sbv_task_balance_control, "balance_ctrl", STACK_SIZE_BASE * 4,
-                        NULL, 4, balance_crtl_stack, &sbv_balance_ctrl_handle);
+                                NULL, 4, balance_crtl_stack, &sbv_balance_ctrl_handle);
 #endif /* STM32F1xx */
     LOG_INFO ("SBV system has finished inialization!");
 }
@@ -168,6 +200,7 @@ sbv_task_balance_control(void *param)
 void
 sbv_task_debug_console_task(void *param)
 {
+    uint16_t rcv_size;
     uint32_t start_tick;
     uint16_t debug_streaming_delay_ms = 500;
     uint8_t uart_rcv_sampling_ms      = 10;
@@ -185,7 +218,7 @@ sbv_task_debug_console_task(void *param)
         // Check for UART reception new message
         while (sbv_rtos_get_tick() - start_tick < sbv_rtos_ms_to_tick(debug_streaming_delay_ms))
         {
-            sbv_uart_rx_rcv_data (&sbv_uart_1, NULL, 0, uart_rx_timeout_ms);
+            sbv_uart_rcv_data (&sbv_uart_1, NULL, 0, &rcv_size, uart_rx_timeout_ms);
 
             sbv_rtos_task_delay (sbv_rtos_ms_to_tick (uart_rcv_sampling_ms));
         }

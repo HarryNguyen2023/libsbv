@@ -388,7 +388,7 @@ sbv_debug_tx_encoder(void)
 
     sbv_control_balance_get_encoder (&(sbv_control_balance), tx_logging_buffer, SBV_DEBUG_TX_MAX_DATA_LEN);
 
-    sbv_uart_tx_send_data(sbv_debug_interface.uart_instance, (uint8_t*)tx_logging_buffer,
+    sbv_uart_send_data(sbv_debug_interface.uart_instance, (uint8_t*)tx_logging_buffer,
                           strlen(tx_logging_buffer), SBV_DEBUG_TX_TIMEOUT_MS);
 }
 
@@ -399,7 +399,7 @@ sbv_debug_tx_imu(void)
 
     sbv_control_balance_get_imu (&(sbv_control_balance), tx_logging_buffer, SBV_DEBUG_TX_MAX_DATA_LEN);
 
-    sbv_uart_tx_send_data(sbv_debug_interface.uart_instance, (uint8_t*)tx_logging_buffer,
+    sbv_uart_send_data(sbv_debug_interface.uart_instance, (uint8_t*)tx_logging_buffer,
                           strlen(tx_logging_buffer), SBV_DEBUG_TX_TIMEOUT_MS);
 }
 
@@ -434,7 +434,7 @@ sbv_debug_tx_pid(void)
     sbv_control_balance_get_pid (&(sbv_control_balance), pid,
                                 tx_logging_buffer, SBV_DEBUG_TX_MAX_DATA_LEN);
 
-    sbv_uart_tx_send_data(sbv_debug_interface.uart_instance, (uint8_t*)tx_logging_buffer,
+    sbv_uart_send_data(sbv_debug_interface.uart_instance, (uint8_t*)tx_logging_buffer,
                           strlen(tx_logging_buffer), SBV_DEBUG_TX_TIMEOUT_MS);
 }
 
