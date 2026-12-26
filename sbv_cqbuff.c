@@ -193,3 +193,11 @@ uint8_t* sbv_cqbuff_head(sbv_cqbuff *buff)
 
   return buff->buff + buff->head;
 }
+
+uint8_t* sbv_cqbuff_tail(sbv_cqbuff *buff)
+{
+  if (! buff || sbv_cqbuff_is_empty(buff))
+    return NULL;
+
+  return buff->buff + buff->rear;
+}

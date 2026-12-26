@@ -34,6 +34,7 @@
 #define SBV_RTOS_MAX_DELAY      portMAX_DELAY
 #define SBV_RTOS_FALSE          pdFALSE
 #define SBV_RTOS_TRUE           pdTRUE
+#define SBV_RTOS_PASS           pdPASS
 #define SBV_RTOS_MAX_DELAY_MS   (UINT32_MAX)
 
 typedef StackType_t             sbv_rtos_stack_type_t;
@@ -97,6 +98,9 @@ typedef StaticTask_t            sbv_rtos_static_task_t;
 
 #define sbv_rtos_start_task_scheduler()  \
         vTaskStartScheduler()
+
+#define sbv_rtos_get_task_name(N) \
+        pcTaskGetName(N)
 
 #define sbv_rtos_event_group_create()  \
         xEventGroupCreate()

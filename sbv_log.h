@@ -1,11 +1,31 @@
 #ifndef SBV_LOG_H
 #define SBV_LOG_H
 
-void sbv_log_printf(const char *format, ...);
+#define SBV_LOG_MAX_LEN  (40)
 
-#define LOG_INFO(fmt, ...)  sbv_log_printf("[INFO]  " fmt "\n", ##__VA_ARGS__)
-#define LOG_WARN(fmt, ...)  sbv_log_printf("[WARN]  " fmt "\n", ##__VA_ARGS__)
-#define LOG_ERROR(fmt, ...) sbv_log_printf("[ERROR] " fmt "\n", ##__VA_ARGS__)
-#define LOG_DEBUG(fmt, ...) sbv_log_printf("[DEBUG] " fmt "\n", ##__VA_ARGS__)
+typedef enum {
+    LOG_LEVEL_UNKNOWN,
+    LOG_LEVEL_DEBUG,
+    LOG_LEVEL_INFO,
+    LOG_LEVEL_WARN,
+    LOG_LEVEL_ERROR,
+    LOG_LEVEL_MAX
+} sbv_log_level_t;
+
+#define SBV_LOG_LEVEL_DEFAULT (LOG_LEVEL_WARN)
+
+typedef struct {
+    sbv_queue_msg_header_t  h;
+    sbv_log_level_t         level;
+    char                    msg[SBV_LOG_MAX_LEN];
+} sbv_log_msg_t __attribute__ ((packed));
+
+
+void sbv_log_printf(sbv_log_level_t level, const char *format, ...);
+
+#define LOG_DEBUG(fmt, ...) sbv_log_printf(LOG_LEVEL_DEBUG, fmt "\n", ##__VA_ARGS__)
+#define LOG_INFO(fmt, ...)  sbv_log_printf(LOG_LEVEL_INFO, fmt "\n", ##__VA_ARGS__)
+#define LOG_WARN(fmt, ...)  sbv_log_printf(LOG_LEVEL_WARN, fmt "\n", ##__VA_ARGS__)
+#define LOG_ERROR(fmt, ...) sbv_log_printf(LOG_LEVEL_ERROR, fmt "\n", ##__VA_ARGS__)
 
 #endif /* SBV_LOG_H */
