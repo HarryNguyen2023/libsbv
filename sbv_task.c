@@ -58,6 +58,19 @@ sbv_can_instance_t          sbv_can_instance;
 sbv_ota_ipc_t               sbv_ota_queues;
 #endif /* ESP32xx_IDF */
 
+char sbv_task_names[SBV_TASK_MAX][SBV_MAX_TASK_NAME_LEN] = {
+    "Unknown",
+    "Init",
+    "Logger",
+    "Telemetry",
+    "Sysmon",
+    "Control",
+    "OTA master",
+    "OTA slave",
+    "OTA update",
+    "Wifi"
+};
+
 uint8_t
 sbv_task_is_valid_task_id (sbv_task_id_t task_id) {
     return (task_id > SBV_TASK_UNKONWN && task_id < SBV_TASK_MAX);

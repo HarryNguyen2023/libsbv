@@ -2,6 +2,7 @@
 #define SBV_UART_H
 
 #include "sbv.h"
+#include "sbv_cqbuff.h"
 #include "sbv_gpio.h"
 
 typedef enum sbv_uart_baudrate_t

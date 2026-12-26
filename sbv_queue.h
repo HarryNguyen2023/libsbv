@@ -1,6 +1,9 @@
 #ifndef SBV_QUEUE_H
 #define SBV_QUEUE_H
 
+#include "sbv_task.h"
+#include "sbv_rtos.h"
+
 typedef enum {
     SBV_MSG_UNKNOWN,
     SBV_MSG_LOG,
