@@ -98,7 +98,6 @@ sbv_log_printf(sbv_log_level_t level, const char *format, ...) {
 
     // Filter the log level allowed by the client
     if (level < sbv_log_get_task_log_level(task_id)) {
-        LOG_DEBUG("Log level=%d skipped in task=%s", level, task_name);
         return;
     }
 
@@ -112,21 +111,18 @@ sbv_log_printf(sbv_log_level_t level, const char *format, ...) {
         return;
     }
 
-    log_msg.h.client = task_id;
-    log_msg.h.type   = SBV_MSG_LOG;
-    log_msg.h.length = length;
-    log_msg.level    = level;
-
     if (length >= SBV_LOG_MAX_LEN - 1) {
         length = SBV_LOG_MAX_LEN - 1;
         // Format the string msg if it is shortened
-        log_msg.msg[length - 2] = '\n';
-        log_msg.msg[length - 1] = '\0';
+        log_msg.msg[length - 1] = '\n';
+        log_msg.msg[length] = '\0';
     }
 
+    log_msg.h.client = task_id;
+    log_msg.h.type   = SBV_MSG_LOG;
+    log_msg.level    = level;
+    log_msg.h.length = length;
+
     // Send a non-blocking queue msg to logger task
-    ret = sbv_queue_send_msg_to_task (SBV_TASK_LOGGER, &log_msg, 0);
-    if (ret != SBV_OK) {
-        LOG_ERROR("Failed to send log msg from task=%s", task_name);
-    }
+    sbv_queue_send_msg_to_task (SBV_TASK_LOGGER, &log_msg, 0);
 }

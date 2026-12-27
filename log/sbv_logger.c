@@ -212,7 +212,7 @@ sbv_logger_format_msg(const sbv_log_msg_t* log_msg) {
         return SBV_ERROR;
     }
 
-    log_msg_size = ret;
+    log_msg_size = (ret > SBV_LOGGER_MAX_MSG_SIZE - 1) ? (SBV_LOGGER_MAX_MSG_SIZE - 1) : ret;
     return SBV_OK;
 }
 
