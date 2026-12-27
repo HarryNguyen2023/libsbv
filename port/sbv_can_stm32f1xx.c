@@ -16,16 +16,13 @@ struct sbv_can_instances_list_t sbv_can_instances_list = {0};
 
 /* Return the can instance that owns the given HAL can handle. */
 static sbv_can_instance_t*
-sbv_can_stm32f1xx_get_instance_by_handle (sbv_can_handle_t* can_handle)
-{
+sbv_can_stm32f1xx_get_instance_by_handle (sbv_can_handle_t* can_handle) {
     if (! can_handle)
         return NULL;
 
-    for (uint8_t i = 0; i < SBV_CAN_MAX_CHANNEL; ++i)
-    {
+    for (uint8_t i = 0; i < SBV_CAN_MAX_CHANNEL; ++i) {
         if (sbv_can_instances_list.list[i]
-            && sbv_can_instances_list.list[i]->can_handle == can_handle)
-        {
+            && sbv_can_instances_list.list[i]->can_handle == can_handle) {
            return sbv_can_instances_list.list[i];
         }
     }
@@ -35,15 +32,12 @@ sbv_can_stm32f1xx_get_instance_by_handle (sbv_can_handle_t* can_handle)
 
 /* Register a new can instance in the internal instance list. */
 static int
-sbv_can_stm32f1xx_add_instance_to_list (sbv_can_instance_t *can_instance)
-{
+sbv_can_stm32f1xx_add_instance_to_list (sbv_can_instance_t *can_instance) {
     if (! can_instance)
         return SBV_ERROR;
 
-    for (uint8_t i = 0; i < SBV_CAN_MAX_CHANNEL; ++i)
-    {
-        if (sbv_can_instances_list.list[i] == NULL)
-        {
+    for (uint8_t i = 0; i < SBV_CAN_MAX_CHANNEL; ++i) {
+        if (sbv_can_instances_list.list[i] == NULL) {
            sbv_can_instances_list.list[i] =  can_instance;
            return SBV_OK;
         }
@@ -53,8 +47,7 @@ sbv_can_stm32f1xx_add_instance_to_list (sbv_can_instance_t *can_instance)
 }
 
 void
-sbv_can_stm32f1xx_filter_init(sbv_can_handle_t *can_handle)
-{
+sbv_can_stm32f1xx_filter_init(sbv_can_handle_t *can_handle) {
     CAN_FilterTypeDef canfilterconfig;
 
     if (! can_handle)
@@ -76,8 +69,7 @@ sbv_can_stm32f1xx_filter_init(sbv_can_handle_t *can_handle)
 }
 
 static int
-sbv_can_stm32f1xx_callback_register(sbv_can_handle_t *can_handle)
-{
+sbv_can_stm32f1xx_callback_register(sbv_can_handle_t *can_handle) {
     int ret = SBV_OK;
 
     if (! can_handle)
@@ -89,8 +81,7 @@ sbv_can_stm32f1xx_callback_register(sbv_can_handle_t *can_handle)
 }
 
 static int
-sbv_can_stm32f1xx_callback_deregister(sbv_can_handle_t *can_handle)
-{
+sbv_can_stm32f1xx_callback_deregister(sbv_can_handle_t *can_handle) {
     int ret = SBV_OK;
 
     if (! can_handle)
@@ -103,13 +94,11 @@ sbv_can_stm32f1xx_callback_deregister(sbv_can_handle_t *can_handle)
 
 void
 sbv_can_stm32f1xx_init(sbv_can_instance_t *can_instance,
-                       sbv_can_handle_t *can_handle)
-{
+                       sbv_can_handle_t *can_handle) {
     if (! can_instance || ! can_handle)
         return;
 
-    if (sbv_can_stm32f1xx_add_instance_to_list (can_instance) != SBV_OK)
-    {
+    if (sbv_can_stm32f1xx_add_instance_to_list (can_instance) != SBV_OK) {
         LOG_ERROR ("Failed to add new CAN instance to list");
         return;
     }
@@ -129,8 +118,7 @@ sbv_can_stm32f1xx_init(sbv_can_instance_t *can_instance,
 }
 
 static int
-sbv_can_stm32f1xx_send_pkt(sbv_can_handle_t *can_handle, sbv_can_tx_pkt_t *can_pkt)
-{
+sbv_can_stm32f1xx_send_pkt(sbv_can_handle_t *can_handle, sbv_can_tx_pkt_t *can_pkt) {
     int ret = SBV_OK;
 
     if(! can_pkt)
@@ -153,8 +141,7 @@ sbv_can_stm32f1xx_send_pkt(sbv_can_handle_t *can_handle, sbv_can_tx_pkt_t *can_p
  *    3-bit    3-bit     5-bit   
  */
 uint32_t
-sbv_can_stm32f1xx_std_id_get (uint32_t msg_id)
-{
+sbv_can_stm32f1xx_std_id_get (uint32_t msg_id) {
     return ((SBV_CAN_STD_ID_BASE << SBV_CAN_STD_ID_BASE_OFFSET)
             | (msg_id << SBV_CAN_STD_ID_OFFSET)
             | (SBV_CAN_STD_ID_NODE_ID << SBV_CAN_STD_ID_NODE_ID_OFFSET));
@@ -163,8 +150,7 @@ sbv_can_stm32f1xx_std_id_get (uint32_t msg_id)
 static int
 sbv_can_stm32f1xx_header_format (sbv_can_tx_pkt_t *can_pkt,
                                 sbv_can_msg_type_t msg_type,
-                                uint8_t *data, uint16_t length)
-{
+                                uint8_t *data, uint16_t length) {
     uint32_t std_id;
     int sent_bytes;
 
@@ -174,8 +160,7 @@ sbv_can_stm32f1xx_header_format (sbv_can_tx_pkt_t *can_pkt,
     memset(can_pkt, 0, sizeof(sbv_can_tx_pkt_t));
 
     /* Fill the CAN header */
-    switch (msg_type)
-    {
+    switch (msg_type) {
     case SBV_CAN_MSG_TUNNING:
         std_id = SBV_CAN_STD_ID_TUNNING;
         break;
@@ -197,14 +182,12 @@ sbv_can_stm32f1xx_header_format (sbv_can_tx_pkt_t *can_pkt,
     can_pkt->sbv_can_header.IDE     = CAN_ID_STD;
     can_pkt->sbv_can_header.RTR     = CAN_RTR_DATA;
 
-    if(length <= SBV_CAN_DATA_MAX_SIZE)
-    {
+    if(length <= SBV_CAN_DATA_MAX_SIZE) {
         can_pkt->sbv_can_header.DLC = (length & 0xF);
         memcpy(can_pkt->sbv_can_data, data, length);
         sent_bytes                  = length;
     }
-    else
-    {
+    else {
         can_pkt->sbv_can_header.DLC = SBV_CAN_DATA_MAX_SIZE;
         memcpy(can_pkt->sbv_can_data, data, SBV_CAN_DATA_MAX_SIZE);
         sent_bytes                  = SBV_CAN_DATA_MAX_SIZE;
@@ -216,8 +199,7 @@ sbv_can_stm32f1xx_header_format (sbv_can_tx_pkt_t *can_pkt,
 int
 sbv_can_stm32f1xx_send_data(sbv_can_instance_t *can_instance,
                             sbv_can_msg_type_t msg_type,
-                            uint8_t *data, uint16_t length)
-{
+                            uint8_t *data, uint16_t length) {
     int ret = SBV_OK;
     uint8_t try_num = 0;
     uint16_t total_tx_bytes = 0, cur_tx_bytes = 0;
@@ -228,17 +210,14 @@ sbv_can_stm32f1xx_send_data(sbv_can_instance_t *can_instance,
         return SBV_ERROR;
     }
 
-    while (total_tx_bytes < length)
-    {
+    while (total_tx_bytes < length) {
         cur_tx_bytes = sbv_can_stm32f1xx_header_format(&can_tx_pkt, msg_type,
                                                         data + total_tx_bytes,
                                                         length - total_tx_bytes);
         ret = sbv_can_stm32f1xx_send_pkt(can_instance->can_handle, &can_tx_pkt);
-        if (ret != SBV_OK)
-        {
+        if (ret != SBV_OK) {
             LOG_ERROR ("Failed to send CAN data, retry num=%u", ++try_num);
-            if (try_num >= SBV_CAN_MAX_WRITE_RETRY)
-            {
+            if (try_num >= SBV_CAN_MAX_WRITE_RETRY) {
                 break;
             }
 
@@ -253,8 +232,7 @@ sbv_can_stm32f1xx_send_data(sbv_can_instance_t *can_instance,
 }
 
 void
-sbv_can_stm32f1xx_rx_hw_callback(sbv_can_handle_t *can_hanlde)
-{
+sbv_can_stm32f1xx_rx_hw_callback(sbv_can_handle_t *can_hanlde) {
     int ret;
     sbv_can_instance_t *can_instance = NULL;
     sbv_rtos_base_type_t xHigherPriorityTaskWoken = SBV_RTOS_FALSE;
@@ -263,8 +241,7 @@ sbv_can_stm32f1xx_rx_hw_callback(sbv_can_handle_t *can_hanlde)
     memset (&can_rx_packet, 0, sizeof(sbv_can_rx_pkt_t));
 
     can_instance = sbv_can_stm32f1xx_get_instance_by_handle (can_hanlde);
-    if (can_instance == NULL)
-    {
+    if (can_instance == NULL) {
         LOG_ERROR ("Failed to lookup for the CAN instance from the list");
         return;
     }
@@ -277,14 +254,12 @@ sbv_can_stm32f1xx_rx_hw_callback(sbv_can_handle_t *can_hanlde)
         return;
     }
 
-    if (can_instance->can_rcv_buf)
-    {
+    if (can_instance->can_rcv_buf) {
         sbv_cqbuff_write (can_instance->can_rcv_buf,
                           (unsigned char *)&can_rx_packet, sizeof(sbv_can_rx_pkt_t));
     }
 
-    if(can_instance->can_rx_notify_task != NULL)
-    {
+    if(can_instance->can_rx_notify_task != NULL) {
         sbv_rtos_notify_give_fromISR(can_instance->can_rx_notify_task,
                                      &xHigherPriorityTaskWoken);
         sbv_rtos_port_yield_fromISR(xHigherPriorityTaskWoken);
@@ -294,8 +269,7 @@ sbv_can_stm32f1xx_rx_hw_callback(sbv_can_handle_t *can_hanlde)
 uint16_t
 sbv_can_stm32f1xx_rcv_data (sbv_can_instance_t *can_instance,
                             uint8_t *rcv_buffer, uint16_t buffer_length,
-                            uint16_t rcv_timeout_ms)
-{
+                            uint16_t rcv_timeout_ms) {
     uint16_t rx_buffer_size;
     sbv_rtos_tick_type_t tick_to_wait;
 
@@ -306,8 +280,7 @@ sbv_can_stm32f1xx_rcv_data (sbv_can_instance_t *can_instance,
 
     tick_to_wait = sbv_rtos_ms_to_tick(rcv_timeout_ms);
 
-    if (can_instance->can_reg_callback == SBV_FALSE)
-    {
+    if (can_instance->can_reg_callback == SBV_FALSE) {
         sbv_can_stm32f1xx_callback_register (can_instance->can_handle);
         can_instance->can_reg_callback = SBV_TRUE;
     }

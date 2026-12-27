@@ -28,8 +28,7 @@ uint8_t sbv_mpu_cfg_buffer[SBV_MPU9250_CFG_MSG_SIZE];
 uint8_t sbv_mpu_rcv_buffer[SBV_MPU9250_RCV_MSG_SIZE];
 
 static void
-sbv_mpu9250_cfg_set(uint8_t reg, uint8_t data)
-{
+sbv_mpu9250_cfg_set(uint8_t reg, uint8_t data) {
     memset(sbv_mpu_cfg_buffer, 0, sizeof(sbv_mpu_cfg_buffer));
 
     sbv_mpu_cfg_buffer[0] = reg;
@@ -37,8 +36,7 @@ sbv_mpu9250_cfg_set(uint8_t reg, uint8_t data)
 }
 
 int
-sbv_mpu9250_init(sbv_i2c_instance_t *i2c_instance, sbv_i2c_handle_t *i2c_handle)
-{
+sbv_mpu9250_init(sbv_i2c_instance_t *i2c_instance, sbv_i2c_handle_t *i2c_handle) {
     int ret;
 
     if (!i2c_instance || ! i2c_handle)
@@ -89,20 +87,17 @@ sbv_mpu9250_init(sbv_i2c_instance_t *i2c_instance, sbv_i2c_handle_t *i2c_handle)
 }
 
 static int16_t
-sbv_mpu9250_read_raw16 (uint8_t high_byte, uint8_t low_byte)
-{
+sbv_mpu9250_read_raw16 (uint8_t high_byte, uint8_t low_byte) {
     return (int16_t)((high_byte << 8) | low_byte);
 }
 
 static void
 sbv_mpu9250_read_sensor(sbv_imu_gyroscope_t *gyro, sbv_imu_accelerometer_t *accel,
-                        uint8_t* sbv_i2c_rx_buffer, uint16_t sbv_i2c_rx_size)
-{
+                        uint8_t* sbv_i2c_rx_buffer, uint16_t sbv_i2c_rx_size) {
     if (!gyro || !accel || !sbv_i2c_rx_buffer)
         return;
 
-    if (sbv_i2c_rx_size < SBV_MPU9250_RCV_MSG_SIZE)
-    {
+    if (sbv_i2c_rx_size < SBV_MPU9250_RCV_MSG_SIZE) {
         LOG_ERROR ("Failed to recv MPU9250 data, rcv %u bytes, expected %u bytes",
                   sbv_i2c_rx_size, SBV_MPU9250_RCV_MSG_SIZE);
         return;
@@ -125,8 +120,7 @@ sbv_mpu9250_read_sensor(sbv_imu_gyroscope_t *gyro, sbv_imu_accelerometer_t *acce
 
 int
 sbv_mpu9250_read(sbv_i2c_instance_t *i2c_instance,
-                 sbv_imu_gyroscope_t *gyro, sbv_imu_accelerometer_t *accel)
-{
+                 sbv_imu_gyroscope_t *gyro, sbv_imu_accelerometer_t *accel) {
     int ret = SBV_OK, recv_byte = 0;
     uint8_t try_num = 0, read_reg;
 
@@ -135,8 +129,7 @@ sbv_mpu9250_read(sbv_i2c_instance_t *i2c_instance,
 
     read_reg = SBV_MPU9250_REG_ACCEL_XOUT_H;
     /* Start to read from the  SBV_MPU9250_REG_ACCEL_XOUT_H register */
-    while (try_num++ < SBV_MPU_9250_MAX_WRITE_TRY)
-    {
+    while (try_num++ < SBV_MPU_9250_MAX_WRITE_TRY) {
         
         ret = sbv_i2c_master_send_data(i2c_instance, SBV_MPU9250_I2C_ADDR, SBV_I2C_MSG_WRITE,
                                        &read_reg, 1, SBV_MPU9250_REQ_I2C_TIMEOUT);
@@ -145,8 +138,7 @@ sbv_mpu9250_read(sbv_i2c_instance_t *i2c_instance,
     }
 
     /* Fail to request data from MPU9250 */
-    if (try_num >= SBV_MPU_9250_MAX_WRITE_TRY)
-    {
+    if (try_num >= SBV_MPU_9250_MAX_WRITE_TRY) {
         LOG_ERROR ("Failed to send MPU9250 data read request");
         return SBV_ERROR;
     }
@@ -155,8 +147,7 @@ sbv_mpu9250_read(sbv_i2c_instance_t *i2c_instance,
     recv_byte = sbv_i2c_master_rcv_data (i2c_instance, SBV_MPU9250_I2C_ADDR,
                                         sbv_mpu_rcv_buffer, SBV_MPU9250_RCV_MSG_SIZE,
                                         SBV_MPU9250_RCV_I2C_TIMEOUT);
-    if (recv_byte <= 0)
-    {
+    if (recv_byte <= 0) {
         LOG_ERROR ("Failed to recv MPU9250 sensor data");
         return SBV_ERROR;
     }

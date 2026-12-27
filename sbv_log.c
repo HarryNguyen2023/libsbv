@@ -49,8 +49,7 @@ sbv_log_get_task_log_level (sbv_task_id_t task_id) {
 
 char*
 sbv_log_get_log_level_str(sbv_log_level_t level) {
-    switch (level)
-    {
+    switch (level) {
     case LOG_LEVEL_DEBUG:
         return "DEBUG";
     case LOG_LEVEL_INFO:

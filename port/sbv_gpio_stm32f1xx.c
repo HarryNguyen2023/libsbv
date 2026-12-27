@@ -4,8 +4,7 @@
 #include "sbv_gpio_stm32f1xx.h"
 #ifdef STM32F1xx
 void
-sbv_gpio_stm32f1xx_init (sbv_gpio_type_def *gpio_type, sbv_gpio_num_t gpio_num, sbv_gpio_mode_t gpio_mode)
-{
+sbv_gpio_stm32f1xx_init (sbv_gpio_type_def *gpio_type, sbv_gpio_num_t gpio_num, sbv_gpio_mode_t gpio_mode) {
     sbv_gpio_init_type_def gpio_init = {0};
 
     if (! gpio_type || gpio_num >= SBV_GPIO_NUM_MAX) {
@@ -38,8 +37,7 @@ sbv_gpio_stm32f1xx_init (sbv_gpio_type_def *gpio_type, sbv_gpio_num_t gpio_num, 
 }
 
 void
-sbv_gpio_stm32f1xx_set_pin_level (sbv_gpio_type_def *gpio_type, sbv_gpio_num_t gpio_num, sbv_gpio_pin_state_t pin_state)
-{
+sbv_gpio_stm32f1xx_set_pin_level (sbv_gpio_type_def *gpio_type, sbv_gpio_num_t gpio_num, sbv_gpio_pin_state_t pin_state) {
     if (! gpio_type || gpio_num >= SBV_GPIO_NUM_MAX) {
         LOG_ERROR ("Invalid GPIO input, GPIO number %u", gpio_num);
         return;
@@ -49,8 +47,7 @@ sbv_gpio_stm32f1xx_set_pin_level (sbv_gpio_type_def *gpio_type, sbv_gpio_num_t g
 }
 
 uint8_t
-sbv_gpio_stm32f1xx_read_pin (sbv_gpio_type_def *gpio_type, sbv_gpio_num_t gpio_num)
-{
+sbv_gpio_stm32f1xx_read_pin (sbv_gpio_type_def *gpio_type, sbv_gpio_num_t gpio_num) {
     if (! gpio_type || gpio_num >= SBV_GPIO_NUM_MAX) {
         LOG_ERROR ("Invalid GPIO input, GPIO number %u", gpio_num);
         return 2;
@@ -60,8 +57,7 @@ sbv_gpio_stm32f1xx_read_pin (sbv_gpio_type_def *gpio_type, sbv_gpio_num_t gpio_n
 }
 
 void
-sbv_gpio_stm32f1xx_toggle_pin(sbv_gpio_type_def *gpio_type, sbv_gpio_num_t gpio_num, uint16_t delay_ms)
-{
+sbv_gpio_stm32f1xx_toggle_pin(sbv_gpio_type_def *gpio_type, sbv_gpio_num_t gpio_num, uint16_t delay_ms) {
     sbv_rtos_tick_type_t delay_tick = sbv_rtos_ms_to_tick(delay_ms);
 
     if (! gpio_type || gpio_num >= SBV_GPIO_NUM_MAX) {

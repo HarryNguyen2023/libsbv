@@ -13,8 +13,7 @@ extern sbv_motor_t motor_left;
 extern sbv_motor_t motor_right;
 
 static void
-sbv_control_motor_speed_init(sbv_control_motor_speed_t* motor_speed)
-{
+sbv_control_motor_speed_init(sbv_control_motor_speed_t* motor_speed) {
     if(! motor_speed)
         return;
 
@@ -23,11 +22,9 @@ sbv_control_motor_speed_init(sbv_control_motor_speed_t* motor_speed)
      * the accuracy of the output value not the setlling time, thus we
      * mostly use PI controller to avoid noisy effect of the derivative
      */
-    if(motor_speed->name == SBV_MOTOR_LEFT)
-    {
+    if(motor_speed->name == SBV_MOTOR_LEFT) {
         motor_speed->motor = &motor_left;
-        if (motor_speed->motor == NULL)
-        {
+        if (motor_speed->motor == NULL) {
             /* LOG */
             return;
         }
@@ -35,11 +32,9 @@ sbv_control_motor_speed_init(sbv_control_motor_speed_t* motor_speed)
         sbv_pid_init(&motor_speed->motor_pid, motor_speed->motor->max_pwm, 0,
                      MOTOR_LEFT_PID_KP, MOTOR_LEFT_PID_KI, 0.0, MOTOR_PID_SAMPLING_TIME_MS);
     }
-    else if(motor_speed->name == SBV_MOTOR_RIGHT)
-    {
+    else if(motor_speed->name == SBV_MOTOR_RIGHT) {
         motor_speed->motor = &motor_right;
-        if (motor_speed->motor == NULL)
-        {
+        if (motor_speed->motor == NULL) {
             /* LOG */
             return;
         }
@@ -50,8 +45,7 @@ sbv_control_motor_speed_init(sbv_control_motor_speed_t* motor_speed)
 }
 
 void
-sbv_control_robot_speed_init(sbv_control_robot_speed_t *sbv_speed_ctrl, float wheel_diameter, float wheel_distance)
-{
+sbv_control_robot_speed_init(sbv_control_robot_speed_t *sbv_speed_ctrl, float wheel_diameter, float wheel_distance) {
     if(! sbv_speed_ctrl)
         return;
 
@@ -78,8 +72,7 @@ sbv_control_robot_speed_init(sbv_control_robot_speed_t *sbv_speed_ctrl, float wh
 }
 
 static void
-sbv_control_motor_speed_input_handle(sbv_control_motor_speed_t *motor_speed, float speed_rps)
-{
+sbv_control_motor_speed_input_handle(sbv_control_motor_speed_t *motor_speed, float speed_rps) {
     float motor_max_rps;
 
     if(! motor_speed || ! motor_speed->motor)
@@ -97,8 +90,7 @@ sbv_control_motor_speed_input_handle(sbv_control_motor_speed_t *motor_speed, flo
 }
 
 static void
-sbv_control_convert_motor_speed_target(sbv_control_robot_speed_t *sbv_speed_ctrl)
-{
+sbv_control_convert_motor_speed_target(sbv_control_robot_speed_t *sbv_speed_ctrl) {
     float motor_rps;
 
     if(!sbv_speed_ctrl)
@@ -116,8 +108,7 @@ sbv_control_convert_motor_speed_target(sbv_control_robot_speed_t *sbv_speed_ctrl
  * before convert them to pulse per control frame in motor speed PID control
 */
 void
-sbv_control_robot_set_speed_target(sbv_control_robot_speed_t *sbv_speed_ctrl, float speed)
-{
+sbv_control_robot_set_speed_target(sbv_control_robot_speed_t *sbv_speed_ctrl, float speed) {
     if(!sbv_speed_ctrl)
         return;
 
@@ -126,8 +117,7 @@ sbv_control_robot_set_speed_target(sbv_control_robot_speed_t *sbv_speed_ctrl, fl
 }
 
 static void
-sbv_control_convert_motor_twsit_target(sbv_control_robot_speed_t *sbv_speed_ctrl)
-{
+sbv_control_convert_motor_twsit_target(sbv_control_robot_speed_t *sbv_speed_ctrl) {
     if(! sbv_speed_ctrl || ! sbv_speed_ctrl->motor_left.motor)
         return;
 
@@ -144,8 +134,7 @@ sbv_control_convert_motor_twsit_target(sbv_control_robot_speed_t *sbv_speed_ctrl
  * before convert them to pulse per control frame in motor speed PID control
 */
 void
-sbv_control_robot_set_twist_target(sbv_control_robot_speed_t *sbv_speed_ctrl, float twsit)
-{
+sbv_control_robot_set_twist_target(sbv_control_robot_speed_t *sbv_speed_ctrl, float twsit) {
     if(!sbv_speed_ctrl)
         return;
 
@@ -154,8 +143,7 @@ sbv_control_robot_set_twist_target(sbv_control_robot_speed_t *sbv_speed_ctrl, fl
 }
 
 void
-sbv_control_robot_set_target(sbv_control_robot_speed_t *sbv_speed_ctrl, float speed, float twist)
-{
+sbv_control_robot_set_target(sbv_control_robot_speed_t *sbv_speed_ctrl, float speed, float twist) {
     if(!sbv_speed_ctrl)
         return;
 
@@ -164,8 +152,7 @@ sbv_control_robot_set_target(sbv_control_robot_speed_t *sbv_speed_ctrl, float sp
 }
 
 void
-sbv_control_robot_set_feed_forward(sbv_control_robot_speed_t *sbv_speed_ctrl, float feed_forward_ctrl)
-{
+sbv_control_robot_set_feed_forward(sbv_control_robot_speed_t *sbv_speed_ctrl, float feed_forward_ctrl) {
     if(!sbv_speed_ctrl)
         return;
 
@@ -173,8 +160,7 @@ sbv_control_robot_set_feed_forward(sbv_control_robot_speed_t *sbv_speed_ctrl, fl
 }
 
 static void
-sbv_control_motor_speed_update_test(sbv_control_motor_speed_t* motor_speed)
-{
+sbv_control_motor_speed_update_test(sbv_control_motor_speed_t* motor_speed) {
     if(! motor_speed || ! motor_speed->motor)
         return;
 
@@ -189,8 +175,7 @@ sbv_control_motor_speed_update_test(sbv_control_motor_speed_t* motor_speed)
 }
 
 void
-sbv_control_robot_speed_update_test(sbv_control_robot_speed_t *sbv_speed_ctrl)
-{
+sbv_control_robot_speed_update_test(sbv_control_robot_speed_t *sbv_speed_ctrl) {
     if(!sbv_speed_ctrl)
         return;
 
@@ -199,8 +184,7 @@ sbv_control_robot_speed_update_test(sbv_control_robot_speed_t *sbv_speed_ctrl)
 }
 
 static void
-sbv_control_motor_speed_update(sbv_control_motor_speed_t* motor_speed)
-{
+sbv_control_motor_speed_update(sbv_control_motor_speed_t* motor_speed) {
     if(! motor_speed || ! motor_speed->motor)
         return;
 
@@ -209,8 +193,7 @@ sbv_control_motor_speed_update(sbv_control_motor_speed_t* motor_speed)
 }
 
 void
-sbv_control_robot_speed_update(sbv_control_robot_speed_t *sbv_speed_ctrl)
-{
+sbv_control_robot_speed_update(sbv_control_robot_speed_t *sbv_speed_ctrl) {
     if(!sbv_speed_ctrl)
         return;
 
@@ -219,8 +202,7 @@ sbv_control_robot_speed_update(sbv_control_robot_speed_t *sbv_speed_ctrl)
 }
 
 void
-sbv_control_robot_twist_update_test(sbv_control_robot_speed_t *sbv_speed_ctrl)
-{
+sbv_control_robot_twist_update_test(sbv_control_robot_speed_t *sbv_speed_ctrl) {
     float wheel_diff_pulse_per_frame;
 
     if(! sbv_speed_ctrl || ! sbv_speed_ctrl->motor_right.motor || ! sbv_speed_ctrl->motor_left.motor)
@@ -241,8 +223,7 @@ sbv_control_robot_twist_update_test(sbv_control_robot_speed_t *sbv_speed_ctrl)
 }
 
 void
-sbv_control_robot_twist_update(sbv_control_robot_speed_t *sbv_speed_ctrl)
-{
+sbv_control_robot_twist_update(sbv_control_robot_speed_t *sbv_speed_ctrl) {
     float wheel_diff_pulse_per_frame;
 
     if(! sbv_speed_ctrl || ! sbv_speed_ctrl->motor_right.motor || ! sbv_speed_ctrl->motor_left.motor)
@@ -255,8 +236,7 @@ sbv_control_robot_twist_update(sbv_control_robot_speed_t *sbv_speed_ctrl)
 }
 
 void
-sbv_control_robot_speed_twist_update(sbv_control_robot_speed_t *sbv_speed_ctrl)
-{
+sbv_control_robot_speed_twist_update(sbv_control_robot_speed_t *sbv_speed_ctrl) {
     float left_motor_output, right_motor_output;
 
     if(!sbv_speed_ctrl)
@@ -279,8 +259,7 @@ sbv_control_robot_speed_twist_update(sbv_control_robot_speed_t *sbv_speed_ctrl)
 }
 
 uint16_t
-sbv_control_robot_speed_get_sampling_time_ms (sbv_control_robot_speed_t *sbv_speed_ctrl)
-{
+sbv_control_robot_speed_get_sampling_time_ms (sbv_control_robot_speed_t *sbv_speed_ctrl) {
     if (! sbv_speed_ctrl)
         return 0;
 

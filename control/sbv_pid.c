@@ -4,13 +4,11 @@
 
 void
 sbv_pid_init (sbv_pid_t *pid, float max_output, float min_output,
-              float Kp, float Ki, float Kd, uint16_t sampling_time_ms)
-{
+              float Kp, float Ki, float Kd, uint16_t sampling_time_ms) {
     if(! pid)
         return;
 
-    if (max_output <= min_output)
-    {
+    if (max_output <= min_output) {
         LOG_ERROR ("Invalid input, max output %.2f < min output %.2f", max_output, min_output);
         return;
     }
@@ -30,8 +28,7 @@ sbv_pid_init (sbv_pid_t *pid, float max_output, float min_output,
 }
 
 void
-sbv_pid_set_target (sbv_pid_t *pid, float target)
-{
+sbv_pid_set_target (sbv_pid_t *pid, float target) {
     if(! pid)
         return;
 
@@ -39,8 +36,7 @@ sbv_pid_set_target (sbv_pid_t *pid, float target)
 }
 
 void
-sbv_pid_set_gain (sbv_pid_t *pid, float Kp, float Ki, float Kd)
-{
+sbv_pid_set_gain (sbv_pid_t *pid, float Kp, float Ki, float Kd) {
     if(! pid)
         return;
 
@@ -50,8 +46,7 @@ sbv_pid_set_gain (sbv_pid_t *pid, float Kp, float Ki, float Kd)
 }
 
 void
-sbv_pid_reset (sbv_pid_t *pid)
-{
+sbv_pid_reset (sbv_pid_t *pid) {
     if(! pid)
         return;
 
@@ -63,8 +58,7 @@ sbv_pid_reset (sbv_pid_t *pid)
 }
 
 static void
-sbv_pid_anti_integral_windup (sbv_pid_t *pid, float pid_prop)
-{
+sbv_pid_anti_integral_windup (sbv_pid_t *pid, float pid_prop) {
     float lim_max_int, lim_min_int;
 
     if(! pid)
@@ -89,8 +83,7 @@ sbv_pid_anti_integral_windup (sbv_pid_t *pid, float pid_prop)
 }
 
 static inline void
-sbv_pid_output_limit (sbv_pid_t *pid)
-{
+sbv_pid_output_limit (sbv_pid_t *pid) {
     if(! pid)
         return;
 
@@ -101,8 +94,7 @@ sbv_pid_output_limit (sbv_pid_t *pid)
 }
 
 void
-sbv_pid_update_output (sbv_pid_t *pid, float feedback)
-{
+sbv_pid_update_output (sbv_pid_t *pid, float feedback) {
     float pid_prop, pid_drev;
 
     if(! pid)
@@ -125,8 +117,7 @@ sbv_pid_update_output (sbv_pid_t *pid, float feedback)
 }
 
 uint16_t
-sbv_pid_get_sampling_time_ms (sbv_pid_t *pid)
-{
+sbv_pid_get_sampling_time_ms (sbv_pid_t *pid) {
     if (! pid)
         return 0;
 

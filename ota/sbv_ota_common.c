@@ -18,14 +18,12 @@ extern CRC_HandleTypeDef hcrc;
 #endif /* SBV_HW_CRC */
 
 int
-sbv_ota_erase_flash_data (uint32_t page_addr, uint16_t pages_num)
-{
+sbv_ota_erase_flash_data (uint32_t page_addr, uint16_t pages_num) {
     return sbv_flash_erase_page (page_addr, pages_num);
 }
 
 int
-sbv_ota_write_flash_data (uint8_t *data, uint32_t data_length, uint32_t page_addr)
-{
+sbv_ota_write_flash_data (uint8_t *data, uint32_t data_length, uint32_t page_addr) {
     int ret = SBV_OK;
 
     if(! data || data_length == 0)
@@ -34,8 +32,7 @@ sbv_ota_write_flash_data (uint8_t *data, uint32_t data_length, uint32_t page_add
     data_length = (data_length % 2 == 0) ? data_length : data_length + 1;
 
     ret = sbv_flash_write_page(data, data_length, page_addr);
-    if(ret != SBV_OK)
-    {
+    if(ret != SBV_OK) {
         LOG_ERROR ("Failed to write page=%x with offset=%u to flash", page_addr, data_length);
         return ret;
     }
@@ -95,16 +92,14 @@ sbv_ota_cfg_commit(sbv_ota_general_cfg_t *c) {
     c->crc   = metadata_crc;
 
     ret = sbv_ota_erase_flash_data (SBV_OTA_CONFIG_FLASH_ADD, SBV_OTA_GEN_CFG_PAGES);
-    if (ret != SBV_OK)
-    {
+    if (ret != SBV_OK) {
         LOG_ERROR ("Failed to erase %u pages of Flash from addr=%x for OTA general config",
                     SBV_OTA_GEN_CFG_PAGES, SBV_OTA_CONFIG_FLASH_ADD);
         return SBV_ERROR;
     }
 
     ret = sbv_ota_write_flash_data((uint8_t *)c, sizeof(sbv_ota_general_cfg_t), SBV_OTA_CONFIG_FLASH_ADD);
-    if (ret != SBV_OK)
-    {
+    if (ret != SBV_OK) {
         LOG_ERROR ("Failed to write %u bytes to Flash from addr=%x for OTA general config",
                     sizeof(sbv_ota_general_cfg_t), SBV_OTA_CONFIG_FLASH_ADD);
         return SBV_ERROR;
@@ -114,8 +109,7 @@ sbv_ota_cfg_commit(sbv_ota_general_cfg_t *c) {
 }
 
 uint8_t
-sbv_ota_get_update_slot (sbv_ota_general_cfg_t* cfg)
-{
+sbv_ota_get_update_slot (sbv_ota_general_cfg_t* cfg) {
     uint8_t data_slot = SBV_OTA_INVALID_SLOT;
 
     if (! cfg)
@@ -132,8 +126,7 @@ sbv_ota_get_update_slot (sbv_ota_general_cfg_t* cfg)
 }
 
 uint8_t
-sbv_ota_get_active_slot (sbv_ota_general_cfg_t* cfg)
-{
+sbv_ota_get_active_slot (sbv_ota_general_cfg_t* cfg) {
     uint8_t data_slot = SBV_OTA_INVALID_SLOT;
 
      if (! cfg)
@@ -155,8 +148,7 @@ sbv_ota_get_active_slot (sbv_ota_general_cfg_t* cfg)
  * @retval uint8_t
  */
 uint8_t
-sbv_ota_get_available_slot_num (void)
-{
+sbv_ota_get_available_slot_num (void) {
     int ret;
 	uint8_t data_slot = SBV_OTA_INVALID_SLOT;
 	sbv_ota_general_cfg_t cfg;
@@ -169,10 +161,8 @@ sbv_ota_get_available_slot_num (void)
     }
 
 	/* Looking for the valid slot */
-	for(uint8_t i = 0; i < SBV_OTA_SLOT_NO; ++i)
-	{
-		if(cfg.slot_table[i].is_slot_active == SBV_FALSE)
-		{
+	for(uint8_t i = 0; i < SBV_OTA_SLOT_NO; ++i) {
+		if(cfg.slot_table[i].is_slot_active == SBV_FALSE) {
 			data_slot = i;
 			break;
 		}
@@ -187,8 +177,7 @@ sbv_ota_get_available_slot_num (void)
  * @retval int
  */
 int
-sbv_ota_get_current_fw_metadata (sbv_ota_fw_metadata_t* current_fw_medata)
-{
+sbv_ota_get_current_fw_metadata (sbv_ota_fw_metadata_t* current_fw_medata) {
     int i, found = SBV_FALSE, ret;
 	sbv_ota_general_cfg_t cfg;
 
@@ -202,10 +191,8 @@ sbv_ota_get_current_fw_metadata (sbv_ota_fw_metadata_t* current_fw_medata)
         return SBV_ERROR;
     }
 
-    for (i = 0; i < SBV_OTA_SLOT_NO; ++i)
-    {
-        if (cfg.slot_table[i].is_slot_active)
-        {
+    for (i = 0; i < SBV_OTA_SLOT_NO; ++i) {
+        if (cfg.slot_table[i].is_slot_active) {
             memcpy (current_fw_medata, &(cfg.slot_table[i].metadata), sizeof (sbv_ota_fw_metadata_t));
             found = SBV_TRUE;
             break;
@@ -225,8 +212,7 @@ sbv_ota_get_current_fw_metadata (sbv_ota_fw_metadata_t* current_fw_medata)
  * @retval uint32_t
  */
 uint32_t
-sbv_ota_calculate_crc (const uint8_t *buffer, const uint32_t buffer_length)
-{
+sbv_ota_calculate_crc (const uint8_t *buffer, const uint32_t buffer_length) {
 #ifdef SBV_HW_CRC
 #ifdef STM32F1xx
     return HAL_CRC_Calculate(&hcrc, buffer, buffer_length);
@@ -239,11 +225,9 @@ sbv_ota_calculate_crc (const uint8_t *buffer, const uint32_t buffer_length)
     if(!buffer || !buffer_length)
         return 0;
 
-    for (uint32_t i = 0; i < buffer_length; i++)
-    {
+    for (uint32_t i = 0; i < buffer_length; i++) {
         crc ^= *(buffer + i);
-        for (uint8_t j = 0; j < 32; j++)
-        {
+        for (uint8_t j = 0; j < 32; j++) {
             if (crc & 0x80000000)
                 crc = (crc << 1) ^ 0x04C11DB7;
             else
@@ -275,8 +259,7 @@ sbv_ota_img_crc (const uint8_t *img, uint32_t img_size) {
  * @retval int
  */
 int
-sbv_ota_fw_image_crc_validate (const uint32_t page_addr, const sbv_ota_fw_metadata_t fw_metadata)
-{
+sbv_ota_fw_image_crc_validate (const uint32_t page_addr, const sbv_ota_fw_metadata_t fw_metadata) {
     uint32_t fw_img_crc;
     const uint8_t *img;
 
@@ -297,14 +280,12 @@ sbv_ota_fw_image_crc_validate (const uint32_t page_addr, const sbv_ota_fw_metada
 }
 
 int
-sbv_ota_is_valid_page_addr(const uint32_t slot_pag_addr)
-{
+sbv_ota_is_valid_page_addr(const uint32_t slot_pag_addr) {
     return (slot_pag_addr == SBV_OTA_SLOT0_FLASH_ADD || slot_pag_addr == SBV_OTA_SLOT1_FLASH_ADD);
 }
 
 int
-sbv_ota_is_valid_fw_slot(uint16_t image_slot)
-{
+sbv_ota_is_valid_fw_slot(uint16_t image_slot) {
     return (image_slot < SBV_OTA_SLOT_NO && SBV_OTA_SLOT_NO != SBV_OTA_INVALID_SLOT);
 }
 
@@ -330,8 +311,7 @@ sbv_ota_send_system_msg (sbv_rtos_queue_handle_t queue, sbv_ota_system_msg_event
 }
 
 void
-sbv_ota_random_init_unique(void)
-{
+sbv_ota_random_init_unique(void) {
     uint32_t uid[3];
 
     sbv_system_get_uid(uid);
@@ -374,8 +354,7 @@ sbv_ota_seq_num_validate (uint16_t* curr_seq_num, uint16_t new_seq_num, uint16_t
 
 // Parse "A.B.CDEF" into structure
 uint8_t
-sbv_ota_fw_version_encode(char *str, sbv_ota_fw_version_t *ver)
-{
+sbv_ota_fw_version_encode(char *str, sbv_ota_fw_version_t *ver) {
     if (!str || !ver) return SBV_FALSE;
 
     snprintf (str, SBV_OTA_FW_VERSION_LENGTH, "%u.%u.%u", ver->major, ver->minor, ver->build);
@@ -384,8 +363,7 @@ sbv_ota_fw_version_encode(char *str, sbv_ota_fw_version_t *ver)
 
 // Parse "A.B.CDEF" into structure
 uint8_t
-sbv_ota_fw_version_decode(const char *str, sbv_ota_fw_version_t *ver)
-{
+sbv_ota_fw_version_decode(const char *str, sbv_ota_fw_version_t *ver) {
     if (!str || !ver) return SBV_FALSE;
 
     unsigned int a, b, c;
@@ -405,8 +383,7 @@ sbv_ota_fw_version_decode(const char *str, sbv_ota_fw_version_t *ver)
 //   < 0  if v1 is older than v2
 //   = 0  if equal
 int
-sbv_ota_fw_version_compare(const sbv_ota_fw_version_t *v1, const sbv_ota_fw_version_t *v2)
-{
+sbv_ota_fw_version_compare(const sbv_ota_fw_version_t *v1, const sbv_ota_fw_version_t *v2) {
     if (! v1 || ! v2) {
         return SBV_ERROR;
     }
@@ -425,8 +402,7 @@ sbv_ota_fw_version_compare(const sbv_ota_fw_version_t *v1, const sbv_ota_fw_vers
 
 char *
 sbv_ota_Update_status_to_string (sbv_ota_upd_status status) {
-    switch (status)
-    {
+    switch (status) {
     case SBV_OTA_UPD_SUCCESS:
         return "successful";
     case SBV_OTA_UDP_FAILED:

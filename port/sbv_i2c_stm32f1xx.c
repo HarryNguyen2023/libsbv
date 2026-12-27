@@ -21,16 +21,13 @@ struct sbv_i2c_instance_list_t sbv_i2c_instance_list = {0};
 
 /* Return the I2C instance that owns the given HAL I2C handle. */
 static sbv_i2c_instance_t*
-sbv_i2c_stm32f1xx_master_get_instance_by_handle (sbv_i2c_handle_t* i2c_handle)
-{
+sbv_i2c_stm32f1xx_master_get_instance_by_handle (sbv_i2c_handle_t* i2c_handle) {
     if (! i2c_handle)
         return NULL;
 
-    for (uint8_t i = 0; i < SBV_I2C_MAX_CHANNEL; ++i)
-    {
+    for (uint8_t i = 0; i < SBV_I2C_MAX_CHANNEL; ++i) {
         if (sbv_i2c_instance_list.list[i]
-            && sbv_i2c_instance_list.list[i]->i2c_handle == i2c_handle)
-        {
+            && sbv_i2c_instance_list.list[i]->i2c_handle == i2c_handle) {
            return sbv_i2c_instance_list.list[i];
         }
     }
@@ -40,15 +37,12 @@ sbv_i2c_stm32f1xx_master_get_instance_by_handle (sbv_i2c_handle_t* i2c_handle)
 
 /* Register a new I2C instance in the internal instance list. */
 static int
-sbv_i2c_stm32f1xx_master_add_instance_to_list (sbv_i2c_instance_t *i2c_instance)
-{
+sbv_i2c_stm32f1xx_master_add_instance_to_list (sbv_i2c_instance_t *i2c_instance) {
     if (! i2c_instance)
         return SBV_ERROR;
 
-    for (uint8_t i = 0; i < SBV_I2C_MAX_CHANNEL; ++i)
-    {
-        if (sbv_i2c_instance_list.list[i] == NULL)
-        {
+    for (uint8_t i = 0; i < SBV_I2C_MAX_CHANNEL; ++i) {
+        if (sbv_i2c_instance_list.list[i] == NULL) {
            sbv_i2c_instance_list.list[i] =  i2c_instance;
            return SBV_OK;
         }
@@ -61,13 +55,11 @@ sbv_i2c_stm32f1xx_master_add_instance_to_list (sbv_i2c_instance_t *i2c_instance)
 int
 sbv_i2c_stm32f1xx_master_init(sbv_i2c_instance_t *i2c_instance,
                               sbv_i2c_handle_t *i2c_handle,
-                              uint8_t slave_addr)
-{
+                              uint8_t slave_addr) {
     if(! i2c_instance || ! i2c_handle)
         return SBV_ERROR;
 
-    if (sbv_i2c_stm32f1xx_master_add_instance_to_list(i2c_instance) != SBV_OK)
-    {
+    if (sbv_i2c_stm32f1xx_master_add_instance_to_list(i2c_instance) != SBV_OK) {
         LOG_ERROR ("Failed to add new I2C instance to list");
         return SBV_ERROR;
     }
@@ -89,8 +81,7 @@ sbv_i2c_stm32f1xx_master_init(sbv_i2c_instance_t *i2c_instance,
 static int
 sbv_i2c_stm32f1xx_master_tx_send_pkt (sbv_i2c_handle_t* i2c_handle, uint8_t slave_add,
                                       sbv_i2c_msg_t msg_type, uint8_t* i2c_tx_data,
-                                      uint16_t i2c_tx_size, uint16_t timeout_ms)
-{
+                                      uint16_t i2c_tx_size, uint16_t timeout_ms) {
     if(! i2c_handle || ! i2c_tx_data)
         return SBV_ERROR;
 
@@ -102,8 +93,7 @@ sbv_i2c_stm32f1xx_master_tx_send_pkt (sbv_i2c_handle_t* i2c_handle, uint8_t slav
 int
 sbv_i2c_stm32f1xx_master_send_data (sbv_i2c_instance_t *i2c_instance, uint8_t slave_add,
                                     sbv_i2c_msg_t msg_type, uint8_t* i2c_tx_data,
-                                    uint16_t i2c_tx_size, uint16_t timeout_ms)
-{
+                                    uint16_t i2c_tx_size, uint16_t timeout_ms) {
     int ret = SBV_OK;
 
     if(! i2c_instance || ! i2c_tx_data)
@@ -119,8 +109,7 @@ sbv_i2c_stm32f1xx_master_send_data (sbv_i2c_instance_t *i2c_instance, uint8_t sl
 
 /* Handle the hardware RX-complete interrupt and notify the waiting task. */
 void
-sbv_i2c_stm32f1xx_rx_hw_callback(sbv_i2c_handle_t* i2c_handle)
-{
+sbv_i2c_stm32f1xx_rx_hw_callback(sbv_i2c_handle_t* i2c_handle) {
     sbv_i2c_instance_t *i2c_instance = NULL;
     sbv_rtos_base_type_t xHigherPriorityTaskWoken = SBV_RTOS_FALSE;
 
@@ -128,14 +117,12 @@ sbv_i2c_stm32f1xx_rx_hw_callback(sbv_i2c_handle_t* i2c_handle)
         return;
 
     i2c_instance = sbv_i2c_stm32f1xx_master_get_instance_by_handle (i2c_handle);
-    if (i2c_instance == NULL)
-    {
+    if (i2c_instance == NULL) {
         // LOG_ERROR ("Failed to get I2C instance from list");
         return;
     }
 
-    if(i2c_instance->i2c_rx_notify_task != NULL)
-    {
+    if(i2c_instance->i2c_rx_notify_task != NULL) {
         sbv_rtos_notify_give_fromISR(i2c_instance->i2c_rx_notify_task, &xHigherPriorityTaskWoken);
         sbv_rtos_port_yield_fromISR(xHigherPriorityTaskWoken);
     }
@@ -144,8 +131,7 @@ sbv_i2c_stm32f1xx_rx_hw_callback(sbv_i2c_handle_t* i2c_handle)
 /* Receive data from a slave using DMA and copy it into the caller buffer. */
 int
 sbv_i2c_stm32f1xx_master_rcv_data (sbv_i2c_instance_t *i2c_instance, uint8_t slave_add,
-                                   uint8_t received_buf[], uint16_t size, uint16_t timeout_ms)
-{
+                                   uint8_t received_buf[], uint16_t size, uint16_t timeout_ms) {
     sbv_rtos_tick_type_t tick_to_wait;
     uint32_t notify;
     int recv_size = 0, ret = SBV_OK;
@@ -165,16 +151,14 @@ sbv_i2c_stm32f1xx_master_rcv_data (sbv_i2c_instance_t *i2c_instance, uint8_t sla
     ret = HAL_I2C_Master_Receive_DMA(i2c_instance->i2c_handle,
                                     ((slave_add << 0x01) | SBV_I2C_MSG_READ),
                                     i2c_instance->i2c_rx_buffer, recv_size);
-    if (ret != SBV_OK)
-    {
+    if (ret != SBV_OK) {
         LOG_ERROR ("Failed to rcv %d bytes from I2C slave addr %x", recv_size, slave_add);
         SBV_I2C_RX_BUFFER_MUTEX_UNLOCK(i2c_instance);
         return SBV_ERROR;
     }
 
     notify = sbv_rtos_notify_take(SBV_RTOS_TRUE, tick_to_wait);
-    if (notify == 0)
-    {
+    if (notify == 0) {
         /* No notification is received after the timeout event */
         LOG_WARN ("No I2C RX interrupt notification is received after timeout");
 

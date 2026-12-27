@@ -102,8 +102,7 @@ sbv_ota_slave_fsm_fw_installer_tasks_process (void) {
 }
 
 void
-sbv_ota_slave_fsm_init (void* param)
-{
+sbv_ota_slave_fsm_init (void* param) {
     sbv_ota_ipc_t *ipc;
 
     memset(&sbv_ota_msg_slave_handler, 0, sizeof (sbv_ota_msg_slave_handler_t));
@@ -137,8 +136,7 @@ sbv_ota_slave_fsm_init (void* param)
 }
 
 void
-sbv_ota_slave_fsm_reset (void)
-{
+sbv_ota_slave_fsm_reset (void) {
     sbv_ota_msg_slave_handler.state             = SBV_OTA_STATE_IDLE;
     sbv_ota_msg_slave_handler.next_state        = SBV_OTA_STATE_START;
     sbv_ota_msg_slave_handler.is_updating       = SBV_FALSE;
@@ -182,12 +180,10 @@ sbv_ota_slave_fsm_get_next_state (void) {
 }
 
 void
-sbv_task_ota_update_fw_slave (void* param)
-{
+sbv_task_ota_update_fw_slave (void* param) {
     LOG_INFO ("OTA Slave FSM task is starting up...");
 
-    for(;;)
-    {
+    for(;;) {
         // Waiting for msg from Master FSM on Master device on every state
         // Blocking for receiving the cmd start msg from Master
         sbv_ota_slave_fsm_handle_state (NULL);
@@ -195,8 +191,7 @@ sbv_task_ota_update_fw_slave (void* param)
 }
 
 void
-sbv_ota_slave_fsm_handle_state (void *data)
-{
+sbv_ota_slave_fsm_handle_state (void *data) {
     int ret;
     sbv_ota_state_t current_state, next_state;
 
@@ -243,20 +238,17 @@ EXIT:
 
 
 int
-sbv_ota_slave_fsm_idle (sbv_ota_state_t current_state, void *data)
-{
+sbv_ota_slave_fsm_idle (sbv_ota_state_t current_state, void *data) {
     /* Do nothing */
     return SBV_OK;
 }
 
 int
-sbv_ota_slave_fsm_start (sbv_ota_state_t current_state, void *data)
-{
+sbv_ota_slave_fsm_start (sbv_ota_state_t current_state, void *data) {
     int ret;
     uint8_t resp_type;
 
-    if (current_state != SBV_OTA_STATE_IDLE)
-    {
+    if (current_state != SBV_OTA_STATE_IDLE) {
         LOG_ERROR ("Invalid current state %s is not IDLE, transitting back to IDLE",
                     sbv_ota_fsm_state_to_string(current_state));
         return SBV_ERROR;
@@ -291,14 +283,12 @@ sbv_ota_slave_fsm_start (sbv_ota_state_t current_state, void *data)
 }
 
 int
-sbv_ota_slave_fsm_header (sbv_ota_state_t current_state, void *data)
-{
+sbv_ota_slave_fsm_header (sbv_ota_state_t current_state, void *data) {
     int ret;
     uint8_t resp_type;
 
     if (current_state != SBV_OTA_STATE_START
-        || ! sbv_ota_slave_fsm_is_updating())
-    {
+        || ! sbv_ota_slave_fsm_is_updating()) {
         LOG_ERROR ("Invalid state transition, current state %s, \
                     required state START, is updating %s, transitting back to IDLE",
                     sbv_ota_fsm_state_to_string(current_state),
@@ -339,15 +329,13 @@ sbv_ota_slave_fsm_header (sbv_ota_state_t current_state, void *data)
 }
 
 int
-sbv_ota_slave_fsm_data (sbv_ota_state_t current_state, void *data)
-{
+sbv_ota_slave_fsm_data (sbv_ota_state_t current_state, void *data) {
     int ret;
     uint8_t resp_type;
     uint8_t* fw_image_head;
 
     if (current_state != SBV_OTA_STATE_HEADER
-        || ! sbv_ota_slave_fsm_is_updating())
-    {
+        || ! sbv_ota_slave_fsm_is_updating()) {
         LOG_ERROR ("Invalid state transition, current state %s, \
                     required state HEADER, is updating %s, transitting back to IDLE",
                     sbv_ota_fsm_state_to_string(current_state),
@@ -392,23 +380,20 @@ sbv_ota_slave_fsm_data (sbv_ota_state_t current_state, void *data)
 }
 
 int
-sbv_ota_slave_validate_rcv_fw_image_crc (void)
-{
+sbv_ota_slave_validate_rcv_fw_image_crc (void) {
     uint32_t real_fw_img_crc = sbv_ota_calculate_crc(sbv_ota_msg_slave_handler.fw_image,
                                                      sbv_ota_msg_slave_handler.current_rcv_image_size);
     return (real_fw_img_crc == sbv_ota_msg_slave_handler.new_fw_metadata.fw_crc);
 }
 
 int
-sbv_ota_slave_fsm_end (sbv_ota_state_t current_state, void *data)
-{
+sbv_ota_slave_fsm_end (sbv_ota_state_t current_state, void *data) {
     int ret;
     uint8_t resp_type;
     sbv_ota_upd_status upd_status;
 
     if (current_state != SBV_OTA_STATE_DATA
-        || ! sbv_ota_slave_fsm_is_updating())
-    {
+        || ! sbv_ota_slave_fsm_is_updating()) {
         LOG_ERROR ("Invalid state transition, current state %s, \
                     required state HEADER, is updating %s, transitting back to IDLE",
                     sbv_ota_fsm_state_to_string(current_state),
@@ -515,8 +500,7 @@ sbv_ota_slave_fsm_system_msg_handle (void) {
         return ret;
     }
 
-    switch (system_msg.event)
-    {
+    switch (system_msg.event) {
     case SBV_OTA_EVENT_ACK:
         LOG_DEBUG ("Rcv system msg ACK from fw installer task");
         return SBV_OK;

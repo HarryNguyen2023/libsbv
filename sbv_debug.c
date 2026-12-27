@@ -33,8 +33,7 @@ struct sbv_debug_interface_t {
 struct sbv_debug_interface_t sbv_debug_interface = {0};
 
 uint8_t
-sbv_debug_set_uart_interface (sbv_uart_instance_t *uart_instance)
-{
+sbv_debug_set_uart_interface (sbv_uart_instance_t *uart_instance) {
     if (! uart_instance)
         return SBV_ERROR;
 
@@ -55,15 +54,12 @@ sbv_debug_reset_command_handle(void);
  * Strip trailing characters introduces by console applications
  */
 static uint16_t
-sbv_debug_strip_line_ending (char *buffer, uint16_t len)
-{
-    while (len > 0)
-    {
+sbv_debug_strip_line_ending (char *buffer, uint16_t len) {
+    while (len > 0) {
         char trailing = buffer[len - 1];
 
         if (trailing == '\r' || trailing == '\n'
-            || trailing == ' ' || trailing == '\t')
-        {
+            || trailing == ' ' || trailing == '\t') {
             buffer[--len] = '\0';
             continue;
         }
@@ -75,8 +71,7 @@ sbv_debug_strip_line_ending (char *buffer, uint16_t len)
 }
 
 static int
-sbv_debug_break_command(char* rcv_buffer, uint16_t size)
-{
+sbv_debug_break_command(char* rcv_buffer, uint16_t size) {
     uint8_t i = 0, max_idx;
     char *token;
     char *saveptr;
@@ -89,10 +84,8 @@ sbv_debug_break_command(char* rcv_buffer, uint16_t size)
 
     token = strtok_r(rcv_buffer, " ", &saveptr);
 
-    while (token != NULL) 
-    {
-        if (strlen(token) > SBV_DEBUG_MAX_LEN_PER_SLOT)
-        {
+    while (token != NULL) {
+        if (strlen(token) > SBV_DEBUG_MAX_LEN_PER_SLOT) {
             LOG_ERROR ("Debug command length %d is larger then maximum allowable length per slot %d",
                        strlen(token), SBV_DEBUG_MAX_LEN_PER_SLOT);
             return SBV_ERROR;
@@ -110,8 +103,7 @@ sbv_debug_break_command(char* rcv_buffer, uint16_t size)
 }
 
 int
-sbv_debug_command_handle(uint8_t* rcv_buffer, const uint16_t size)
-{
+sbv_debug_command_handle(uint8_t* rcv_buffer, const uint16_t size) {
     uint8_t first_command, command_size;
 
     if(!rcv_buffer || size == 0)
@@ -127,22 +119,19 @@ sbv_debug_command_handle(uint8_t* rcv_buffer, const uint16_t size)
         return SBV_ERROR;
     }
 
-    if (sbv_debug_break_command(rx_command_buffer, command_size) != SBV_OK)
-    {
+    if (sbv_debug_break_command(rx_command_buffer, command_size) != SBV_OK) {
         sbv_tx_debug_command = SBV_DEBUG_TX_NONE;
         return SBV_ERROR;
     }
 
-    if((strlen(rcv_command[0]) != 1) || (strlen(rcv_command[1]) != 1))
-    {
+    if((strlen(rcv_command[0]) != 1) || (strlen(rcv_command[1]) != 1)) {
         sbv_tx_debug_command = SBV_DEBUG_TX_NONE;
         return SBV_ERROR;
     }
 
     first_command = rcv_command[0][0];
 
-    switch (first_command)
-    {
+    switch (first_command) {
     case SBV_SET_VALUE:
         sbv_debug_set_command_handle();
         break;
@@ -163,14 +152,12 @@ sbv_debug_command_handle(uint8_t* rcv_buffer, const uint16_t size)
 }
 
 static void
-sbv_debug_set_pid_gain(char pid)
-{
+sbv_debug_set_pid_gain(char pid) {
     char motor_name;
     float pid_gains[3];
     uint8_t i;
 
-    switch (pid)
-    {
+    switch (pid) {
     case SBV_STEERING_PID:
         /* Get 3 of the gains */
         for(i = 0; i < 3; ++i)
@@ -211,13 +198,11 @@ sbv_debug_set_pid_gain(char pid)
 }
 
 static void
-sbv_debug_set_pid_target(char pid)
-{
+sbv_debug_set_pid_target(char pid) {
     char motor_name;
     float pid_target;
 
-    switch (pid)
-    {
+    switch (pid) {
     case SBV_STEERING_PID:
         pid_target = strtof(rcv_command[3], NULL);
 
@@ -248,8 +233,7 @@ sbv_debug_set_pid_target(char pid)
 }
 
 static void
-sbv_debug_set_command_handle(void)
-{
+sbv_debug_set_command_handle(void) {
     char second_command, third_command;
 
     if((strlen(rcv_command[2]) != 1))
@@ -258,8 +242,7 @@ sbv_debug_set_command_handle(void)
     second_command  = rcv_command[1][0];
     third_command   = rcv_command[2][0];
 
-    switch (second_command)
-    {
+    switch (second_command) {
     case SBV_PID_GAIN:
         sbv_debug_set_pid_gain(third_command);
         break;
@@ -274,12 +257,10 @@ sbv_debug_set_command_handle(void)
 }
 
 static void
-sbv_debug_get_pid_command_handle(char pid)
-{
+sbv_debug_get_pid_command_handle(char pid) {
     char motor_name;
 
-    switch (pid)
-    {
+    switch (pid) {
     case SBV_STEERING_PID:
         sbv_tx_debug_command = SBV_DEBUG_TX_STEERING_PID;
         break;
@@ -303,14 +284,12 @@ sbv_debug_get_pid_command_handle(char pid)
 }
 
 static void
-sbv_debug_get_command_handle(void)
-{
+sbv_debug_get_command_handle(void) {
     char second_command, third_command;
 
     second_command = rcv_command[1][0]; 
 
-    switch (second_command)
-    {
+    switch (second_command) {
     case SBV_ENCODER:
         sbv_tx_debug_command = SBV_DEBUG_TX_ENCODER;
         break;
@@ -331,12 +310,10 @@ sbv_debug_get_command_handle(void)
 }
 
 static void
-sbv_debug_reset_pid_command_handle(char pid)
-{
+sbv_debug_reset_pid_command_handle(char pid) {
     char motor_name;
 
-    switch (pid)
-    {
+    switch (pid) {
     case SBV_STEERING_PID:
         sbv_control_balance_reset_steering_pid(&(sbv_control_balance));
         break;
@@ -359,14 +336,12 @@ sbv_debug_reset_pid_command_handle(char pid)
 }
 
 static void
-sbv_debug_reset_command_handle(void)
-{
+sbv_debug_reset_command_handle(void) {
     char second_command, third_command;
 
     second_command = rcv_command[1][0]; 
 
-    switch (second_command)
-    {
+    switch (second_command) {
     case SBV_ENCODER:
         sbv_control_balance_reset_encoder (&(sbv_control_balance));
         break;
@@ -382,8 +357,7 @@ sbv_debug_reset_command_handle(void)
 }
 
 static void
-sbv_debug_tx_encoder(void)
-{
+sbv_debug_tx_encoder(void) {
     memset(tx_logging_buffer, 0, sizeof(tx_logging_buffer));
 
     sbv_control_balance_get_encoder (&(sbv_control_balance), tx_logging_buffer, SBV_DEBUG_TX_MAX_DATA_LEN);
@@ -393,8 +367,7 @@ sbv_debug_tx_encoder(void)
 }
 
 static void
-sbv_debug_tx_imu(void)
-{
+sbv_debug_tx_imu(void) {
     memset(tx_logging_buffer, 0, sizeof(tx_logging_buffer));
 
     sbv_control_balance_get_imu (&(sbv_control_balance), tx_logging_buffer, SBV_DEBUG_TX_MAX_DATA_LEN);
@@ -404,14 +377,12 @@ sbv_debug_tx_imu(void)
 }
 
 static void
-sbv_debug_tx_pid(void)
-{
+sbv_debug_tx_pid(void) {
     sbv_pid_t *pid = NULL;
 
     memset(tx_logging_buffer, 0, sizeof(tx_logging_buffer));
 
-    switch (sbv_tx_debug_command)
-    {
+    switch (sbv_tx_debug_command) {
     case SBV_DEBUG_TX_STEERING_PID:
         pid = &(sbv_control_balance.sbv_control_speed.steering_pid);
         break;
@@ -439,10 +410,8 @@ sbv_debug_tx_pid(void)
 }
 
 void
-sbv_debug_tx_logging(void)
-{
-    switch (sbv_tx_debug_command)
-    {
+sbv_debug_tx_logging(void) {
+    switch (sbv_tx_debug_command) {
     case SBV_DEBUG_TX_ENCODER:
         sbv_debug_tx_encoder();
         break;

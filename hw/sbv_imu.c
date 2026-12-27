@@ -18,8 +18,7 @@
 
 int
 sbv_imu_init (sbv_i2c_instance_t *i2c_instance, sbv_i2c_handle_t *i2c_handle,
-              sbv_imu_instance_t *imu_instance, float sampling_time_ms)
-{
+              sbv_imu_instance_t *imu_instance, float sampling_time_ms) {
     int ret = SBV_OK;
 
     if(! i2c_instance || ! i2c_handle || ! imu_instance)
@@ -37,8 +36,7 @@ sbv_imu_init (sbv_i2c_instance_t *i2c_instance, sbv_i2c_handle_t *i2c_handle,
 
 #ifdef SBV_MPU9250
     ret = sbv_mpu9250_init(i2c_instance, i2c_handle);
-    if (ret != SBV_OK)
-    {
+    if (ret != SBV_OK) {
         LOG_ERROR ("Failed to initiate the MPU9250 module");
         return ret;
     }
@@ -48,32 +46,27 @@ sbv_imu_init (sbv_i2c_instance_t *i2c_instance, sbv_i2c_handle_t *i2c_handle,
 }
 
 static void
-sbv_imu_sensor_read (sbv_imu_gyroscope_t* gyro, sbv_imu_accelerometer_t* acc, sbv_imu_kalman_instance_t* angle)
-{
+sbv_imu_sensor_read (sbv_imu_gyroscope_t* gyro, sbv_imu_accelerometer_t* acc, sbv_imu_kalman_instance_t* angle) {
     if(!angle || !gyro || !acc)
         return;
 
-    if (angle->name == SBV_IMU_THETA)
-    {
+    if (angle->name == SBV_IMU_THETA) {
         angle->w = (gyro->y) * (-1.0f);
         angle->est_sensor = atan2f(acc->x, acc->z) * SBV_IMU_RAD_TO_DEG;
     }
-    else if(angle->name == SBV_IMU_PHI)
-    {
+    else if(angle->name == SBV_IMU_PHI) {
         angle->w = gyro->x;
         angle->est_sensor = atan2f(acc->y, acc->z) * SBV_IMU_RAD_TO_DEG;
     }
 }
 
 static inline float
-sbv_imu_sampling_time_to_sec (sbv_imu_instance_t *imu_instance)
-{
+sbv_imu_sampling_time_to_sec (sbv_imu_instance_t *imu_instance) {
     return imu_instance->sampling_time_ms * 0.001;
 }
 
 static void
-sbv_imu_kalman_update_angle (sbv_imu_instance_t *imu_instance, sbv_imu_kalman_instance_t* angle)
-{
+sbv_imu_kalman_update_angle (sbv_imu_instance_t *imu_instance, sbv_imu_kalman_instance_t* angle) {
     if(! angle || ! imu_instance)
         return;
 
@@ -86,8 +79,7 @@ sbv_imu_kalman_update_angle (sbv_imu_instance_t *imu_instance, sbv_imu_kalman_in
 }
 
 int
-sbv_imu_kalman_update (sbv_imu_instance_t *imu_instance)
-{
+sbv_imu_kalman_update (sbv_imu_instance_t *imu_instance) {
     int ret = SBV_OK;
 
     if(! imu_instance)
@@ -98,8 +90,7 @@ sbv_imu_kalman_update (sbv_imu_instance_t *imu_instance)
     ret = sbv_mpu9250_read (imu_instance->i2c_instance, 
                             &(imu_instance->sbv_imu_gyro),
                             &(imu_instance->sbv_imu_acc));
-    if (ret != SBV_OK)
-    {
+    if (ret != SBV_OK) {
         LOG_ERROR ("Failed to read MPU9250 sensor data for Kalman Update process");
         return ret;
     }

@@ -73,8 +73,7 @@ struct sbv_ota_fsm_cb_t sbv_ota_master_fsm_state[SBV_OTA_STATE_MAX][SBV_OTA_STAT
 };
 
 void
-sbv_ota_master_fsm_init (void *param)
-{
+sbv_ota_master_fsm_init (void *param) {
     sbv_ota_ipc_t *ipc;
 
     sbv_ota_random_init_unique ();
@@ -108,8 +107,7 @@ sbv_ota_master_fsm_init (void *param)
 }
 
 void
-sbv_ota_master_fsm_reset (void)
-{
+sbv_ota_master_fsm_reset (void) {
     LOG_WARN ("Resetting the OTA master FSM. aborting the update process...");
     sbv_ota_msg_master_handler.state        = SBV_OTA_STATE_IDLE;
     sbv_ota_msg_master_handler.next_state   = SBV_OTA_STATE_IDLE;
@@ -161,12 +159,10 @@ sbv_ota_master_fsm_get_next_state (void) {
 }
 
 void
-sbv_task_ota_update_fw_master (void* param)
-{
+sbv_task_ota_update_fw_master (void* param) {
     uint16_t delay_ms = 1000;
 
-    for(;;)
-    {
+    for(;;) {
         // Only when received trigger does the FSM start to run
         if (sbv_ota_master_fsm_is_updating_locked()) {
             sbv_ota_master_fsm_handle_state (NULL);
@@ -197,8 +193,7 @@ sbv_ota_master_fsm_handle_triggered (void) {
     }
 
     rcv_msg = (sbv_ota_system_msg_t *)(sbv_ota_msg_master_handler.data);
-    if (rcv_msg == NULL)
-    {
+    if (rcv_msg == NULL) {
         LOG_ERROR ("Empty OTA update process msg, no further processing");
         return;
     }
@@ -220,8 +215,7 @@ sbv_ota_master_fsm_handle_triggered (void) {
     }
 }
 
-void sbv_ota_master_fsm_handle_state (void *data)
-{
+void sbv_ota_master_fsm_handle_state (void *data) {
     sbv_ota_state_t current_state, next_state;
 
     sbv_rtos_mutex_lock (sbv_ota_msg_master_handler.mu);
@@ -234,8 +228,7 @@ void sbv_ota_master_fsm_handle_state (void *data)
               sbv_ota_fsm_state_to_string(sbv_ota_master_fsm_get_next_state()));
 
     if (next_state == SBV_OTA_STATE_IDLE
-        || sbv_ota_master_fsm_is_update_aborted())
-    {
+        || sbv_ota_master_fsm_is_update_aborted()) {
         sbv_ota_master_fsm_reset ();
         sbv_rtos_mutex_unlock (sbv_ota_msg_master_handler.mu);
         return;
@@ -248,19 +241,16 @@ void sbv_ota_master_fsm_handle_state (void *data)
     sbv_rtos_mutex_unlock (sbv_ota_msg_master_handler.mu);
 }
 
-int sbv_ota_master_fsm_idle (sbv_ota_state_t current_state, void *data)
-{
+int sbv_ota_master_fsm_idle (sbv_ota_state_t current_state, void *data) {
     /* Do nothing */
     return SBV_OK;
 }
 
-int sbv_ota_master_fsm_start (sbv_ota_state_t current_state, void *data)
-{
+int sbv_ota_master_fsm_start (sbv_ota_state_t current_state, void *data) {
     int ret = SBV_OK;
     uint8_t retry_time;
 
-    if (current_state != SBV_OTA_STATE_IDLE)
-    {
+    if (current_state != SBV_OTA_STATE_IDLE) {
         sbv_ota_msg_master_handler.next_state = SBV_OTA_STATE_IDLE;
         return SBV_ERROR;
     }
@@ -268,12 +258,10 @@ int sbv_ota_master_fsm_start (sbv_ota_state_t current_state, void *data)
     sbv_ota_msg_master_handler.seq_num = sbv_ota_get_random_seq_number ();
 
     retry_time = 0;
-    while (retry_time < sbv_ota_msg_master_handler.max_retry)
-    {
+    while (retry_time < sbv_ota_msg_master_handler.max_retry) {
         sbv_ota_msg_master_handler.is_ack = SBV_FALSE;
         ret = sbv_ota_msg_send_cmd (SBV_OTA_CMD_START, sbv_ota_msg_master_handler.seq_num, SBV_OTA_MASTER_MSG_TIMEOUT_MS);
-        if (ret < 0)
-        {
+        if (ret < 0) {
             LOG_ERROR ("Failed to send OTA cmd start packet to OTA slave FSM, retry num=%u", retry_time);
             retry_time++;
             continue;
@@ -281,8 +269,7 @@ int sbv_ota_master_fsm_start (sbv_ota_state_t current_state, void *data)
 
         /* This function will call the callback function for handling respose from peer */
         ret = sbv_ota_master_fsm_handle_resp (&sbv_ota_msg_master_handler, SBV_OTA_MASTER_MSG_TIMEOUT_MS);
-        if (ret != SBV_OK)
-        {
+        if (ret != SBV_OK) {
             LOG_ERROR ("Failed to get OTA response for cmd start packet from OTA slave FSM, retry num=%u", retry_time);
             retry_time++;
             continue;
@@ -304,14 +291,12 @@ int sbv_ota_master_fsm_start (sbv_ota_state_t current_state, void *data)
     return ret;
 }
 
-int sbv_ota_master_fsm_header (sbv_ota_state_t current_state, void *data)
-{
+int sbv_ota_master_fsm_header (sbv_ota_state_t current_state, void *data) {
     int ret = SBV_OK;
     uint8_t retry_time, *images;
     sbv_ota_fw_metadata_t data_info;
 
-    if (current_state != SBV_OTA_STATE_START)
-    {
+    if (current_state != SBV_OTA_STATE_START) {
         sbv_ota_msg_master_handler.next_state = SBV_OTA_STATE_IDLE;
         return SBV_ERROR;
     }
@@ -323,12 +308,10 @@ int sbv_ota_master_fsm_header (sbv_ota_state_t current_state, void *data)
     sbv_ota_msg_master_handler.seq_num += SBV_OTA_HEADER_PACKET_LEN;
 
     retry_time = 0;
-    while (retry_time < sbv_ota_msg_master_handler.max_retry)
-    {
+    while (retry_time < sbv_ota_msg_master_handler.max_retry) {
         sbv_ota_msg_master_handler.is_ack = SBV_FALSE;
         ret = sbv_ota_msg_send_data_header (images, &data_info, sbv_ota_msg_master_handler.seq_num, SBV_OTA_MASTER_MSG_TIMEOUT_MS);
-        if (ret < 0)
-        {
+        if (ret < 0) {
             LOG_ERROR ("Failed to send OTA header packet to OTA slave FSM, retry num=%u", retry_time);
             retry_time++;
             continue;
@@ -336,8 +319,7 @@ int sbv_ota_master_fsm_header (sbv_ota_state_t current_state, void *data)
 
         /* This function will call the callback function for handling respose from peer */
         ret = sbv_ota_master_fsm_handle_resp (&sbv_ota_msg_master_handler, SBV_OTA_MASTER_MSG_TIMEOUT_MS);
-        if (ret != SBV_OK)
-        {
+        if (ret != SBV_OK) {
             LOG_ERROR ("Failed to get OTA response for header packet from OTA slave FSM, retry num=%u", retry_time);
             retry_time++;
             continue;
@@ -359,14 +341,12 @@ int sbv_ota_master_fsm_header (sbv_ota_state_t current_state, void *data)
     return ret;
 }
 
-int sbv_ota_master_fsm_data (sbv_ota_state_t current_state, void *data)
-{
+int sbv_ota_master_fsm_data (sbv_ota_state_t current_state, void *data) {
     int ret = SBV_OK;
     uint8_t retry_time, *images;
     uint16_t image_length, chunk_length;
 
-    if (current_state != SBV_OTA_STATE_HEADER)
-    {
+    if (current_state != SBV_OTA_STATE_HEADER) {
         sbv_ota_msg_master_handler.next_state = SBV_OTA_STATE_IDLE;
         return SBV_ERROR;
     }
@@ -376,20 +356,17 @@ int sbv_ota_master_fsm_data (sbv_ota_state_t current_state, void *data)
     //
 
     retry_time = 0;
-    while (image_length > 0)
-    {
+    while (image_length > 0) {
         chunk_length = (image_length > SBV_OTA_DATA_MAX_SIZE) ? SBV_OTA_DATA_MAX_SIZE : image_length;
         image_length = (image_length > SBV_OTA_DATA_MAX_SIZE) ? (image_length - SBV_OTA_DATA_MAX_SIZE) : 0;
 
         sbv_ota_msg_master_handler.seq_num += chunk_length;
 
         retry_time   = 0;
-        while (retry_time < sbv_ota_msg_master_handler.max_retry)
-        {
+        while (retry_time < sbv_ota_msg_master_handler.max_retry) {
             sbv_ota_msg_master_handler.is_ack = SBV_FALSE;
             ret = sbv_ota_msg_send_data_frame (images, chunk_length, sbv_ota_msg_master_handler.seq_num, SBV_OTA_MASTER_MSG_TIMEOUT_MS);
-            if (ret < 0)
-            {
+            if (ret < 0) {
                 LOG_ERROR ("Failed to send OTA data packet to OTA slave FSM, retry num=%u", retry_time);
                 retry_time++;
                 continue;
@@ -397,8 +374,7 @@ int sbv_ota_master_fsm_data (sbv_ota_state_t current_state, void *data)
 
             /* This function will call the callback function for handling respose from peer */
             ret = sbv_ota_master_fsm_handle_resp (&sbv_ota_msg_master_handler, SBV_OTA_MASTER_MSG_TIMEOUT_MS);
-            if (ret != SBV_OK)
-            {
+            if (ret != SBV_OK) {
                 LOG_ERROR ("Failed to get OTA response for data packet from OTA slave FSM, retry num=%u", retry_time);
                 retry_time++;
                 continue;
@@ -424,13 +400,11 @@ int sbv_ota_master_fsm_data (sbv_ota_state_t current_state, void *data)
     return ret;
 }
 
-int sbv_ota_master_fsm_end (sbv_ota_state_t current_state, void *data)
-{
+int sbv_ota_master_fsm_end (sbv_ota_state_t current_state, void *data) {
     int ret = SBV_OK;
     uint8_t retry_time;
 
-    if (current_state != SBV_OTA_STATE_DATA)
-    {
+    if (current_state != SBV_OTA_STATE_DATA) {
         sbv_ota_msg_master_handler.next_state = SBV_OTA_STATE_IDLE;
         return SBV_ERROR;
     }
@@ -438,11 +412,9 @@ int sbv_ota_master_fsm_end (sbv_ota_state_t current_state, void *data)
     sbv_ota_msg_master_handler.seq_num += SBV_OTA_CMD_PACKET_LEN;
 
     retry_time = 0;
-    while (retry_time < sbv_ota_msg_master_handler.max_retry)
-    {
+    while (retry_time < sbv_ota_msg_master_handler.max_retry) {
         ret = sbv_ota_msg_send_cmd (SBV_OTA_CMD_END, sbv_ota_msg_master_handler.seq_num, SBV_OTA_MASTER_MSG_TIMEOUT_MS);
-        if (ret < 0)
-        {
+        if (ret < 0) {
             LOG_ERROR ("Failed to send OTA cmd end packet to OTA slave FSM, retry num=%u", retry_time);
             retry_time++;
             continue;
@@ -450,8 +422,7 @@ int sbv_ota_master_fsm_end (sbv_ota_state_t current_state, void *data)
 
         /* This function will call the callback function for handling respose from peer */
         ret = sbv_ota_master_fsm_handle_report (&sbv_ota_msg_master_handler, SBV_OTA_MASTER_END_MSG_TIMEOUT_MS);
-        if (ret != SBV_OK)
-        {
+        if (ret != SBV_OK) {
             LOG_ERROR ("Failed to get OTA report packet from OTA slave FSM, retry num=%u", retry_time);
             retry_time++;
             continue;
@@ -469,8 +440,7 @@ int sbv_ota_master_fsm_end (sbv_ota_state_t current_state, void *data)
 }
 
 int
-sbv_ota_master_fsm_handle_resp(void *param, uint32_t timeout_ms)
-{
+sbv_ota_master_fsm_handle_resp(void *param, uint32_t timeout_ms) {
     int ret;
     sbv_ota_resp_pkt_t resp_pkt;
     sbv_ota_msg_master_handler_t *master_handler;
@@ -514,8 +484,7 @@ sbv_ota_master_fsm_handle_resp(void *param, uint32_t timeout_ms)
 }
 
 int
-sbv_ota_master_fsm_handle_report(void *param, uint32_t timeout_ms)
-{
+sbv_ota_master_fsm_handle_report(void *param, uint32_t timeout_ms) {
     int ret;
     sbv_ota_report_pkt_t report_pkt;
     sbv_ota_msg_master_handler_t *master_handler;

@@ -23,8 +23,7 @@ struct sbv_uart_hw_cb_t sbv_uart_hw_cb = {
 
 int
 sbv_uart_init (sbv_uart_instance_t *uart_instance, sbv_uart_handle_t* uart_handle,
-               sbv_uart_dma_handle_t* uart_dma_handle, sbv_uart_baudrate_t baudrate, const sbv_gpio_num_t uart_pin[2])
-{
+               sbv_uart_dma_handle_t* uart_dma_handle, sbv_uart_baudrate_t baudrate, const sbv_gpio_num_t uart_pin[2]) {
     if (sbv_uart_hw_cb.sbv_uart_init)
         return (sbv_uart_hw_cb.sbv_uart_init) (uart_instance, uart_handle, uart_dma_handle, baudrate, uart_pin);
 
@@ -32,8 +31,7 @@ sbv_uart_init (sbv_uart_instance_t *uart_instance, sbv_uart_handle_t* uart_handl
 }
 
 int
-sbv_uart_deinit(sbv_uart_instance_t *uart_instance)
-{
+sbv_uart_deinit(sbv_uart_instance_t *uart_instance) {
     if (sbv_uart_hw_cb.sbv_uart_deinit)
         return (sbv_uart_hw_cb.sbv_uart_deinit) (uart_instance);
 
@@ -42,8 +40,7 @@ sbv_uart_deinit(sbv_uart_instance_t *uart_instance)
 
 int
 sbv_uart_send_data (sbv_uart_instance_t *uart_instance, uint8_t* data,
-                    uint16_t data_size, uint16_t timeout_ms)
-{
+                    uint16_t data_size, uint16_t timeout_ms) {
     if (sbv_uart_hw_cb.sbv_uart_send_data)
         return (sbv_uart_hw_cb.sbv_uart_send_data) (uart_instance, data,
                                                     data_size, timeout_ms);
@@ -54,8 +51,7 @@ sbv_uart_send_data (sbv_uart_instance_t *uart_instance, uint8_t* data,
 int
 sbv_uart_rcv_data (sbv_uart_instance_t* uart_instance,
                    uint8_t rcv_buffer[], uint16_t buffer_size,
-                   uint16_t* rcv_size, uint16_t timeout_ms)
-{
+                   uint16_t* rcv_size, uint16_t timeout_ms) {
     if (sbv_uart_hw_cb.sbv_uart_rcv_data)
         return (sbv_uart_hw_cb.sbv_uart_rcv_data) (uart_instance, rcv_buffer,
                                                    buffer_size, rcv_size, timeout_ms);
@@ -63,8 +59,7 @@ sbv_uart_rcv_data (sbv_uart_instance_t* uart_instance,
 }
 
 int
-sbv_uart_register_rx_cb (sbv_uart_instance_t *uart_instance, int (*uart_rx_cb)(uint8_t *, const uint16_t))
-{
+sbv_uart_register_rx_cb (sbv_uart_instance_t *uart_instance, int (*uart_rx_cb)(uint8_t *, const uint16_t)) {
     if (sbv_uart_hw_cb.sbv_uart_register_rx_cb)
         return (sbv_uart_hw_cb.sbv_uart_register_rx_cb) (uart_instance, uart_rx_cb);
 

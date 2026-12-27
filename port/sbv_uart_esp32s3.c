@@ -21,16 +21,13 @@ void sbv_uart_esp32s3_rx_hw_callback(void *arg);
 
 /* Return the UART instance that owns the given HAL UART handle. */
 static sbv_uart_instance_t*
-sbv_uart_esp32s3_get_instance_by_handle (sbv_uart_handle_t* uart_handle)
-{
+sbv_uart_esp32s3_get_instance_by_handle (sbv_uart_handle_t* uart_handle) {
     if (! uart_handle)
         return NULL;
 
-    for (uint8_t i = 0; i < SBV_UART_MAX_CHANNEL; ++i)
-    {
+    for (uint8_t i = 0; i < SBV_UART_MAX_CHANNEL; ++i) {
         if (sbv_uart_instances_list.list[i]
-            && sbv_uart_instances_list.list[i]->uart_handle == uart_handle)
-        {
+            && sbv_uart_instances_list.list[i]->uart_handle == uart_handle) {
            return sbv_uart_instances_list.list[i];
         }
     }
@@ -40,15 +37,12 @@ sbv_uart_esp32s3_get_instance_by_handle (sbv_uart_handle_t* uart_handle)
 
 /* Register a new UART instance in the internal instance list. */
 static int
-sbv_uart_esp32s3_add_instance_to_list (sbv_uart_instance_t *uart_instance)
-{
+sbv_uart_esp32s3_add_instance_to_list (sbv_uart_instance_t *uart_instance) {
     if (! uart_instance)
         return SBV_ERROR;
 
-    for (uint8_t i = 0; i < SBV_UART_MAX_CHANNEL; ++i)
-    {
-        if (sbv_uart_instances_list.list[i] == NULL)
-        {
+    for (uint8_t i = 0; i < SBV_UART_MAX_CHANNEL; ++i) {
+        if (sbv_uart_instances_list.list[i] == NULL) {
            sbv_uart_instances_list.list[i] =  uart_instance;
            return SBV_OK;
         }
@@ -58,8 +52,7 @@ sbv_uart_esp32s3_add_instance_to_list (sbv_uart_instance_t *uart_instance)
 }
 
 static void
-sbv_uart_esp32s3_set_config(sbv_uart_cfg_t *uart_cfg, sbv_uart_baudrate_t baudrate)
-{
+sbv_uart_esp32s3_set_config(sbv_uart_cfg_t *uart_cfg, sbv_uart_baudrate_t baudrate) {
     if(! uart_cfg)
         return;
 
@@ -73,13 +66,11 @@ sbv_uart_esp32s3_set_config(sbv_uart_cfg_t *uart_cfg, sbv_uart_baudrate_t baudra
 
 static int
 sbv_uart_esp32s3_instance_init (sbv_uart_instance_t *uart_instance, sbv_uart_handle_t* uart_handle,
-                                sbv_uart_dma_handle_t* uart_dma_handle, sbv_uart_baudrate_t baudrate)
-{
+                                sbv_uart_dma_handle_t* uart_dma_handle, sbv_uart_baudrate_t baudrate) {
     if(! uart_instance || ! uart_handle || ! uart_dma_handle)
         return SBV_ERROR;
 
-    if (sbv_uart_esp32s3_add_instance_to_list (uart_instance) != SBV_OK)
-    {
+    if (sbv_uart_esp32s3_add_instance_to_list (uart_instance) != SBV_OK) {
         LOG_ERROR ("UART instance reach limit, maxmium allowable is %u", SBV_UART_MAX_CHANNEL);
         return SBV_ERROR;
     }
@@ -102,8 +93,7 @@ sbv_uart_esp32s3_instance_init (sbv_uart_instance_t *uart_instance, sbv_uart_han
 int
 sbv_uart_esp32s3_init(sbv_uart_instance_t *uart_instance, sbv_uart_handle_t* uart_handle,
                       sbv_uart_dma_handle_t* uart_dma_handle, sbv_uart_baudrate_t baudrate,
-                      sbv_gpio_num_t uart_pin[2])
-{
+                      sbv_gpio_num_t uart_pin[2]) {
     sbv_uart_cfg_t uart_cfg;
     sbv_uart_intr_config_t uart_intr_cfg;
 
@@ -145,8 +135,7 @@ sbv_uart_esp32s3_deinit (sbv_uart_instance_t *uart_instance) {
 }
 
 static uint16_t
-sbv_uart_esp32s3_tx_send_pkt(sbv_uart_handle_t* uart_port, uint8_t* uart_tx_buffer, uint16_t uart_tx_size)
-{
+sbv_uart_esp32s3_tx_send_pkt(sbv_uart_handle_t* uart_port, uint8_t* uart_tx_buffer, uint16_t uart_tx_size) {
     int ret;
 
     if(! uart_port || ! uart_tx_buffer)
@@ -157,8 +146,7 @@ sbv_uart_esp32s3_tx_send_pkt(sbv_uart_handle_t* uart_port, uint8_t* uart_tx_buff
 
 int
 sbv_uart_esp32s3_send_data (sbv_uart_instance_t* uart_instance, uint8_t* uart_tx_data,
-                            uint16_t uart_tx_size, uint16_t timeout_ms)
-{
+                            uint16_t uart_tx_size, uint16_t timeout_ms) {
     uint8_t try_num = 0;
     uint16_t total_tx_len = 0;
     int cur_tx_len = 0;
@@ -170,18 +158,15 @@ sbv_uart_esp32s3_send_data (sbv_uart_instance_t* uart_instance, uint8_t* uart_tx
 
     // SBV_UART_MUTEX_LOCK (uart_instance);
 
-    while (total_tx_len < uart_tx_size)
-    {
+    while (total_tx_len < uart_tx_size) {
         cur_tx_len = sbv_uart_esp32s3_tx_send_pkt (uart_instance->uart_handle,
                                                    uart_tx_data + total_tx_len,
                                                    uart_tx_size - total_tx_len);
-        if (cur_tx_len <= 0)
-        {
+        if (cur_tx_len <= 0) {
             LOG_ERROR ("Fail to send UART data on port %u, retry num=%d",
                        *(uart_instance->uart_handle), ++try_num);
 
-            if (try_num >= SBV_UART_MAX_WRITE_TRY)
-            {
+            if (try_num >= SBV_UART_MAX_WRITE_TRY) {
                 // SBV_UART_MUTEX_UNLOCK (uart_instance);
                 return total_tx_len;
             }
@@ -200,8 +185,7 @@ sbv_uart_esp32s3_send_data (sbv_uart_instance_t* uart_instance, uint8_t* uart_tx
 int
 sbv_uart_esp32s3_rcv_data (sbv_uart_instance_t* uart_instance,
                            uint8_t recv_buff[], uint16_t size,
-                           uint16_t timeout_ms)
-{
+                           uint16_t timeout_ms) {
     int read_bytes;
     sbv_rtos_tick_type_t tick_to_wait;
 
@@ -232,8 +216,7 @@ sbv_uart_esp32s3_rcv_data (sbv_uart_instance_t* uart_instance,
 
 int
 sbv_uart_esp32s3_register_rx_cb (sbv_uart_instance_t* uart_instance,
-                                 int (*uart_rx_cb)(uint8_t *, const uint16_t))
-{
+                                 int (*uart_rx_cb)(uint8_t *, const uint16_t)) {
     if (! uart_rx_cb || ! uart_instance) {
         LOG_ERROR ("Invalid input, failed to register UART receive cb");
         return SBV_ERROR;

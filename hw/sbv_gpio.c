@@ -17,28 +17,24 @@ struct sbv_gpio_hw_cb sbv_gpio_hw =
 #endif /* STM32F1xx */
 };
 
-void sbv_gpio_init (void *gpio_type, sbv_gpio_num_t gpio_num, sbv_gpio_mode_t gpio_mode)
-{
+void sbv_gpio_init (void *gpio_type, sbv_gpio_num_t gpio_num, sbv_gpio_mode_t gpio_mode) {
     if (sbv_gpio_hw.sbv_gpio_init)
         (sbv_gpio_hw.sbv_gpio_init) (gpio_type, gpio_num, gpio_mode);
 }
 
-void sbv_gpio_set_pin (void *gpio_type, sbv_gpio_num_t gpio_num, sbv_gpio_pin_state_t pin_state)
-{
+void sbv_gpio_set_pin (void *gpio_type, sbv_gpio_num_t gpio_num, sbv_gpio_pin_state_t pin_state) {
     if (sbv_gpio_hw.sbv_gpio_set_pin)
         (sbv_gpio_hw.sbv_gpio_set_pin) (gpio_type, gpio_num, pin_state);
 }
 
-uint8_t sbv_gpio_read_pin (void *gpio_type, sbv_gpio_num_t gpio_num)
-{
+uint8_t sbv_gpio_read_pin (void *gpio_type, sbv_gpio_num_t gpio_num) {
     if (sbv_gpio_hw.sbv_gpio_read_pin)
         return (sbv_gpio_hw.sbv_gpio_read_pin) (gpio_type, gpio_num);
 
     return 2;
 }
 
-void sbv_gpio_toggle_pin (void *gpio_type, sbv_gpio_num_t gpio_num, uint16_t delay_ms)
-{
+void sbv_gpio_toggle_pin (void *gpio_type, sbv_gpio_num_t gpio_num, uint16_t delay_ms) {
     if (sbv_gpio_hw.sbv_gpio_toggle_pin)
         (sbv_gpio_hw.sbv_gpio_toggle_pin) (gpio_type, gpio_num, delay_ms);
 }

@@ -12,8 +12,7 @@ struct sbv_flash_hw_cb_t sbv_flash_hw_cb = {
 };
 
 int
-sbv_flash_erase_page(uint32_t page_addr, uint16_t pages_num)
-{
+sbv_flash_erase_page(uint32_t page_addr, uint16_t pages_num) {
     if (sbv_flash_hw_cb.sbv_flash_erase_page) {
         return (sbv_flash_hw_cb.sbv_flash_erase_page) (page_addr, pages_num);
     }
@@ -22,8 +21,7 @@ sbv_flash_erase_page(uint32_t page_addr, uint16_t pages_num)
 }
 
 int
-sbv_flash_write_page (uint8_t *data, uint32_t data_length, uint32_t page_addr)
-{
+sbv_flash_write_page (uint8_t *data, uint32_t data_length, uint32_t page_addr) {
     if (sbv_flash_hw_cb.sbv_flash_write_page) {
         return (sbv_flash_hw_cb.sbv_flash_write_page) (data, data_length, page_addr);
     }

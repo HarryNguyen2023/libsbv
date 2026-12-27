@@ -41,8 +41,7 @@ sbv_ota_ipc_queue_init (sbv_ota_ipc_t *ipc, uint8_t is_master) {
 }
 
 void
-sbv_ota_update_init(void *param)
-{
+sbv_ota_update_init(void *param) {
     sbv_ota_ipc_t *ipc;
 
     memset (&sbv_ota_installer, 0, sizeof (sbv_ota_installer_t));
@@ -70,26 +69,22 @@ sbv_ota_update_init(void *param)
 }
 
 uint8_t
-sbv_ota_is_update_enable (void)
-{
+sbv_ota_is_update_enable (void) {
     return sbv_ota_installer.is_update_enable;
 }
 
 void
-sbv_ota_set_update_enable (uint8_t is_update_enable)
-{
+sbv_ota_set_update_enable (uint8_t is_update_enable) {
     sbv_ota_installer.is_update_enable = is_update_enable;
 }
 
 uint8_t
-sbv_ota_is_updating (void)
-{
+sbv_ota_is_updating (void) {
     return sbv_ota_installer.is_updating;
 }
 
 uint8_t
-sbv_ota_is_updating_locked (void)
-{
+sbv_ota_is_updating_locked (void) {
     uint8_t updating;
 
     sbv_rtos_mutex_lock(sbv_ota_installer.mutex);
@@ -102,8 +97,7 @@ sbv_ota_is_updating_locked (void)
 }
 
 void
-sbv_ota_set_update_status (uint8_t is_updating)
-{
+sbv_ota_set_update_status (uint8_t is_updating) {
     sbv_ota_installer.is_updating = is_updating;
 }
 
@@ -119,8 +113,7 @@ sbv_ota_send_system_msg_abort (sbv_rtos_queue_handle_t queue, uint16_t timeout_m
 }
 
 void
-sbv_ota_abort_fw_update (void)
-{
+sbv_ota_abort_fw_update (void) {
     LOG_INFO ("Aborting OTA fw installer process...");
 
     sbv_rtos_mutex_lock(sbv_ota_installer.mutex);
@@ -144,13 +137,11 @@ sbv_ota_abort_fw_update (void)
 }
 
 int
-sbv_ota_save_fw_img_cfg (uint16_t image_slot, sbv_ota_fw_metadata_t* slot_metadata, int is_image_valid)
-{
+sbv_ota_save_fw_img_cfg (uint16_t image_slot, sbv_ota_fw_metadata_t* slot_metadata, int is_image_valid) {
     int ret;
 	sbv_ota_general_cfg_t cfg;
 
-    if (! sbv_ota_is_valid_fw_slot (image_slot) || slot_metadata == NULL)
-    {
+    if (! sbv_ota_is_valid_fw_slot (image_slot) || slot_metadata == NULL) {
         LOG_ERROR ("Invalid OTA image slot %u", image_slot);
         return SBV_ERROR;
     }
@@ -162,16 +153,14 @@ sbv_ota_save_fw_img_cfg (uint16_t image_slot, sbv_ota_fw_metadata_t* slot_metada
         return SBV_ERROR;
     }
 
-    if (is_image_valid)
-    {
+    if (is_image_valid) {
         cfg.reboot_reason                         = SBV_OTA_NEW_UPDATE_BOOT;
         cfg.slot_table[image_slot].is_slot_active = SBV_FALSE;
         cfg.slot_table[image_slot].is_slot_valid  = SBV_TRUE;
         cfg.slot_table[image_slot].is_slot_update = SBV_TRUE;
         memcpy (&(cfg.slot_table[image_slot].metadata), slot_metadata, sizeof (sbv_ota_fw_metadata_t));
     }
-    else
-    {
+    else {
         cfg.reboot_reason                         = SBV_OTA_POWER_UP_BOOT;
         cfg.slot_table[image_slot].is_slot_active = SBV_FALSE;
         cfg.slot_table[image_slot].is_slot_valid  = SBV_FALSE;
@@ -180,8 +169,7 @@ sbv_ota_save_fw_img_cfg (uint16_t image_slot, sbv_ota_fw_metadata_t* slot_metada
     }
 
     ret = sbv_ota_cfg_commit (&cfg);
-    if (ret != SBV_OK)
-    {
+    if (ret != SBV_OK) {
         LOG_ERROR ("Failed to commit new OTA configuration data");
         return SBV_ERROR;
     }
@@ -191,8 +179,7 @@ sbv_ota_save_fw_img_cfg (uint16_t image_slot, sbv_ota_fw_metadata_t* slot_metada
 
 int
 sbv_ota_fw_metadata_validate (sbv_ota_fw_metadata_t *fw_metadata,
-                              uint32_t* slot_pag_add, uint8_t* inactive_slot)
-{
+                              uint32_t* slot_pag_add, uint8_t* inactive_slot) {
     int ret, cmp_version, cmp_timestampt;
     sbv_ota_fw_metadata_t current_fw_metadata;
     sbv_ota_fw_version_t current_ver, new_ver;
@@ -207,16 +194,14 @@ sbv_ota_fw_metadata_validate (sbv_ota_fw_metadata_t *fw_metadata,
 
     // Check if the new firmware size is larger the allowable size of A/B partition
     // to avoid the firmware overload attack
-    if (fw_metadata->fw_size == 0 || fw_metadata->fw_size > SBV_OTA_SLOT_MAX_SIZE)
-    {
+    if (fw_metadata->fw_size == 0 || fw_metadata->fw_size > SBV_OTA_SLOT_MAX_SIZE) {
         LOG_ERROR ("Invalid fw metadata size %u, maximum allowable size %u, abort validate fw metadata",
                    fw_metadata->fw_size, SBV_OTA_SLOT_MAX_SIZE);
         return SBV_ERROR;
     }
 
     ret = sbv_ota_get_current_fw_metadata (&current_fw_metadata);
-    if (ret != 0)
-    {
+    if (ret != 0) {
         LOG_ERROR ("Failed to get the current fw metadata on Flash, abort validate fw metadata");
         return SBV_ERROR;
     }
@@ -238,32 +223,27 @@ sbv_ota_fw_metadata_validate (sbv_ota_fw_metadata_t *fw_metadata,
     }
 
     cmp_version = sbv_ota_fw_version_compare (&new_ver, &current_ver);
-    if (cmp_version == 0)
-    {
+    if (cmp_version == 0) {
         LOG_INFO ("Current fw version has been the most up-to-date, abort validate fw metadata");
         return SBV_ERROR;
     }
     // Avoid firmware rollback attack
-    else if (cmp_version < 0)
-    {
+    else if (cmp_version < 0) {
         LOG_ERROR ("New metadata version %s is older than current one %s, abort validate fw metadata",
                   fw_metadata->fw_version, current_fw_metadata.fw_version);
         return SBV_ERROR;
     }
-    else
-    {
+    else {
         /* Erase the FLASH memory of the inactive slot */
         *inactive_slot = sbv_ota_get_available_slot_num ();
-        if (*inactive_slot == SBV_OTA_INVALID_SLOT)
-        {
+        if (*inactive_slot == SBV_OTA_INVALID_SLOT) {
             LOG_ERROR ("Failed to get available image slot, abort validate fw metadata");
             return SBV_ERROR;
         }
 
         *slot_pag_add = SBV_OTA_SLOT_PAGE_ADDR(*inactive_slot);
         ret = sbv_ota_erase_flash_data (*slot_pag_add, SBV_OTA_FW_SLOT_PAGES);
-        if (ret != SBV_OK)
-        {
+        if (ret != SBV_OK) {
             LOG_ERROR ("Failed to erase Flash image slot %x, abort validate fw metadata", *slot_pag_add);
             return SBV_ERROR;
         }
@@ -275,8 +255,7 @@ sbv_ota_fw_metadata_validate (sbv_ota_fw_metadata_t *fw_metadata,
 }
 
 int
-sbv_ota_save_fw_image_to_flash (uint8_t *fw_img, const uint32_t fw_size, const uint32_t slot_pag_addr)
-{
+sbv_ota_save_fw_image_to_flash (uint8_t *fw_img, const uint32_t fw_size, const uint32_t slot_pag_addr) {
     int ret;
     uint8_t *curr_fw_img_head;
     uint32_t page_num;
@@ -331,8 +310,7 @@ sbv_ota_save_fw_image_to_flash (uint8_t *fw_img, const uint32_t fw_size, const u
 }
 
 void
-sbv_ota_system_reset (void)
-{
+sbv_ota_system_reset (void) {
     sbv_ota_set_update_enable (SBV_FALSE);
 
     LOG_INFO ("Resetting the system in the next %u ms ...", SBV_OTA_LOAD_NEW_FW_APP_WAIT_MS);
@@ -345,8 +323,7 @@ sbv_ota_system_reset (void)
 
 int
 sbv_ota_handle_final_upd (const uint32_t slot_pag_addr, const uint8_t inactive_slot,
-                          const sbv_ota_fw_metadata_t fw_metadata)
-{
+                          const sbv_ota_fw_metadata_t fw_metadata) {
     int ret, is_image_valid;
 
     if (! sbv_ota_is_updating ()) {
@@ -354,23 +331,20 @@ sbv_ota_handle_final_upd (const uint32_t slot_pag_addr, const uint8_t inactive_s
         return SBV_ERROR;
     }
 
-    if (! sbv_ota_is_valid_page_addr (slot_pag_addr))
-    {
+    if (! sbv_ota_is_valid_page_addr (slot_pag_addr)) {
         LOG_ERROR ("Invalid OTA slot page addr %x, abort finalize fw update process", slot_pag_addr);
         return SBV_ERROR;
     }
 
     is_image_valid = sbv_ota_fw_image_crc_validate (slot_pag_addr, fw_metadata);
-    if (! is_image_valid)
-    {
+    if (! is_image_valid) {
         LOG_ERROR ("Invalid OTA image CRC, abort finalize fw update process");
         return SBV_ERROR;
     }
 
     /* Save metadata of system into Flash */
     ret = sbv_ota_save_fw_img_cfg (inactive_slot, &fw_metadata, is_image_valid);
-    if (ret != 0)
-    {
+    if (ret != 0) {
         LOG_ERROR ("Failed to save new fw metadata to FLASH, abort finalize fw update process");
         return SBV_ERROR;
     }
@@ -383,8 +357,7 @@ sbv_ota_handle_final_upd (const uint32_t slot_pag_addr, const uint8_t inactive_s
 }
 
 int
-sbv_ota_process_update_fw_cmd (void)
-{
+sbv_ota_process_update_fw_cmd (void) {
     int ret;
     uint8_t inactive_slot;
     uint32_t slot_pag_add;
@@ -395,20 +368,17 @@ sbv_ota_process_update_fw_cmd (void)
     sbv_rtos_mutex_lock(sbv_ota_installer.mutex);
 
     rcv_msg = (sbv_ota_system_msg_t *)(sbv_ota_installer.data);
-    if (rcv_msg == NULL)
-    {
+    if (rcv_msg == NULL) {
         LOG_ERROR ("Empty OTA update process msg, no further processing");
         goto ERR_EXIT;
     }
 
-    if (! sbv_ota_is_update_enable())
-    {
+    if (! sbv_ota_is_update_enable()) {
         LOG_ERROR ("OTA update is disabled, no further processing OTA update msg");
         goto ERR_EXIT;
     }
 
-    switch (rcv_msg->event)
-    {
+    switch (rcv_msg->event) {
     case SBV_OTA_EVENT_UDP_START:
         slot_pag_add  = 0;
         inactive_slot = SBV_OTA_INVALID_SLOT;
@@ -418,8 +388,7 @@ sbv_ota_process_update_fw_cmd (void)
         memcpy (&(sbv_ota_installer.fw_metadata), fw_metadata, sizeof(sbv_ota_fw_metadata_t));
 
         ret = sbv_ota_fw_metadata_validate (&(sbv_ota_installer.fw_metadata), &slot_pag_add, &inactive_slot);
-        if (ret != SBV_OK)
-        {
+        if (ret != SBV_OK) {
             LOG_ERROR ("Failed to validate fw metadata, aborting the fw update process");
             goto ERR_EXIT;
         }
@@ -432,8 +401,7 @@ sbv_ota_process_update_fw_cmd (void)
         fw_data = (uint8_t *)rcv_msg->data;
         ret = sbv_ota_save_fw_image_to_flash (fw_data, sbv_ota_installer.fw_metadata.fw_size,
                                               sbv_ota_installer.slot_pag_add);
-        if (ret != SBV_OK)
-        {
+        if (ret != SBV_OK) {
             LOG_ERROR ("Failed to save new fw image to FLASH, aborting the fw update process");
             goto ERR_EXIT;
         }
@@ -443,8 +411,7 @@ sbv_ota_process_update_fw_cmd (void)
         ret = sbv_ota_handle_final_upd (sbv_ota_installer.slot_pag_add,
                                         sbv_ota_installer.inactive_slot,
                                         sbv_ota_installer.fw_metadata);
-        if (ret != SBV_OK)
-        {
+        if (ret != SBV_OK) {
             LOG_ERROR ("Failed to vfinalize the fw update process, aborting the fw update process");
             goto ERR_EXIT;
         }
@@ -470,16 +437,14 @@ ERR_EXIT:
  *        Then, reset the system if the new firmware is valid, to let the bootloader boot the new image
  */
 void
-sbv_ota_update_fw_thread (void *param)
-{
+sbv_ota_update_fw_thread (void *param) {
     int ret;
     sbv_rtos_base_type_t status;
     sbv_rtos_tick_type_t tick_to_wait;
 
     LOG_INFO ("OTA fw installer task is starting up...");
 
-    for(;;)
-    {
+    for(;;) {
         // To protect against partial firmware update attack, we use a simple
         // watchdog timer mechanism to abort the upate process if the next event
         // does not arrive in time when the firmware update process has been triggered.
@@ -487,19 +452,15 @@ sbv_ota_update_fw_thread (void *param)
                         sbv_rtos_ms_to_tick(SBV_OTA_UPDATE_WATCHDOG_MS) : portMAX_DELAY;
 
         status = sbv_rtos_queue_rcv(sbv_ota_installer.rx_queue, sbv_ota_installer.data, tick_to_wait);
-        if (status != SBV_RTOS_TRUE)
-        {
-            if (sbv_ota_is_updating_locked())
-            {
+        if (status != SBV_RTOS_TRUE) {
+            if (sbv_ota_is_updating_locked()) {
                 LOG_ERROR ("Watchdog timeout: rcv no new system msg from OTA slave FSM task, aborting the fw update process");
                 sbv_ota_abort_fw_update();
             }
         }
-        else
-        {
+        else {
             ret = sbv_ota_process_update_fw_cmd();
-            if (ret != SBV_OK)
-            {
+            if (ret != SBV_OK) {
                 LOG_ERROR ("Failed to process fw update cmd from Slave FSM task, aborting the fw update process");
                 sbv_ota_abort_fw_update();
             }

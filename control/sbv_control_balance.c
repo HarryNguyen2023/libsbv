@@ -14,8 +14,7 @@
 
 void
 sbv_control_balance_init(sbv_control_balance_t *sbv_ctrl_balance, sbv_imu_instance_t *imu_instance,
-                         sbv_i2c_instance_t *i2c_instance, sbv_i2c_handle_t *i2c_handle)
-{
+                         sbv_i2c_instance_t *i2c_instance, sbv_i2c_handle_t *i2c_handle) {
     if(! sbv_ctrl_balance || ! imu_instance || ! i2c_instance || ! i2c_handle)
         return;
 
@@ -37,8 +36,7 @@ sbv_control_balance_init(sbv_control_balance_t *sbv_ctrl_balance, sbv_imu_instan
 }
 
 void
-sbv_control_balance_update(sbv_control_balance_t *sbv_ctrl_balance)
-{
+sbv_control_balance_update(sbv_control_balance_t *sbv_ctrl_balance) {
     if (! sbv_ctrl_balance || ! (sbv_ctrl_balance->imu))
         return;
 
@@ -58,8 +56,7 @@ sbv_control_balance_update(sbv_control_balance_t *sbv_ctrl_balance)
 }
 
 void
-sbv_control_balance_update_speed_twist_control (sbv_control_balance_t *sbv_ctrl_balance)
-{
+sbv_control_balance_update_speed_twist_control (sbv_control_balance_t *sbv_ctrl_balance) {
     if (! sbv_ctrl_balance)
         return;
 
@@ -71,8 +68,7 @@ sbv_control_balance_update_speed_twist_control (sbv_control_balance_t *sbv_ctrl_
 }
 
 uint16_t
-sbv_control_balance_get_balance_sampling_time_ms (sbv_control_balance_t *sbv_ctrl_balance)
-{
+sbv_control_balance_get_balance_sampling_time_ms (sbv_control_balance_t *sbv_ctrl_balance) {
     uint16_t sampling_ms;
 
     if (! sbv_ctrl_balance)
@@ -87,8 +83,7 @@ sbv_control_balance_get_balance_sampling_time_ms (sbv_control_balance_t *sbv_ctr
 }
 
 uint16_t
-sbv_control_balance_get_speed_sampling_time_ms (sbv_control_balance_t *sbv_ctrl_balance)
-{
+sbv_control_balance_get_speed_sampling_time_ms (sbv_control_balance_t *sbv_ctrl_balance) {
     uint16_t sampling_ms;
 
     if (! sbv_ctrl_balance)
@@ -104,8 +99,7 @@ sbv_control_balance_get_speed_sampling_time_ms (sbv_control_balance_t *sbv_ctrl_
 
 void
 sbv_control_balance_set_balance_pid_gain (sbv_control_balance_t *sbv_ctrl_balance,
-                                          float Kp, float Ki, float Kd)
-{
+                                          float Kp, float Ki, float Kd) {
     if (! sbv_ctrl_balance)
         return;
 
@@ -118,8 +112,7 @@ sbv_control_balance_set_balance_pid_gain (sbv_control_balance_t *sbv_ctrl_balanc
 
 void
 sbv_control_balance_set_steering_pid_gain (sbv_control_balance_t *sbv_ctrl_balance,
-                                          float Kp, float Ki, float Kd)
-{
+                                          float Kp, float Ki, float Kd) {
     if (! sbv_ctrl_balance)
         return;
 
@@ -133,20 +126,17 @@ sbv_control_balance_set_steering_pid_gain (sbv_control_balance_t *sbv_ctrl_balan
 
 void
 sbv_control_balance_set_speed_pid_gain (sbv_control_balance_t *sbv_ctrl_balance,
-                                        sbv_motor_type_t motor, float Kp, float Ki, float Kd)
-{
+                                        sbv_motor_type_t motor, float Kp, float Ki, float Kd) {
     if (! sbv_ctrl_balance)
         return;
 
     SBV_ROBOT_CONTROL_MUTEX_LOCK(sbv_ctrl_balance);
 
-    if (motor == SBV_MOTOR_LEFT)
-    {
+    if (motor == SBV_MOTOR_LEFT) {
         sbv_pid_set_gain(&(sbv_ctrl_balance->sbv_control_speed.motor_left.motor_pid),
                         Kp, Ki, Kd);
     }
-    else if (motor == SBV_MOTOR_RIGHT)
-    {
+    else if (motor == SBV_MOTOR_RIGHT) {
         sbv_pid_set_gain(&(sbv_ctrl_balance->sbv_control_speed.motor_right.motor_pid),
                         Kp, Ki, Kd);
     }
@@ -155,8 +145,7 @@ sbv_control_balance_set_speed_pid_gain (sbv_control_balance_t *sbv_ctrl_balance,
 }
 
 void
-sbv_control_balance_set_balance_control_target (sbv_control_balance_t *sbv_ctrl_balance, float target)
-{
+sbv_control_balance_set_balance_control_target (sbv_control_balance_t *sbv_ctrl_balance, float target) {
     if (! sbv_ctrl_balance)
         return;
 
@@ -168,8 +157,7 @@ sbv_control_balance_set_balance_control_target (sbv_control_balance_t *sbv_ctrl_
 }
 
 void
-sbv_control_balance_set_robot_twist_target (sbv_control_balance_t *sbv_ctrl_balance, float target)
-{
+sbv_control_balance_set_robot_twist_target (sbv_control_balance_t *sbv_ctrl_balance, float target) {
     if (! sbv_ctrl_balance)
         return;
 
@@ -181,8 +169,7 @@ sbv_control_balance_set_robot_twist_target (sbv_control_balance_t *sbv_ctrl_bala
 }
 
 void
-sbv_control_balance_set_robot_speed_target (sbv_control_balance_t *sbv_ctrl_balance, float target)
-{
+sbv_control_balance_set_robot_speed_target (sbv_control_balance_t *sbv_ctrl_balance, float target) {
     if (! sbv_ctrl_balance)
         return;
 
@@ -195,8 +182,7 @@ sbv_control_balance_set_robot_speed_target (sbv_control_balance_t *sbv_ctrl_bala
 
 void
 sbv_control_balance_set_robot_speed_twist_target (sbv_control_balance_t *sbv_ctrl_balance,
-                                                 float speed, float twist)
-{
+                                                 float speed, float twist) {
     if (! sbv_ctrl_balance)
         return;
 
@@ -209,8 +195,7 @@ sbv_control_balance_set_robot_speed_twist_target (sbv_control_balance_t *sbv_ctr
 
 void
 sbv_control_balance_set_motor_speed_target (sbv_control_balance_t *sbv_ctrl_balance,
-                                            sbv_motor_type_t motor, float target)
-{
+                                            sbv_motor_type_t motor, float target) {
     if (! sbv_ctrl_balance)
         return;
 
@@ -225,8 +210,7 @@ sbv_control_balance_set_motor_speed_target (sbv_control_balance_t *sbv_ctrl_bala
 }
 
 void
-sbv_control_balance_reset_balance_pid (sbv_control_balance_t *sbv_ctrl_balance)
-{
+sbv_control_balance_reset_balance_pid (sbv_control_balance_t *sbv_ctrl_balance) {
     if (! sbv_ctrl_balance)
         return;
 
@@ -238,8 +222,7 @@ sbv_control_balance_reset_balance_pid (sbv_control_balance_t *sbv_ctrl_balance)
 }
 
 void
-sbv_control_balance_reset_steering_pid (sbv_control_balance_t *sbv_ctrl_balance)
-{
+sbv_control_balance_reset_steering_pid (sbv_control_balance_t *sbv_ctrl_balance) {
     if (! sbv_ctrl_balance)
         return;
 
@@ -252,19 +235,16 @@ sbv_control_balance_reset_steering_pid (sbv_control_balance_t *sbv_ctrl_balance)
 
 void
 sbv_control_balance_reset_speed_pid (sbv_control_balance_t *sbv_ctrl_balance,
-                                    sbv_motor_type_t motor)
-{
+                                    sbv_motor_type_t motor) {
     if (! sbv_ctrl_balance)
         return;
 
     SBV_ROBOT_CONTROL_MUTEX_LOCK(sbv_ctrl_balance);
 
-    if (motor == SBV_MOTOR_LEFT)
-    {
+    if (motor == SBV_MOTOR_LEFT) {
         sbv_pid_reset(&(sbv_ctrl_balance->sbv_control_speed.motor_left.motor_pid));
     }
-    else if (motor == SBV_MOTOR_RIGHT)
-    {
+    else if (motor == SBV_MOTOR_RIGHT) {
         sbv_pid_reset(&(sbv_ctrl_balance->sbv_control_speed.motor_right.motor_pid));
     }
 
@@ -272,8 +252,7 @@ sbv_control_balance_reset_speed_pid (sbv_control_balance_t *sbv_ctrl_balance,
 }
 
 void
-sbv_control_balance_reset_encoder (sbv_control_balance_t *sbv_ctrl_balance)
-{
+sbv_control_balance_reset_encoder (sbv_control_balance_t *sbv_ctrl_balance) {
     if (! sbv_ctrl_balance)
         return;
 
@@ -287,8 +266,7 @@ sbv_control_balance_reset_encoder (sbv_control_balance_t *sbv_ctrl_balance)
 
 void
 sbv_control_balance_get_encoder (sbv_control_balance_t *sbv_ctrl_balance,
-                                char *data_buffer, const uint16_t len)
-{
+                                char *data_buffer, const uint16_t len) {
     if (! sbv_ctrl_balance)
         return;
 
@@ -303,8 +281,7 @@ sbv_control_balance_get_encoder (sbv_control_balance_t *sbv_ctrl_balance,
 
 void
 sbv_control_balance_get_imu (sbv_control_balance_t *sbv_ctrl_balance,
-                            char *data_buffer, const uint16_t len)
-{
+                            char *data_buffer, const uint16_t len) {
     if (! sbv_ctrl_balance)
         return;
 
@@ -321,8 +298,7 @@ sbv_control_balance_get_imu (sbv_control_balance_t *sbv_ctrl_balance,
 
 void
 sbv_control_balance_get_pid (sbv_control_balance_t *sbv_ctrl_balance, sbv_pid_t *pid,
-                            char *data_buffer, const uint16_t len)
-{
+                            char *data_buffer, const uint16_t len) {
     if (! sbv_ctrl_balance || ! pid)
         return;
 

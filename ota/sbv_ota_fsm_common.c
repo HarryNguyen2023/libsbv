@@ -10,15 +10,13 @@
 #include "sbv_ota_fsm_common.h"
 
 int
-sbv_ota_fsm_is_valid_state (sbv_ota_state_t state)
-{
+sbv_ota_fsm_is_valid_state (sbv_ota_state_t state) {
     return (state >= SBV_OTA_STATE_IDLE && state < SBV_OTA_STATE_MAX);
 }
 
 char *
 sbv_ota_fsm_state_to_string (sbv_ota_state_t state) {
-    switch (state)
-    {
+    switch (state) {
     case SBV_OTA_STATE_IDLE:
         return "Idle";
     case SBV_OTA_STATE_START:
@@ -36,8 +34,7 @@ sbv_ota_fsm_state_to_string (sbv_ota_state_t state) {
 
 int
 sbv_ota_fsm_handle_state (struct sbv_ota_fsm_cb_t state_table[][SBV_OTA_STATE_MAX], 
-                          sbv_ota_state_t current_state, sbv_ota_state_t next_state, void *data)
-{
+                          sbv_ota_state_t current_state, sbv_ota_state_t next_state, void *data) {
     struct sbv_ota_fsm_cb_t *state_cb;
 
     if (! (sbv_ota_fsm_is_valid_state (current_state))
@@ -45,8 +42,7 @@ sbv_ota_fsm_handle_state (struct sbv_ota_fsm_cb_t state_table[][SBV_OTA_STATE_MA
         return SBV_ERROR;
 
     state_cb = (*(state_table + current_state)) + next_state;
-    if (! state_cb || ! (state_cb->state_func))
-    {
+    if (! state_cb || ! (state_cb->state_func)) {
         LOG_ERROR ("FSM transit state cb function is nil, current state=%s, next state=%s",
                     sbv_ota_fsm_state_to_string(current_state),
                     sbv_ota_fsm_state_to_string(next_state));

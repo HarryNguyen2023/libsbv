@@ -148,16 +148,14 @@ sbv_default_init_task (void *param) {
 }
 
 void
-sbv_init(void)
-{
+sbv_init(void) {
     sbv_rtos_task_create(sbv_default_init_task, "Starter", STACK_SIZE_BASE, NULL, 4, &sbv_default_init_handle);
 
     sbv_rtos_start_task_scheduler();
 }
  
 void
-sbv_led_init_blink (void)
-{
+sbv_led_init_blink (void) {
     uint16_t blink_time_ms          = 5000;
     uint16_t blink_toggle_time_ms   = 250;
 
@@ -167,8 +165,7 @@ sbv_led_init_blink (void)
 }
 
 void
-sbv_task_init(void)
-{
+sbv_task_init(void) {
     LOG_INFO ("SBV system starting up... !");
 
     sbv_logger_init(STACK_SIZE_BASE * 2, logger_stack, 2, &huart2, &hdma_usart2_rx, log_uart_pin);
@@ -186,8 +183,7 @@ sbv_task_init(void)
  * Task for control of the robot
  */
 void
-sbv_task_balance_control(void *param)
-{
+sbv_task_balance_control(void *param) {
     sbv_rtos_tick_type_t balance_update_period_ticks, balance_deadline_tick;
     sbv_rtos_tick_type_t speed_update_delay_ticks, speed_wake_tick;
 
@@ -198,8 +194,7 @@ sbv_task_balance_control(void *param)
 
     LOG_INFO ("SBV task balance control starting up... !");
 
-    for(;;)
-    {
+    for(;;) {
         /* 
          * Outer slower PID balance control loop: sample IMU and held balance term,
          * then feedforward the control value into inner faster speed and twist
@@ -211,8 +206,7 @@ sbv_task_balance_control(void *param)
         speed_wake_tick = sbv_rtos_get_tick();
 
         /* Run the speed/twist controller on a fixed cadence until the balance window expires. */
-        while (sbv_rtos_get_tick() < balance_deadline_tick)
-        {
+        while (sbv_rtos_get_tick() < balance_deadline_tick) {
             sbv_control_balance_update_speed_twist_control (&sbv_control_balance);
             sbv_rtos_task_delay_until(&speed_wake_tick, speed_update_delay_ticks);
         }
@@ -223,8 +217,7 @@ sbv_task_balance_control(void *param)
  * Task for debugging via UART
  */
 void
-sbv_task_debug_console_task(void *param)
-{
+sbv_task_debug_console_task(void *param) {
     uint16_t rcv_size;
     uint32_t start_tick;
     uint16_t debug_streaming_delay_ms = 500;
@@ -238,11 +231,9 @@ sbv_task_debug_console_task(void *param)
 
     LOG_INFO ("SBV task debug console starting up... !");
 
-    for(;;)
-    {
+    for(;;) {
         // Check for UART reception new message
-        while (sbv_rtos_get_tick() - start_tick < sbv_rtos_ms_to_tick(debug_streaming_delay_ms))
-        {
+        while (sbv_rtos_get_tick() - start_tick < sbv_rtos_ms_to_tick(debug_streaming_delay_ms)) {
             sbv_uart_rcv_data (&sbv_uart_1, NULL, 0, &rcv_size, uart_rx_timeout_ms);
 
             sbv_rtos_task_delay (sbv_rtos_ms_to_tick (uart_rcv_sampling_ms));

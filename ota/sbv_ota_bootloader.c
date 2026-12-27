@@ -15,8 +15,7 @@
  * @retval uint8_t
  */
 static uint8_t
-sbv_ota_get_available_fw_update_slot (void)
-{
+sbv_ota_get_available_fw_update_slot (void) {
     int ret;
 	uint8_t data_slot = SBV_OTA_INVALID_SLOT;
     uint8_t is_image_valid = SBV_FALSE, is_update_cfg = SBV_FALSE;
@@ -31,11 +30,9 @@ sbv_ota_get_available_fw_update_slot (void)
     }
 
 	/* Looking for the new update slot and boot it up */
-    if (cfg.reboot_reason == SBV_OTA_NEW_UPDATE_BOOT)
-    {
+    if (cfg.reboot_reason == SBV_OTA_NEW_UPDATE_BOOT) {
         data_slot = sbv_ota_get_update_slot(&cfg);
-        if (data_slot == SBV_OTA_INVALID_SLOT)
-        {
+        if (data_slot == SBV_OTA_INVALID_SLOT) {
             LOG_ERROR ("Bootloader: Failed to get new updating fw slot");
             return SBV_OTA_INVALID_SLOT;
         }
@@ -46,18 +43,14 @@ sbv_ota_get_available_fw_update_slot (void)
 
         is_update_cfg = SBV_TRUE;
         cfg.reboot_reason = SBV_OTA_POWER_UP_BOOT;
-        if (is_image_valid)
-        {
-            for(uint8_t i = 0; i < SBV_OTA_SLOT_NO; ++i)
-            {
-                if(i == data_slot)
-                {
+        if (is_image_valid) {
+            for(uint8_t i = 0; i < SBV_OTA_SLOT_NO; ++i) {
+                if(i == data_slot) {
                     cfg.slot_table[i].is_slot_valid     = SBV_TRUE;
                     cfg.slot_table[i].is_slot_active    = SBV_TRUE;
                     cfg.slot_table[i].is_slot_update    = SBV_FALSE;
                 }
-                else
-                {
+                else {
                     cfg.slot_table[i].is_slot_valid     = SBV_TRUE;
                     cfg.slot_table[i].is_slot_active    = SBV_FALSE;
                     cfg.slot_table[i].is_slot_update    = SBV_FALSE;
@@ -66,13 +59,10 @@ sbv_ota_get_available_fw_update_slot (void)
 
             LOG_INFO ("Bootloader: Booting new update image slot %u", data_slot);
         }
-        else
-        {
+        else {
             LOG_ERROR ("Bootloader: New update image slot %u integrity is invalid, falling back to boot normal update slot", data_slot);
-            for(uint8_t i = 0; i < SBV_OTA_SLOT_NO; ++i)
-            {
-                if(i == data_slot)
-                {
+            for(uint8_t i = 0; i < SBV_OTA_SLOT_NO; ++i) {
+                if(i == data_slot) {
                     cfg.slot_table[i].is_slot_valid     = SBV_FALSE;
                     cfg.slot_table[i].is_slot_active    = SBV_FALSE;
                     cfg.slot_table[i].is_slot_update    = SBV_FALSE;
@@ -81,12 +71,10 @@ sbv_ota_get_available_fw_update_slot (void)
             goto FALL_BACK;   // Fall back to boot the other already available partition
         }
     }
-    else if (cfg.reboot_reason == SBV_OTA_POWER_UP_BOOT)
-    {
+    else if (cfg.reboot_reason == SBV_OTA_POWER_UP_BOOT) {
 FALL_BACK:
         data_slot = sbv_ota_get_active_slot (&cfg);
-        if (data_slot == SBV_OTA_INVALID_SLOT)
-        {
+        if (data_slot == SBV_OTA_INVALID_SLOT) {
             LOG_ERROR ("Bootloader: Failed to get active fw slot");
             return SBV_OTA_INVALID_SLOT;
         }
@@ -94,8 +82,7 @@ FALL_BACK:
         /* Perform checking of the other fw image signature */
         slot_page_addr = SBV_OTA_SLOT_PAGE_ADDR (data_slot);
         is_image_valid = sbv_ota_fw_image_crc_validate (slot_page_addr, cfg.slot_table[data_slot].metadata);
-        if (! is_image_valid)
-        {
+        if (! is_image_valid) {
             cfg.slot_table[data_slot].is_slot_valid     = SBV_FALSE;
             cfg.slot_table[data_slot].is_slot_active    = SBV_FALSE;
             cfg.slot_table[data_slot].is_slot_update    = SBV_FALSE;
@@ -104,11 +91,9 @@ FALL_BACK:
         }
     }
 
-    if (is_update_cfg)
-    {
+    if (is_update_cfg) {
         ret = sbv_ota_cfg_commit (&cfg);
-        if (ret != SBV_OK)
-        {
+        if (ret != SBV_OK) {
             LOG_ERROR ("Bootloader: Failed to commit new general config to Flash");
             return SBV_OTA_INVALID_SLOT;
         }
@@ -118,8 +103,7 @@ FALL_BACK:
 }
 
 static void
-sbv_ota_bootloader_goto_application (uint32_t slot_addr)
-{
+sbv_ota_bootloader_goto_application (uint32_t slot_addr) {
     LOG_INFO ("Bootloader: Booting to application addr %x", slot_addr);
 
     /* Set the function pointer to the start of the app memory address */
@@ -133,8 +117,7 @@ sbv_ota_bootloader_goto_application (uint32_t slot_addr)
 }
 
 static void
-sbv_ota_bootloader_init_blink (void)
-{
+sbv_ota_bootloader_init_blink (void) {
     uint16_t blink_time_ms          = 5000;
     uint16_t blink_toggle_time_ms   = 200;
 
@@ -145,8 +128,7 @@ sbv_ota_bootloader_init_blink (void)
 }
 
 void
-sbv_ota_bootloader_load_new_app (void)
-{
+sbv_ota_bootloader_load_new_app (void) {
     uint8_t fw_slot;
     uint32_t slot_addr;
 
@@ -154,12 +136,10 @@ sbv_ota_bootloader_load_new_app (void)
     sbv_gpio_init(SBV_GPIO_BUILT_IN_LED_TYPE, SBV_GPIO_BUILT_IN_LED, SBV_GPIO_MODE_OUTPUT);
 
     fw_slot = sbv_ota_get_available_fw_update_slot();
-    if(fw_slot == SBV_OTA_INVALID_SLOT)
-    {
+    if(fw_slot == SBV_OTA_INVALID_SLOT) {
         LOG_INFO ("Bootloader: Failed to get valid fw slot for booting, entering forever loop");
         /* Blink the LED each 500ms to indicate that both of the FW slot can not be used */
-        while (1)
-        {
+        while (1) {
             sbv_gpio_toggle_pin (SBV_GPIO_BUILT_IN_LED_TYPE, SBV_GPIO_BUILT_IN_LED, 0);
             sbv_system_delay (2000);
         }
