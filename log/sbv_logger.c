@@ -212,7 +212,15 @@ sbv_logger_format_msg(const sbv_log_msg_t* log_msg) {
         return SBV_ERROR;
     }
 
-    log_msg_size = (ret > SBV_LOGGER_MAX_MSG_SIZE - 1) ? (SBV_LOGGER_MAX_MSG_SIZE - 1) : ret;
+    if ((size_t)ret >= SBV_LOGGER_MAX_MSG_SIZE) {
+        log_msg_size = SBV_LOGGER_MAX_MSG_SIZE - 1;
+
+        // Ensure the transmitted message ends with newline.
+        sbv_logger_msg_buffer[log_msg_size - 1] = '\n';
+        sbv_logger_msg_buffer[log_msg_size] = '\0';
+    } else {
+        log_msg_size = (uint16_t)ret;
+    }
     return SBV_OK;
 }
 

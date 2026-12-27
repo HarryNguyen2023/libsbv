@@ -111,7 +111,7 @@ sbv_log_printf(sbv_log_level_t level, const char *format, ...) {
         return;
     }
 
-    if (length >= SBV_LOG_MAX_LEN - 1) {
+    if (length >= SBV_LOG_MAX_LEN) {
         length = SBV_LOG_MAX_LEN - 1;
         // Format the string msg if it is shortened
         log_msg.msg[length - 1] = '\n';
