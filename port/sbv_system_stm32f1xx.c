@@ -4,7 +4,10 @@
 
 #include "sbv.h"
 #include "sbv_log.h"
+#include "sbv_system.h"
 #include "sbv_system_stm32f1xx.h"
+
+extern RTC_HandleTypeDef hrtc;
 
 int
 sbv_system_stm32f1xx_get_uid (uint32_t uid[]) {
@@ -50,4 +53,32 @@ sbv_system_stm32f1xx_application_shift_to_addr (uint32_t new_app_addr) {
 void
 sbv_system_stm32f1xx_delay (uint32_t delay_ms) {
     HAL_Delay (delay_ms);
+}
+
+int
+sbv_system_stm32f1xx_set_time(sbv_rtc_date_t *date, sbv_rtc_time_t *time) {
+    int ret_date, ret_time;
+
+    if (! date || ! time) {
+        return SBV_ERROR;
+    }
+
+    ret_time = HAL_RTC_SetTime(&hrtc, time, RTC_FORMAT_BIN);
+    ret_date = HAL_RTC_SetDate(&hrtc, date, RTC_FORMAT_BIN);
+
+    return (ret_time == HAL_OK && ret_date == HAL_OK) ? SBV_OK : SBV_ERROR;
+}
+
+int
+sbv_system_stm32f1xx_get_time(sbv_rtc_date_t *date, sbv_rtc_time_t *time) {
+    int ret_date, ret_time;
+
+    if (! date || ! time) {
+        return SBV_ERROR;
+    }
+
+    ret_time = HAL_RTC_GetTime(&hrtc, time, RTC_FORMAT_BIN);
+    ret_date = HAL_RTC_GetDate(&hrtc, date, RTC_FORMAT_BIN);
+
+    return (ret_time == HAL_OK && ret_date == HAL_OK) ? SBV_OK : SBV_ERROR;
 }

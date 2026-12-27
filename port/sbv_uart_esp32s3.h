@@ -34,6 +34,9 @@ struct sbv_uart_instances_list_t {
 #define sbv_uart_esp32s3_driver_install(P, RSIZE, TSIZE, QSIZE, QUEUE, ISR)  \
         uart_driver_install(P, RSIZE, TSIZE, QSIZE, QUEUE, ISR)
 
+define sbv_uart_esp32s3_driver_delete(P) \
+        uart_driver_delete(P)
+
 #define sbv_uart_esp32s3_param_config(P, C)  \
         uart_param_config(P, C)
 
@@ -44,7 +47,8 @@ int
 sbv_uart_esp32s3_init(sbv_uart_instance_t *uart_instance, sbv_uart_handle_t* uart_handle,
                       sbv_uart_dma_handle_t* uart_dma_handle, sbv_uart_baudrate_t baudrate,
                       sbv_gpio_num_t uart_pin[2]);
-
+int
+sbv_uart_esp32s3_deinit (sbv_uart_instance_t *uart_instance);
 int
 sbv_uart_esp32s3_send_data (sbv_uart_instance_t* uart_instance,
                             uint8_t* uart_tx_data,

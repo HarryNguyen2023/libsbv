@@ -9,10 +9,12 @@
 
 sbv_system_hw_cb_t sbv_system_hw_cb = {
 #ifdef STM32F1xx
-    .sbv_system_get_uid = sbv_system_stm32f1xx_get_uid,
-    .sbv_system_reset   = sbv_system_stm32f1xx_reset,
+    .sbv_system_get_uid     = sbv_system_stm32f1xx_get_uid,
+    .sbv_system_reset       = sbv_system_stm32f1xx_reset,
     .sbv_system_application_shift_to_addr = sbv_system_stm32f1xx_application_shift_to_addr,
-    .sbv_system_delay   = sbv_system_stm32f1xx_delay,
+    .sbv_system_delay       = sbv_system_stm32f1xx_delay,
+    .sbv_system_set_time    = sbv_system_stm32f1xx_set_time,
+    .sbv_system_get_time    = sbv_system_stm32f1xx_get_time,
 #endif /* STM32F1xx */
 };
 

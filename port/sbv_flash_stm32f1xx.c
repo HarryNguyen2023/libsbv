@@ -48,8 +48,7 @@ sbv_flash_stm32f1xx_write_page (uint8_t *data, uint32_t data_length, uint32_t pa
         return ret;
     }
 
-    for(uint32_t i = 0; i < data_length; i += 2)
-    {
+    for(uint32_t i = 0; i < data_length; i += 2) {
         halfword_data = ((*(data + i + 1)) << 8) | (*(data + i));
         ret = HAL_FLASH_Program(FLASH_TYPEPROGRAM_HALFWORD, ota_half_word_addr, halfword_data);
         if(ret != SBV_OK)

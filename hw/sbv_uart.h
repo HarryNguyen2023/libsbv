@@ -23,6 +23,7 @@ typedef enum sbv_uart_baudrate_t
 struct sbv_uart_hw_cb_t
 {
     int (*sbv_uart_init) (sbv_uart_instance_t *, sbv_uart_handle_t *, sbv_uart_dma_handle_t *, sbv_uart_baudrate_t, const sbv_gpio_num_t[2]);
+    int (*sbv_uart_deinit) (sbv_uart_instance_t *);
     int (*sbv_uart_send_data) (sbv_uart_instance_t *, uint8_t *, uint16_t, uint16_t);
     int (*sbv_uart_rcv_data) (sbv_uart_instance_t *, uint8_t[], uint16_t, uint16_t *, uint16_t);
     int (*sbv_uart_register_rx_cb) (sbv_uart_instance_t *, int (*uart_rx_cb)(uint8_t *, const uint16_t));
@@ -31,6 +32,8 @@ struct sbv_uart_hw_cb_t
 int
 sbv_uart_init (sbv_uart_instance_t *uart_instance, sbv_uart_handle_t* uart_handle,
                sbv_uart_dma_handle_t* uart_dma_handle, sbv_uart_baudrate_t baudrate, const sbv_gpio_num_t uart_pin[2]);
+int
+sbv_uart_deinit(sbv_uart_instance_t *uart_instance);
 int
 sbv_uart_send_data(sbv_uart_instance_t *uart_instance, uint8_t* data, uint16_t data_size, uint16_t timeout_ms);
 int

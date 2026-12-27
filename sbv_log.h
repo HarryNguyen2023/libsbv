@@ -30,4 +30,11 @@ void sbv_log_printf(sbv_log_level_t level, const char *format, ...);
 #define LOG_WARN(fmt, ...)  sbv_log_printf(LOG_LEVEL_WARN, fmt "\n", ##__VA_ARGS__)
 #define LOG_ERROR(fmt, ...) sbv_log_printf(LOG_LEVEL_ERROR, fmt "\n", ##__VA_ARGS__)
 
+int
+sbv_log_set_task_log_level (sbv_task_id_t task_id, sbv_log_level_t level);
+sbv_log_level_t
+sbv_log_get_task_log_level (sbv_task_id_t task_id);
+char*
+sbv_log_get_log_level_str(sbv_log_level_t level);
+
 #endif /* SBV_LOG_H */

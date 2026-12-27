@@ -8,6 +8,7 @@
 #include "sbv_queue.h"
 #include "sbv_system.h"
 #include "sbv_log.h"
+#include "sbv_common_types.h"
 #include "sbv_cqbuff.h"
 #include "sbv_can.h"
 #include "sbv_uart.h"
@@ -17,6 +18,7 @@
 #include "sbv_motor.h"
 #include "sbv_control_speed.h"
 #include "sbv_control_balance.h"
+#include "sbv_logger.h"
 #ifdef ESP32xx_IDF
 #include "sbv_ota_common.h"
 #include "sbv_ota.h"
@@ -31,6 +33,9 @@ static sbv_rtos_stack_type_t debug_stack[STACK_SIZE_BASE];
 #ifdef STM32F1xx
 static sbv_rtos_stack_type_t balance_crtl_stack[STACK_SIZE_BASE * 4];
 #endif /* STM32F1xx */
+
+static sbv_rtos_stack_type_t logger_stack[STACK_SIZE_BASE * 2];
+
 
 sbv_rtos_task_handle_t sbv_default_init_handle;
 sbv_rtos_static_task_t sbv_debug_handle;
@@ -48,7 +53,12 @@ extern sbv_i2c_handle_t hi2c1;
 extern sbv_uart_handle_t     huart1;
 extern sbv_uart_dma_handle_t hdma_usart1_rx;
 sbv_gpio_num_t               uart_pin[2] = {SBV_GPIO_NUM_3, SBV_GPIO_NUM_4};
-sbv_uart_instance_t          sbv_uart_1 = {0};
+sbv_uart_instance_t          sbv_uart_1 = {};
+
+// Logger task's objects
+extern sbv_uart_handle_t     huart2;
+extern sbv_uart_dma_handle_t hdma_usart2_rx;
+sbv_gpio_num_t               log_uart_pin[2] = {SBV_GPIO_NUM_5, SBV_GPIO_NUM_6};
 
 /* CAN router task's object */
 extern sbv_can_handle_t     hcan;
@@ -71,7 +81,7 @@ char sbv_task_names[SBV_TASK_MAX][SBV_MAX_TASK_NAME_LEN] = {
     "Wifi"
 };
 
-uint8_t
+int
 sbv_task_is_valid_task_id (sbv_task_id_t task_id) {
     return (task_id > SBV_TASK_UNKONWN && task_id < SBV_TASK_MAX);
 }
@@ -160,6 +170,8 @@ void
 sbv_task_init(void)
 {
     LOG_INFO ("SBV system starting up... !");
+
+    sbv_logger_init(STACK_SIZE_BASE * 2, logger_stack, 2, &huart2, &hdma_usart2_rx, log_uart_pin);
 
     sbv_rtos_task_create_static(sbv_task_debug_console_task, "debug", STACK_SIZE_BASE,
                                 NULL, 2, debug_stack, &sbv_debug_handle);

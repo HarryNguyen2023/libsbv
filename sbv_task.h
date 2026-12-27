@@ -17,7 +17,7 @@ typedef enum {
     SBV_TASK_MAX
 } sbv_task_id_t;
 
-uint8_t
+int
 sbv_task_is_valid_task_id (sbv_task_id_t task_id);
 char*
 sbv_task_get_name_from_id(sbv_task_id_t task_id);

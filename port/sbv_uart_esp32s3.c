@@ -125,6 +125,25 @@ sbv_uart_esp32s3_init(sbv_uart_instance_t *uart_instance, sbv_uart_handle_t* uar
     return sbv_uart_esp32s3_instance_init (uart_instance, uart_handle, uart_dma_handle, baudrate);
 }
 
+int
+sbv_uart_esp32s3_deinit (sbv_uart_instance_t *uart_instance) {
+    if (! uart_instance) {
+        return SBV_ERROR;
+    }
+
+    if (uart_instance->rx_buffer) {
+        sbv_cqbuff_delete(uart_instance->rx_buffer);
+        uart_instance->rx_buffer = NULL;
+    }
+
+    sbv_uart_esp32s3_driver_delete(uart_instance->uart_handle);
+
+    uart_instance->uart_handle          = NULL;
+    uart_instance->uart_rx_dma_handle   = NULL;
+
+    return SBV_OK;
+}
+
 static uint16_t
 sbv_uart_esp32s3_tx_send_pkt(sbv_uart_handle_t* uart_port, uint8_t* uart_tx_buffer, uint16_t uart_tx_size)
 {

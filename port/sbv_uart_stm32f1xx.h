@@ -34,6 +34,8 @@ int
 sbv_uart_stm32f1xx_init (sbv_uart_instance_t *uart_instance, sbv_uart_handle_t* uart_handle,
                          sbv_uart_dma_handle_t* uart_dma_handle, sbv_uart_baudrate_t baudrate, const sbv_gpio_num_t uart_pin[2]);
 int
+sbv_uart_stm32f1xx_deinit (sbv_uart_instance_t *uart_instance);
+int
 sbv_uart_stm32f1xx_send_data (sbv_uart_instance_t* uart_instance, uint8_t* data, uint16_t data_size, uint16_t timeout_ms);
 int
 sbv_uart_stm32f1xx_rcv_data (sbv_uart_instance_t* uart_instance, uint8_t rcv_buffer[], uint16_t buffer_size, uint16_t* rcv_size, uint16_t timeout_ms);

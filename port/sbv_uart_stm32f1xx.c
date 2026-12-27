@@ -35,8 +35,7 @@ sbv_uart_stm32f1xx_get_instance_by_handle (sbv_uart_handle_t* uart_handle) {
 static sbv_uart_instance_t*
 sbv_uart_stm32f1xx_get_instance_by_port (sbv_uart_port_num_t port) {
     if (port < 0 || port >= SBV_UART_PORT_NUM) {
-        // LOG_ERROR (uart_log, "Invalid UART port: %d", port);
-        return SBV_ERROR;
+        return NULL;
     }
 
     if (uart_instances_list.list[port]
@@ -120,10 +119,29 @@ sbv_uart_stm32f1xx_init (sbv_uart_instance_t *uart_instance, sbv_uart_handle_t* 
     return SBV_OK;
 }
 
+int
+sbv_uart_stm32f1xx_deinit (sbv_uart_instance_t *uart_instance) {
+    if (! uart_instance) {
+        return SBV_ERROR;
+    }
+
+    if (uart_instance->rx_buffer) {
+        sbv_cqbuff_delete(uart_instance->rx_buffer);
+        uart_instance->rx_buffer = NULL;
+    }
+
+    HAL_UART_DMAStop(uart_instance->uart_handle);
+
+    uart_instance->uart_handle          = NULL;
+    uart_instance->uart_rx_dma_handle   = NULL;
+    uart_instance->rx_notify_task       = NULL;
+
+    return SBV_OK;
+}
+
 static int
 sbv_uart_stm32f1xx_tx_send_pkt(sbv_uart_handle_t* uart_handle, uint8_t* data,
-                               uint16_t data_size, uint16_t timeout_ms)
-{
+                               uint16_t data_size, uint16_t timeout_ms) {
     int ret = SBV_OK;
 
     if(! uart_handle || ! data || data_size == 0)
@@ -136,8 +154,7 @@ sbv_uart_stm32f1xx_tx_send_pkt(sbv_uart_handle_t* uart_handle, uint8_t* data,
 
 int
 sbv_uart_stm32f1xx_send_data (sbv_uart_instance_t* uart_instance, uint8_t* data,
-                              uint16_t data_size, uint16_t timeout_ms)
-{
+                              uint16_t data_size, uint16_t timeout_ms) {
     int ret = SBV_OK;
 
     if(! uart_instance || ! data || data_size == 0) {
@@ -152,7 +169,7 @@ sbv_uart_stm32f1xx_send_data (sbv_uart_instance_t* uart_instance, uint8_t* data,
         return ret;
     }
 
-    return ret;
+    return SBV_OK;
 }
 
 void
@@ -194,7 +211,7 @@ sbv_uart_stm32f1xx_rx_hw_callback(sbv_uart_handle_t* uart_handle, uint16_t rcv_s
                                                 uart_instance->uart_rx_dma_handle, 
                                                 rx_buffer_cur_pos, rx_buffer_size_left - rcv_size);
     // Notify the task that registered for the callback
-    if(uart_instance->rx_notify_task != NULL){
+    if (uart_instance->rx_notify_task != NULL) {
         sbv_rtos_notify_give_fromISR (uart_instance->rx_notify_task,
                                       &is_higher_priority_task_woken);
         sbv_rtos_port_yield_fromISR (is_higher_priority_task_woken);
@@ -203,8 +220,7 @@ sbv_uart_stm32f1xx_rx_hw_callback(sbv_uart_handle_t* uart_handle, uint16_t rcv_s
 
 int
 sbv_uart_stm32f1xx_rcv_data (sbv_uart_instance_t* uart_instance, uint8_t rcv_buffer[],
-                             uint16_t buffer_size, uint16_t* rcv_size, uint16_t timeout_ms)
-{
+                             uint16_t buffer_size, uint16_t* rcv_size, uint16_t timeout_ms) {
     uint8_t* rx_buffer_ret_pos;
     uint16_t rx_buffer_size;
     sbv_rtos_tick_type_t tick_to_wait;
@@ -255,8 +271,7 @@ sbv_uart_stm32f1xx_rcv_data (sbv_uart_instance_t* uart_instance, uint8_t rcv_buf
 
 int
 sbv_uart_stm32f1xx_register_rx_cb (sbv_uart_instance_t* uart_instance,
-                                   int (*rx_cb)(uint8_t *, const uint16_t))
-{
+                                   int (*rx_cb)(uint8_t *, const uint16_t)) {
     if (! rx_cb || ! uart_instance) {
         LOG_ERROR ("Invalid input, failed to register UART %d receive cb", uart_instance->port);
         return SBV_ERROR;

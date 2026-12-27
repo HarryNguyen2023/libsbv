@@ -120,6 +120,9 @@ typedef StaticTask_t            sbv_rtos_static_task_t;
 #define sbv_rtos_create_queue(L, S) \
         xQueueCreate(L,S)
 
+#define sbv_rtos_queue_delete(Q) \
+        vQueueDelete(Q)
+
 #define sbv_rtos_queue_send(Q, I, T) \
         xQueueSendToBack(Q, I, T)
 
