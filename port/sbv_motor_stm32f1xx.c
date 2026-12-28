@@ -7,6 +7,9 @@
 #include "sbv_motor.h"
 #include "sbv_motor_stm32f1xx.h"
 
+// Encoder module is configured with mode that counted on both 
+// rising and falling edges of both encoder channels, that makes
+// the actual revolution = number of counts/4, given the 16-bit counter
 #define SBV_MAX_ENCODER_VALUE               (65535u / 4u)
 #define SBV_ENCODER_ROLLOVER_THRESHOLD      (16000u)
 
@@ -17,9 +20,11 @@ sbv_motor_stm32f1xx_init(sbv_motor_t *motor) {
     if(! motor)
         return;
 
+    // Initiate 2 GPIO pins used to control the direction of the motor
     sbv_gpio_init(motor->motor_ports[0], motor->motor_pin[0], SBV_GPIO_MODE_OUTPUT);
     sbv_gpio_init(motor->motor_ports[1], motor->motor_pin[1], SBV_GPIO_MODE_OUTPUT);
 
+    // Start the PWM and Encoder timer modules
     switch (motor->pwm_channel) {
     case SBV_PWM_CHANNEL_1:
         tim_channel = TIM_CHANNEL_1;
@@ -127,12 +132,10 @@ sbv_motor_stm32f1xx_output_pwm_update(sbv_motor_t *motor, int16_t duty_cycle) {
         || abs(duty_cycle) < motor->dead_band_dc) {
         sbv_motor_stm32f1xx_brake(motor);
         return;
-    }
-    else if(duty_cycle > 0) {
+    } else if(duty_cycle > 0) {
         motor->dir = SBV_MOTOR_DIR_CW;
         sbv_motor_stm32f1xx_move_cw(motor);
-    }
-    else if(duty_cycle < 0) {
+    } else if(duty_cycle < 0) {
         motor->dir = SBV_MOTOR_DIR_CCW;
         sbv_motor_stm32f1xx_move_ccw(motor);
     }

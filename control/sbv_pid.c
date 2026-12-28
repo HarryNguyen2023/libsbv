@@ -9,7 +9,7 @@ sbv_pid_init (sbv_pid_t *pid, float max_output, float min_output,
         return;
 
     if (max_output <= min_output) {
-        LOG_ERROR ("Invalid input, max output %.2f < min output %.2f", max_output, min_output);
+        LOG_ERROR ("Invalid PID input, max=%.2f < min=%.2f", max_output, min_output);
         return;
     }
 

@@ -62,7 +62,7 @@ sbv_control_balance_update_speed_twist_control (sbv_control_balance_t *sbv_ctrl_
 
     SBV_ROBOT_CONTROL_MUTEX_LOCK(sbv_ctrl_balance);
 
-    sbv_control_robot_speed_twist_update(&(sbv_ctrl_balance->sbv_control_speed));
+    // sbv_control_robot_speed_twist_update(&(sbv_ctrl_balance->sbv_control_speed));
 
     SBV_ROBOT_CONTROL_MUTEX_UNLOCK(sbv_ctrl_balance);
 }
@@ -152,30 +152,6 @@ sbv_control_balance_set_balance_control_target (sbv_control_balance_t *sbv_ctrl_
     SBV_ROBOT_CONTROL_MUTEX_LOCK(sbv_ctrl_balance);
 
     sbv_pid_set_target(&(sbv_ctrl_balance->balance_pid), target);
-
-    SBV_ROBOT_CONTROL_MUTEX_UNLOCK(sbv_ctrl_balance);
-}
-
-void
-sbv_control_balance_set_robot_twist_target (sbv_control_balance_t *sbv_ctrl_balance, float target) {
-    if (! sbv_ctrl_balance)
-        return;
-
-    SBV_ROBOT_CONTROL_MUTEX_LOCK(sbv_ctrl_balance);
-
-    sbv_control_robot_set_twist_target(&(sbv_ctrl_balance->sbv_control_speed), target);
-
-    SBV_ROBOT_CONTROL_MUTEX_UNLOCK(sbv_ctrl_balance);
-}
-
-void
-sbv_control_balance_set_robot_speed_target (sbv_control_balance_t *sbv_ctrl_balance, float target) {
-    if (! sbv_ctrl_balance)
-        return;
-
-    SBV_ROBOT_CONTROL_MUTEX_LOCK(sbv_ctrl_balance);
-
-    sbv_control_robot_set_speed_target(&(sbv_ctrl_balance->sbv_control_speed), target);
 
     SBV_ROBOT_CONTROL_MUTEX_UNLOCK(sbv_ctrl_balance);
 }

@@ -35,10 +35,6 @@ sbv_control_balance_set_speed_pid_gain (sbv_control_balance_t *sbv_ctrl_balance,
 void
 sbv_control_balance_set_balance_control_target (sbv_control_balance_t *sbv_ctrl_balance, float target);
 void
-sbv_control_balance_set_robot_twist_target (sbv_control_balance_t *sbv_ctrl_balance, float target);
-void
-sbv_control_balance_set_robot_speed_target (sbv_control_balance_t *sbv_ctrl_balance, float target);
-void
 sbv_control_balance_set_robot_speed_twist_target (sbv_control_balance_t *sbv_ctrl_balance,
                                                  float speed, float twist);
 void
@@ -55,7 +51,7 @@ void
 sbv_control_balance_reset_encoder (sbv_control_balance_t *sbv_ctrl_balance);
 void
 sbv_control_balance_get_encoder (sbv_control_balance_t *sbv_ctrl_balance,
-                                char *data_buffer, const uint16_t len);
+                                 char *data_buffer, const uint16_t len);
 void
 sbv_control_balance_get_imu (sbv_control_balance_t *sbv_ctrl_balance,
                             char *data_buffer, const uint16_t len);
