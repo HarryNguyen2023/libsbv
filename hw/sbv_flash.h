@@ -7,8 +7,7 @@
 #include "sbv_flash_stm32f1xx.h"
 #endif
 
-struct sbv_flash_hw_cb_t
-{
+struct sbv_flash_hw_cb_t {
     int (*sbv_flash_erase_page) (uint32_t, uint16_t);
     int (*sbv_flash_write_page) (uint8_t*, uint32_t, uint32_t);
 };

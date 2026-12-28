@@ -7,15 +7,13 @@
 #define ROBOT_SPEED_TO_MOTOR_SPEED(S,W)   \
     (((S) * 1000) / (SBV_PI * (W)))
 
-typedef struct sbv_control_motor_speed_t
-{
+typedef struct sbv_control_motor_speed_t {
     sbv_motor_type_t    name;
     sbv_motor_t*        motor;
     sbv_pid_t           motor_pid;
 } sbv_control_motor_speed_t;
 
-typedef struct sbv_control_robot_speed_t
-{
+typedef struct sbv_control_robot_speed_t {
     float speed;
     float twist;
 

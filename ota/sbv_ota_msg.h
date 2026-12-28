@@ -13,8 +13,7 @@
 #define SBV_OTA_PACKET_MAX_SIZE   (SBV_OTA_DATA_MAX_SIZE + SBV_OTA_DATA_OVERHEAD)
 
 /* SBV OTA Packet type */
-typedef enum sbv_ota_pkt_type_t
-{
+typedef enum sbv_ota_pkt_type_t {
 	SBV_OTA_PACKET_TYPE_CMD,
 	SBV_OTA_PACKET_TYPE_DATA,
 	SBV_OTA_PACKET_TYPE_HEADER,
@@ -23,8 +22,7 @@ typedef enum sbv_ota_pkt_type_t
 } sbv_ota_pkt_type_t;
 
 /* SBV OTA commands */
-typedef enum sbv_ota_cmd_t
-{
+typedef enum sbv_ota_cmd_t {
 	SBV_OTA_CMD_START,
 	SBV_OTA_CMD_END,
 } sbv_ota_cmd_t;
@@ -50,8 +48,7 @@ typedef struct sbv_ota_pkt_common_header_t {
  * |_____|________|_____|_____|_____|_____|
  *   1B      1B     2B    2B     4B    1B
  */
-typedef struct sbv_ota_cmd_pkt_t
-{
+typedef struct sbv_ota_cmd_pkt_t {
   sbv_ota_pkt_common_header_t h;
   uint8_t                     cmd;
 } __attribute__((packed)) sbv_ota_cmd_pkt_t;
@@ -65,8 +62,7 @@ typedef struct sbv_ota_cmd_pkt_t
  * |_____|________|_____|_____|_____|________|
  *   1B      1B     2B    2B    4B     40B
  */
-typedef struct sbv_ota_header_pkt_t
-{
+typedef struct sbv_ota_header_pkt_t {
   sbv_ota_pkt_common_header_t h;
   sbv_ota_fw_metadata_t       data_info;
 } __attribute__((packed)) sbv_ota_header_pkt_t;
@@ -80,8 +76,7 @@ typedef struct sbv_ota_header_pkt_t
  * |_____|________|_____|_____|_____|________|
  *   1B      1B     2B    2B     4B    nBytes  
  */
-typedef struct sbv_ota_data_pkt_t
-{
+typedef struct sbv_ota_data_pkt_t {
   sbv_ota_pkt_common_header_t h;
   uint8_t                     data[];
 } __attribute__((packed)) sbv_ota_data_pkt_t;
@@ -95,8 +90,7 @@ typedef struct sbv_ota_data_pkt_t
  * |_____|________|_____|_____|_____|________|
  *   1B      1B     2B    2B     4B     1B
  */
-typedef struct sbv_ota_resp_pkt_t
-{
+typedef struct sbv_ota_resp_pkt_t {
   sbv_ota_pkt_common_header_t h;
   uint8_t                     status;
 } __attribute__((packed)) sbv_ota_resp_pkt_t;
@@ -110,15 +104,13 @@ typedef struct sbv_ota_resp_pkt_t
  * |_____|________|_____|_____|_____|________|________|
  *   1B      1B     2B    2B     4B     1B       40B
  */
-typedef struct sbv_ota_report_pkt_t
-{
+typedef struct sbv_ota_report_pkt_t {
   sbv_ota_pkt_common_header_t h;
   uint8_t                     status;
   sbv_ota_fw_metadata_t       upd_fw_metadata;
 } __attribute__((packed)) sbv_ota_report_pkt_t;
 
-typedef struct sbv_ota_msg_hw_cb_t
-{
+typedef struct sbv_ota_msg_hw_cb_t {
   int (*sbv_ota_msg_send) (uint8_t, uint8_t *, uint16_t, uint16_t);
   int (*sbv_ota_reg_cb) (int (*rx_cb)(uint8_t *, const uint16_t));
   int (*sbv_ota_rcv_data) (void*, uint8_t[], uint16_t, uint32_t);

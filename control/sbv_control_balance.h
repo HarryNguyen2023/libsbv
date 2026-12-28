@@ -5,8 +5,7 @@
 #include "sbv_imu.h"
 #include "sbv_control_speed.h"
 
-typedef struct sbv_control_balance_t
-{
+typedef struct sbv_control_balance_t {
     sbv_imu_instance_t          *imu;
     sbv_pid_t                   balance_pid;
     sbv_control_robot_speed_t   sbv_control_speed;

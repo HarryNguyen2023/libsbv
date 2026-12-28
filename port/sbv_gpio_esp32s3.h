@@ -9,8 +9,7 @@
 
 typedef uint32_t   sbv_gpio_type_def;
 
-typedef enum sbv_gpio_num_t
-{
+typedef enum sbv_gpio_num_t {
     SBV_GPIO_NUM_0,
     SBV_GPIO_NUM_1,
     SBV_GPIO_NUM_2,
@@ -54,14 +53,12 @@ typedef enum sbv_gpio_num_t
     SBV_GPIO_NUM_MAX,
 } sbv_gpio_num_t;
 
-typedef enum sbv_gpio_mode_t
-{  
+typedef enum sbv_gpio_mode_t {
     SBV_GPIO_MODE_INPUT     = GPIO_MODE_INPUT,
     SBV_GPIO_MODE_OUTPUT    = GPIO_MODE_OUTPUT,
 } sbv_gpio_mode_t;
 
-typedef enum sbv_gpio_pin_state_t
-{
+typedef enum sbv_gpio_pin_state_t {
     SBV_GPIO_PIN_HIGH       = 1u,
     SBV_GPIO_PIN_LOW        = 0u,
 } sbv_gpio_pin_state_t;

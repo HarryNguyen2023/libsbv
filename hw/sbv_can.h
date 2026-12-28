@@ -4,8 +4,7 @@
 #include "sbv.h"
 #include "sbv_rtos.h"
 
-typedef enum sbv_can_msg_type_t
-{
+typedef enum sbv_can_msg_type_t {
     SBV_CAN_MSG_TUNNING = 0,
     SBV_CAN_MSG_COMMAND,
     SBV_CAN_MSG_LOGGING,
@@ -34,8 +33,7 @@ typedef enum sbv_can_msg_type_t
 
 #define SBV_CAN_MAX_WRITE_RETRY         (5)
 
-typedef struct sbv_can_hw_cb_t
-{
+typedef struct sbv_can_hw_cb_t {
     void (*sbv_can_init) (sbv_can_instance_t *, void *);
     int (*sbv_can_send_data) (sbv_can_instance_t *, sbv_can_msg_type_t, uint8_t *, uint16_t);
     uint16_t (*sbv_can_rcv_data) (sbv_can_instance_t *, uint8_t *, uint16_t, uint16_t);

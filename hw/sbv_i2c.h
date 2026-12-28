@@ -4,8 +4,7 @@
 #include "sbv.h"
 #include "sbv_rtos.h"
 
-typedef enum sbv_i2c_msg_t
-{
+typedef enum sbv_i2c_msg_t {
     SBV_I2C_MSG_WRITE,
     SBV_I2C_MSG_READ
 } sbv_i2c_msg_t;
@@ -16,8 +15,7 @@ typedef enum sbv_i2c_msg_t
 #include "sbv_i2c_esp32s3.h"
 #endif 
 
-typedef struct sbv_i2c_hw_cb_t
-{
+typedef struct sbv_i2c_hw_cb_t {
     int (*sbv_i2c_master_init) (sbv_i2c_instance_t *, sbv_i2c_handle_t *, uint8_t);
     int (*sbv_i2c_master_send_data) (sbv_i2c_instance_t *, uint8_t, sbv_i2c_msg_t, uint8_t*, uint16_t, uint16_t);
     int (*sbv_i2c_master_rcv_data) (sbv_i2c_instance_t *, uint8_t, uint8_t[], uint16_t, uint16_t);

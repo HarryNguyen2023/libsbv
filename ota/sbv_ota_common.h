@@ -35,21 +35,18 @@
 #define SVB_OTA_SEQ_DUP             (-3)
 #define SVB_OTA_PKT_TYPE_MISMATCH   (-4)
 
-typedef struct sbv_ota_fw_version_t
-{
+typedef struct sbv_ota_fw_version_t {
   uint8_t  major;   // A
   uint8_t  minor;   // B
   uint16_t build;   // CDEF
 } sbv_ota_fw_version_t;
 
-typedef enum sbv_ota_upd_status
-{
+typedef enum sbv_ota_upd_status {
 	SBV_OTA_UPD_SUCCESS,
   SBV_OTA_UDP_FAILED,
 } sbv_ota_upd_status;
 
-typedef struct sbv_ota_fw_metadata_t
-{
+typedef struct sbv_ota_fw_metadata_t {
   uint32_t  fw_size;
   uint32_t  fw_crc;
   char      fw_timestamp[SBV_OTA_FW_TIME_LENGTH];
@@ -57,23 +54,20 @@ typedef struct sbv_ota_fw_metadata_t
 } sbv_ota_fw_metadata_t;
 
 /* Slot configuration */
-typedef struct sbv_ota_slot_t
-{
+typedef struct sbv_ota_slot_t {
   uint8_t               is_slot_valid;
   uint8_t               is_slot_active;
   uint8_t               is_slot_update;
   sbv_ota_fw_metadata_t metadata;
 } sbv_ota_slot_t;
 
-typedef enum sbv_ota_reboot_reason_t
-{
+typedef enum sbv_ota_reboot_reason_t {
   SBV_OTA_POWER_UP_BOOT,
   SBV_OTA_NEW_UPDATE_BOOT
 } sbv_ota_reboot_reason_t;
 
 /* General configuration */
-typedef struct sbv_ota_general_cfg_t
-{
+typedef struct sbv_ota_general_cfg_t {
   uint32_t                 magic;
   sbv_ota_reboot_reason_t  reboot_reason;
   sbv_ota_slot_t           slot_table[SBV_OTA_SLOT_NO];
@@ -81,8 +75,7 @@ typedef struct sbv_ota_general_cfg_t
 } __attribute__((packed)) sbv_ota_general_cfg_t;
 
 /* State of the OTA process FSM */
-typedef enum sbv_ota_state_t
-{
+typedef enum sbv_ota_state_t {
 	SBV_OTA_STATE_IDLE,
 	SBV_OTA_STATE_START,
 	SBV_OTA_STATE_HEADER,
@@ -91,8 +84,7 @@ typedef enum sbv_ota_state_t
   SBV_OTA_STATE_MAX,
 } sbv_ota_state_t;
 
-typedef enum sbv_ota_system_msg_event_t
-{
+typedef enum sbv_ota_system_msg_event_t {
   SBV_OTA_EVENT_UDP_START,
   SBV_OTA_EVENT_IMG_WRITE,
   SBV_OTA_EVENT_UDP_FINALIZE,
@@ -100,8 +92,7 @@ typedef enum sbv_ota_system_msg_event_t
   SBV_OTA_EVENT_ABORT
 } sbv_ota_system_msg_event_t;
 
-typedef struct sbv_ota_system_msg_t
-{
+typedef struct sbv_ota_system_msg_t {
   sbv_ota_system_msg_event_t event;
   void*                      data;
 } sbv_ota_system_msg_t;

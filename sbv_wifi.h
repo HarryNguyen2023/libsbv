@@ -22,22 +22,19 @@ typedef wifi_config_t                   sbv_wifi_configt_t;
 typedef esp_event_handler_t             sbv_wifi_event_handler_t;
 typedef esp_event_handler_instance_t    sbv_event_handler_instance_t;
 
-typedef enum sbv_wifi_mode_t
-{
+typedef enum sbv_wifi_mode_t {
     SBV_WIFI_MODE_NULL = 0,  /* null mode */
     SBV_WIFI_MODE_STA,       /* WiFi station mode */
     SBV_WIFI_MODE_AP,        /* WiFi soft-AP mode */
     SBV_WIFI_MODE_APSTA      /* WiFi station + soft-AP mode */
 } sbv_wifi_mode_t;
 
-typedef enum sbv_wifi_event_bit_t
-{
+typedef enum sbv_wifi_event_bit_t {
     SBV_WIFI_FAIL_BIT       = BIT0,
     SBV_WIFI_CONNECTED_BIT  = BIT1
 } sbv_wifi_event_bit_t;
 
-typedef struct sbv_wifi_instance_t
-{
+typedef struct sbv_wifi_instance_t {
     sbv_event_group_handle_t        sbv_wifi_event_group;
     sbv_wifi_mode_t                 mode;
     uint16_t                        conn_try_num;

@@ -3,8 +3,7 @@
 
 #include "sbv.h"
 
-typedef struct sbv_pid_t
-{
+typedef struct sbv_pid_t {
     float       target;
     float       feedback;
     float       error;

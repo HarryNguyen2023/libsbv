@@ -68,8 +68,7 @@
 #define SBV_DEBUG_MOTOR_LEFT    'L'
 #define SBV_DEBUG_MOTOR_RIGHT   'R'
 
-typedef enum sbv_debug_tx_t
-{
+typedef enum sbv_debug_tx_t {
     SBV_DEBUG_TX_NONE,
     SBV_DEBUG_TX_ENCODER,
     SBV_DEBUG_TX_IMU,

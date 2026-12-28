@@ -1,8 +1,7 @@
 #ifndef SBV_OTA_MASTER_FSM_H
 #define SBV_OTA_MASTER_FSM_H
 
-typedef struct sbv_ota_msg_master_handler_t
-{
+typedef struct sbv_ota_msg_master_handler_t {
   sbv_cqbuff*             data_queue;
   uint8_t                 data[sizeof(sbv_ota_system_msg_t)];
 

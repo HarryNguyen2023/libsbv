@@ -9,8 +9,7 @@
 #include "sbv_gpio_esp32s3.h"
 #endif /* STM32F1xx */
 
-struct sbv_gpio_hw_cb
-{
+struct sbv_gpio_hw_cb {
     void (*sbv_gpio_init) (void *, sbv_gpio_num_t , sbv_gpio_mode_t );
     void (*sbv_gpio_set_pin) (void *, sbv_gpio_num_t, sbv_gpio_pin_state_t);
     uint8_t (*sbv_gpio_read_pin) (void *, sbv_gpio_num_t);

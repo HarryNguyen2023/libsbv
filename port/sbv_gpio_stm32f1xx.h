@@ -18,8 +18,7 @@
 #define SBV_GPIO_CLOCK_D_ENABLE __HAL_RCC_GPIOD_CLK_ENABLE
 #define SBV_GPIO_CLOCK_E_ENABLE __HAL_RCC_GPIOE_CLK_ENABLE
 
-typedef enum sbv_gpio_num_t
-{
+typedef enum sbv_gpio_num_t {
     SBV_GPIO_NUM_0  = GPIO_PIN_0,
     SBV_GPIO_NUM_1  = GPIO_PIN_1,
     SBV_GPIO_NUM_2  = GPIO_PIN_2,
@@ -39,14 +38,12 @@ typedef enum sbv_gpio_num_t
     SBV_GPIO_NUM_MAX = (SBV_GPIO_NUM_15 << 1)
 } sbv_gpio_num_t;
 
-typedef enum sbv_gpio_mode_t
-{
+typedef enum sbv_gpio_mode_t {
     SBV_GPIO_MODE_INPUT     = GPIO_MODE_INPUT,
     SBV_GPIO_MODE_OUTPUT    = GPIO_MODE_OUTPUT_PP,
 } sbv_gpio_mode_t;
 
-typedef enum sbv_gpio_pin_state_t
-{
+typedef enum sbv_gpio_pin_state_t {
     SBV_GPIO_PIN_HIGH       = GPIO_PIN_SET,
     SBV_GPIO_PIN_LOW        = GPIO_PIN_RESET,
 } sbv_gpio_pin_state_t;
@@ -54,15 +51,13 @@ typedef enum sbv_gpio_pin_state_t
 typedef GPIO_TypeDef        sbv_gpio_type_def;
 typedef GPIO_InitTypeDef    sbv_gpio_init_type_def;
 
-typedef enum sbv_gpio_pull_t
-{
+typedef enum sbv_gpio_pull_t {
     SBV_GPIO_NO_PULL    = GPIO_NOPULL,
     SBV_GPIO_PULL_UP    = GPIO_PULLUP,
     SBV_GPIO_PULL_DOWN  = GPIO_PULLDOWN,
 } sbv_gpio_pull_t;
 
-typedef enum sbv_gpio_speed_t
-{
+typedef enum sbv_gpio_speed_t {
     SBV_GPIO_SPEED_LOW      = GPIO_SPEED_FREQ_LOW,
     SBV_GPIO_SPEED_MEDIUM   = GPIO_SPEED_FREQ_MEDIUM,
     SBV_GPIO_SPEED_HIGH     = GPIO_SPEED_FREQ_HIGH,

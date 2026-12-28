@@ -1,8 +1,7 @@
 #ifndef SBV_OTA_H
 #define SBV_OTA_H
 
-typedef struct sbv_ota_installer_t
-{
+typedef struct sbv_ota_installer_t {
   sbv_rtos_queue_handle_t rx_queue;
   sbv_rtos_queue_handle_t tx_queue;
   sbv_rtos_mutex_t        mutex;

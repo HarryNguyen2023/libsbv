@@ -5,8 +5,7 @@
 #include "sbv_cqbuff.h"
 #include "sbv_gpio.h"
 
-typedef enum sbv_uart_baudrate_t
-{
+typedef enum sbv_uart_baudrate_t {
     SBV_UART_BAUDRATE_9600      = 9600,
     SBV_UART_BAUDRATE_19200     = 19200, 
     SBV_UART_BAUDRATE_38400     = 38400,
@@ -20,8 +19,7 @@ typedef enum sbv_uart_baudrate_t
 #include "sbv_uart_esp32s3.h"
 #endif
 
-struct sbv_uart_hw_cb_t
-{
+struct sbv_uart_hw_cb_t {
     int (*sbv_uart_init) (sbv_uart_instance_t *, sbv_uart_handle_t *, sbv_uart_dma_handle_t *, sbv_uart_baudrate_t, const sbv_gpio_num_t[2]);
     int (*sbv_uart_deinit) (sbv_uart_instance_t *);
     int (*sbv_uart_send_data) (sbv_uart_instance_t *, uint8_t *, uint16_t, uint16_t);

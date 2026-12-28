@@ -12,8 +12,7 @@
 typedef i2c_port_t                sbv_i2c_handle_t;
 typedef i2c_master_dev_handle_t   sbv_i2c_dev_handle_t;
 
-typedef struct sbv_i2c_instance_t
-{
+typedef struct sbv_i2c_instance_t {
     sbv_i2c_dev_handle_t    i2c_handle;
     sbv_rtos_mutex_t        mutex;
 } sbv_i2c_instance_t;

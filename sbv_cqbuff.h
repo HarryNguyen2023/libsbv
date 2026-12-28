@@ -1,8 +1,7 @@
 #ifndef __SBV_CIRCULAR_BUFFER_H__
 #define __SBV_CIRCULAR_BUFFER_H__
 
-typedef struct sbv_cqbuff
-{
+typedef struct sbv_cqbuff {
   int       capacity;
   int       head;
   int       rear;

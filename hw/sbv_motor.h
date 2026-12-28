@@ -14,8 +14,7 @@
 typedef TIM_TypeDef sbv_tim_type_def;
 typedef TIM_HandleTypeDef sbv_time_handle_type_def;
 
-typedef enum sbv_motor_pwm_t
-{
+typedef enum sbv_motor_pwm_t {
     SBV_PWM_CHANNEL_1,
     SBV_PWM_CHANNEL_2,
     SBV_PWM_CHANNEL_3,
@@ -23,20 +22,17 @@ typedef enum sbv_motor_pwm_t
 }sbv_motor_pwm_t;
 #endif /*STM32F1xx*/
 
-typedef enum sbv_motor_type_t
-{
+typedef enum sbv_motor_type_t {
     SBV_MOTOR_LEFT,
     SBV_MOTOR_RIGHT
 } sbv_motor_type_t;
 
-typedef enum sbv_motor_dir_t
-{
+typedef enum sbv_motor_dir_t {
     SBV_MOTOR_DIR_CW,
     SBV_MOTOR_DIR_CCW
 } sbv_motor_dir_t;
 
-typedef struct sbv_motor_t
-{
+typedef struct sbv_motor_t {
     sbv_gpio_type_def*  motor_ports[2];
     sbv_gpio_num_t      motor_pin[2];
 

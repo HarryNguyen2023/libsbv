@@ -18,8 +18,7 @@
 
 typedef I2C_HandleTypeDef   sbv_i2c_handle_t;
 
-typedef struct sbv_i2c_instance_t
-{
+typedef struct sbv_i2c_instance_t {
     uint8_t                 i2c_rx_buffer[SBV_I2C_RX_BUFFER_SIZE];
     sbv_i2c_handle_t*       i2c_handle;
     sbv_rtos_task_handle_t  i2c_rx_notify_task;

@@ -1,8 +1,7 @@
 #ifndef SBV_OTA_SLAVE_FSM_T
 #define SBV_OTA_SLAVE_FSM_T
 
-typedef struct sbv_ota_msg_slave_handler_t
-{
+typedef struct sbv_ota_msg_slave_handler_t {
   sbv_cqbuff*               data_queue;
   sbv_rtos_mutex_t          mu;
 

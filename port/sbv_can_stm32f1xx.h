@@ -20,21 +20,18 @@ typedef CAN_TxHeaderTypeDef     sbv_can_tx_header_t;
 
 typedef CAN_RxHeaderTypeDef     sbv_can_rx_header_t;
 
-typedef struct sbv_can_tx_pkt_t
-{
+typedef struct sbv_can_tx_pkt_t {
     sbv_can_tx_header_t     sbv_can_header;
     uint8_t                 sbv_can_data[SBV_CAN_DATA_MAX_SIZE];
     uint32_t                sbv_can_mailbox;
 } sbv_can_tx_pkt_t;
 
-typedef struct sbv_can_rx_pkt_t
-{
+typedef struct sbv_can_rx_pkt_t {
     sbv_can_rx_header_t     sbv_can_header;
     uint8_t                 sbv_can_data[SBV_CAN_DATA_MAX_SIZE];
 } sbv_can_rx_pkt_t;
 
-typedef struct sbv_can_instance_t
-{
+typedef struct sbv_can_instance_t {
     uint8_t                 can_reg_callback;
     sbv_cqbuff*             can_rcv_buf;
     sbv_can_handle_t*       can_handle;
