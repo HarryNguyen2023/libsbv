@@ -165,13 +165,13 @@ sbv_control_motor_speed_update_test(sbv_control_motor_speed_t* motor_speed) {
         return;
 
     /* Read encoders value */
-    sbv_motor_get_speed((motor_speed->motor));
+    sbv_motor_cal_speed((motor_speed->motor));
 
     /* Update PID control */
     sbv_pid_update_output(&(motor_speed->motor_pid), motor_speed->motor->encoder_shift);
 
     /* Generate output PWM to change motor speed */
-    sbv_motor_output_update((motor_speed->motor), motor_speed->motor_pid.output);
+    sbv_motor_output_pwm_update((motor_speed->motor), motor_speed->motor_pid.output);
 }
 
 void
@@ -209,8 +209,8 @@ sbv_control_robot_twist_update_test(sbv_control_robot_speed_t *sbv_speed_ctrl) {
         return;
 
     /* Read 2 wheel encoders value */
-    sbv_motor_get_speed((sbv_speed_ctrl->motor_right.motor));
-    sbv_motor_get_speed((sbv_speed_ctrl->motor_left.motor));
+    sbv_motor_cal_speed((sbv_speed_ctrl->motor_right.motor));
+    sbv_motor_cal_speed((sbv_speed_ctrl->motor_left.motor));
 
     wheel_diff_pulse_per_frame = (sbv_speed_ctrl->motor_right.motor->encoder_shift) -
                                  (sbv_speed_ctrl->motor_left.motor->encoder_shift);
@@ -218,8 +218,8 @@ sbv_control_robot_twist_update_test(sbv_control_robot_speed_t *sbv_speed_ctrl) {
     sbv_pid_update_output(&(sbv_speed_ctrl->steering_pid), wheel_diff_pulse_per_frame);
 
     /* Generate output PWM to change motor speed */
-    sbv_motor_output_update((sbv_speed_ctrl->motor_left.motor), (-1.0) * sbv_speed_ctrl->steering_pid.output);
-    sbv_motor_output_update((sbv_speed_ctrl->motor_right.motor), sbv_speed_ctrl->steering_pid.output);
+    sbv_motor_output_pwm_update((sbv_speed_ctrl->motor_left.motor), (-1.0) * sbv_speed_ctrl->steering_pid.output);
+    sbv_motor_output_pwm_update((sbv_speed_ctrl->motor_right.motor), sbv_speed_ctrl->steering_pid.output);
 }
 
 void
@@ -243,8 +243,8 @@ sbv_control_robot_speed_twist_update(sbv_control_robot_speed_t *sbv_speed_ctrl) 
         return;
 
     /* Read 2 wheel encoders value */
-    sbv_motor_get_speed((sbv_speed_ctrl->motor_right.motor));
-    sbv_motor_get_speed((sbv_speed_ctrl->motor_left.motor));
+    sbv_motor_cal_speed((sbv_speed_ctrl->motor_right.motor));
+    sbv_motor_cal_speed((sbv_speed_ctrl->motor_left.motor));
 
     sbv_control_robot_speed_update(sbv_speed_ctrl);
     sbv_control_robot_twist_update(sbv_speed_ctrl);
@@ -254,8 +254,8 @@ sbv_control_robot_speed_twist_update(sbv_control_robot_speed_t *sbv_speed_ctrl) 
     right_motor_output = sbv_speed_ctrl->motor_right.motor_pid.output + sbv_speed_ctrl->steering_pid.output
                         + sbv_speed_ctrl->feed_forward_ctrl;
 
-    sbv_motor_output_update((sbv_speed_ctrl->motor_left.motor), left_motor_output);
-    sbv_motor_output_update((sbv_speed_ctrl->motor_right.motor), right_motor_output);
+    sbv_motor_output_pwm_update((sbv_speed_ctrl->motor_left.motor), left_motor_output);
+    sbv_motor_output_pwm_update((sbv_speed_ctrl->motor_right.motor), right_motor_output);
 }
 
 uint16_t
