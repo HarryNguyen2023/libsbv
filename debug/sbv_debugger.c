@@ -54,6 +54,7 @@ void
 sbv_debugger_main_loop(void *param) {
     uint16_t rcv_size;
     uint32_t start_tick;
+    uint8_t uart_rcv_placeholder;
     uint16_t debug_streaming_delay_ms = 200;
     uint8_t uart_rcv_sampling_ms      = 10;
     uint8_t uart_rx_timeout_ms        = 90;
@@ -68,7 +69,8 @@ sbv_debugger_main_loop(void *param) {
     for(;;) {
         // Check for UART reception new message
         while (sbv_rtos_get_tick() - start_tick < sbv_rtos_ms_to_tick(debug_streaming_delay_ms)) {
-            sbv_uart_rcv_data(sbv_debugger.uart_terminal, NULL, 0, &rcv_size, uart_rx_timeout_ms);
+            sbv_uart_rcv_data(sbv_debugger.uart_terminal, &uart_rcv_placeholder,
+                              sizeof(uart_rcv_placeholder), &rcv_size, uart_rx_timeout_ms);
 
             sbv_rtos_task_delay(sbv_rtos_ms_to_tick(uart_rcv_sampling_ms));
         }
