@@ -10,11 +10,11 @@ typedef enum {
     SBV_MSG_MAX
 } sbv_queue_msg_type_t;
 
-typedef struct {
+typedef struct __attribute__ ((packed)) {
     sbv_task_id_t           client;
     sbv_queue_msg_type_t    type;
     uint16_t                length;
-} sbv_queue_msg_header_t __attribute__ ((packed));
+} sbv_queue_msg_header_t;
 
 sbv_rtos_queue_handle_t
 sbv_queue_create (int length, int size);

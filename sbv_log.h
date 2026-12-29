@@ -16,11 +16,11 @@ typedef enum {
 
 #define SBV_LOG_LEVEL_DEFAULT (LOG_LEVEL_WARN)
 
-typedef struct {
+typedef struct __attribute__ ((packed)) {
     sbv_queue_msg_header_t  h;
     sbv_log_level_t         level;
     char                    msg[SBV_LOG_MAX_LEN];
-} sbv_log_msg_t __attribute__ ((packed));
+} sbv_log_msg_t;
 
 
 void sbv_log_printf(sbv_log_level_t level, const char *format, ...);

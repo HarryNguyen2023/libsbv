@@ -68,7 +68,7 @@ void
 sbv_log_printf(sbv_log_level_t level, const char *format, ...) {
     sbv_log_msg_t log_msg;
     va_list args;
-    int length, ret;
+    int length;
     sbv_task_id_t task_id;
     const char* task_name;
 
