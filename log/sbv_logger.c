@@ -70,7 +70,7 @@ sbv_logger_init(uint32_t stack_depth, uint32_t* stack_buffer, uint32_t priority,
 
     // Avoid re-init task that finished initialized
     if (SBV_TASK_LOGGER == sbv_logger_task.task.id)
-        return;
+        return SBV_ERROR;
 
     sbv_logger_task.task.id     = SBV_TASK_LOGGER;
     sbv_logger_task.task.name   = sbv_task_get_name_from_id(SBV_TASK_LOGGER);
@@ -131,6 +131,7 @@ sbv_logger_deinit(void) {
         sbv_uart_deinit(sbv_logger_task.uart_terminal);
         sbv_logger_task.uart_terminal = NULL;
     }
+    sbv_logger_task.task.id = SBV_TASK_UNKONWN;
 }
 
 void

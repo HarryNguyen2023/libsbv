@@ -81,12 +81,13 @@ typedef enum sbv_debug_tx_t {
     SBV_DEBUG_TX_BALANCE_PID
 } sbv_debug_tx_t;
 
-uint8_t
-sbv_debug_set_uart_interface (sbv_uart_instance_t *uart_instance);
-int
-sbv_debug_command_handle(uint8_t* rcv_buffer, const uint16_t size);
-void
-sbv_debug_tx_logging(void);
-#endif /* SBV_DEVELOPER_MODE */
+typedef struct {
+    sbv_task_t              task;
+    sbv_uart_instance_t     *uart_terminal;     
+} sbv_debugger_t;
 
+int
+sbv_debugger_init(uint32_t stack_depth, uint32_t* stack_buffer, uint32_t priority,
+                  sbv_uart_handle_t* uart_handle, sbv_uart_dma_handle_t* uart_dma_handle, sbv_gpio_num_t uart_pin[2]);
+#endif /* SBV_DEVELOPER_MODE */
 #endif /*SBV_DEBUG_H*/

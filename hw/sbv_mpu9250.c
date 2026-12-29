@@ -106,7 +106,7 @@ sbv_mpu9250_read_sensor(sbv_imu_gyroscope_t *gyro, sbv_imu_accelerometer_t *acce
         return;
 
     if (sbv_i2c_rx_size < SBV_MPU9250_RCV_MSG_SIZE) {
-        LOG_ERROR ("Failed to recv MPU9250 data, rcv %u bytes, expected %u bytes",
+        LOG_ERROR ("Failed read MPU9250 data[rcv=%u][expected=%u]",
                   sbv_i2c_rx_size, SBV_MPU9250_RCV_MSG_SIZE);
         return;
     }

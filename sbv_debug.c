@@ -4,7 +4,9 @@
 
 #include "sbv.h"
 #include "sbv_rtos.h"
+#include "sbv_task.h"
 #include "sbv_log.h"
+#include "sbv_common_types.h"
 #include "sbv_uart.h"
 #include "sbv_imu.h"
 #include "sbv_gpio.h"
@@ -28,22 +30,9 @@ char rx_command_buffer[SBV_DEBUG_COMMAND_MAX_LEN + 1];
 
 extern sbv_control_balance_t sbv_control_balance;
 
-struct sbv_debug_interface_t {
-    sbv_uart_instance_t *uart_instance;
-};
-
-struct sbv_debug_interface_t sbv_debug_interface = {0};
-
-uint8_t
-sbv_debug_set_uart_interface (sbv_uart_instance_t *uart_instance) {
-    if (! uart_instance)
-        return SBV_ERROR;
-
-    sbv_debug_interface.uart_instance = uart_instance;
-
-    sbv_uart_register_rx_cb (uart_instance, sbv_debug_command_handle);
-    return 0;
-}
+sbv_debugger_t sbv_debugger = {0};
+sbv_uart_instance_t sbv_uart_debug_terminal = {0};
+sbv_rtos_static_task_t sbv_debugger_handle_buff;
 
 static void
 sbv_debug_set_command_handle(void);
@@ -51,6 +40,113 @@ static void
 sbv_debug_get_command_handle(void);
 static void
 sbv_debug_reset_command_handle(void);
+int
+sbv_debug_command_handle(uint8_t* rcv_buffer, const uint16_t size);
+void
+sbv_debug_tx_logging(void);
+void
+sbv_debugger_deinit(void);
+
+/*
+ * Task for debugging and helping devloper to tune controller via UART terminal
+ */
+void
+sbv_debugger_main_loop(void *param) {
+    uint16_t rcv_size;
+    uint32_t start_tick;
+    uint16_t debug_streaming_delay_ms = 200;
+    uint8_t uart_rcv_sampling_ms      = 10;
+    uint8_t uart_rx_timeout_ms        = 90;
+
+    /* Record the initial tick so the control loop can run at a fixed sample interval. */
+    start_tick = sbv_rtos_get_tick();
+    /* Register callback function to handle UART rx */
+    sbv_uart_register_rx_cb(sbv_debugger.uart_terminal, sbv_debug_command_handle);
+
+    LOG_INFO ("Debugger task starting up...");
+
+    for(;;) {
+        // Check for UART reception new message
+        while (sbv_rtos_get_tick() - start_tick < sbv_rtos_ms_to_tick(debug_streaming_delay_ms)) {
+            sbv_uart_rcv_data(sbv_debugger.uart_terminal, NULL, 0, &rcv_size, uart_rx_timeout_ms);
+
+            sbv_rtos_task_delay(sbv_rtos_ms_to_tick(uart_rcv_sampling_ms));
+        }
+
+        // Send logging data over UART to console for debugging if requested by user
+        sbv_debug_tx_logging();
+        start_tick = sbv_rtos_get_tick();
+    }
+}
+
+int
+sbv_debugger_uart_init(sbv_uart_handle_t* uart_handle, sbv_uart_dma_handle_t* uart_dma_handle, sbv_gpio_num_t uart_pin[2]) {
+    int ret;
+
+    if (! uart_handle || ! uart_dma_handle) {
+        return SBV_ERROR;
+    }
+
+    ret = sbv_uart_init(&sbv_uart_debug_terminal, uart_handle, uart_dma_handle, SBV_UART_BAUDRATE_115200, uart_pin);
+    if (ret != SBV_OK) {
+        return ret;
+    }
+
+    sbv_debugger.uart_terminal = &sbv_uart_debug_terminal;
+    return SBV_OK;
+}
+
+int
+sbv_debugger_init(uint32_t stack_depth, uint32_t* stack_buffer, uint32_t priority,
+                  sbv_uart_handle_t* uart_handle, sbv_uart_dma_handle_t* uart_dma_handle, sbv_gpio_num_t uart_pin[2]) {
+    int ret;
+
+    // Avoid re-init task that finished initialized
+    if (SBV_TASK_DEBUGGER == sbv_debugger.task.id)
+        return SBV_ERROR;
+
+    sbv_debugger.task.id     = SBV_TASK_DEBUGGER;
+    sbv_debugger.task.name   = sbv_task_get_name_from_id(SBV_TASK_DEBUGGER);
+
+    sbv_debugger.task.stack_depth = stack_depth;
+    sbv_debugger.task.priority    = priority;
+
+    // Set default log level
+    sbv_log_set_task_log_level(SBV_TASK_DEBUGGER, LOG_LEVEL_WARN);
+
+    // TODO: check if we need to create the queue for debugger task
+
+    // Initiate the uart terminal instance
+    ret = sbv_debugger_uart_init(uart_handle, uart_dma_handle, uart_pin);
+    if (ret != SBV_OK) {
+        LOG_ERROR("Fail init debugger UART, ret=%d", ret);
+        goto DE_INIT;
+    }
+
+    sbv_debugger.task.handle = sbv_rtos_task_create_static(sbv_debugger_main_loop, sbv_debugger.task.name,
+                                                           stack_depth, NULL, priority, stack_buffer,
+                                                           &sbv_debugger_handle_buff);
+    if (sbv_debugger.task.handle == NULL) {
+        LOG_ERROR("Failed create debugger task");
+        goto DE_INIT;
+    }
+
+    return SBV_OK;
+
+
+DE_INIT:
+    sbv_debugger_deinit();
+    return SBV_ERROR;
+}
+
+void
+sbv_debugger_deinit(void) {
+    if (sbv_debugger.uart_terminal) {
+        sbv_uart_deinit(sbv_debugger.uart_terminal);
+        sbv_debugger.uart_terminal = NULL;
+    }
+    sbv_debugger.task.id = SBV_TASK_UNKONWN;
+}
 
 /*
  * Strip trailing characters introduces by console applications
@@ -88,7 +184,7 @@ sbv_debug_break_command(char* rcv_buffer, uint16_t size) {
 
     while (token != NULL) {
         if (strlen(token) > SBV_DEBUG_MAX_LEN_PER_SLOT) {
-            LOG_ERROR ("Debug command length %d is larger then maximum allowable length per slot %d",
+            LOG_ERROR ("Debug cmd len%d > maximum allowable len per slot=%d",
                        strlen(token), SBV_DEBUG_MAX_LEN_PER_SLOT);
             return SBV_ERROR;
         }
@@ -117,7 +213,7 @@ sbv_debug_command_handle(uint8_t* rcv_buffer, const uint16_t size) {
 
     command_size = sbv_debug_strip_line_ending(rx_command_buffer, command_size);
     if (command_size == 0) {
-        LOG_WARN ("Debug command size is 0 after strip line ending");
+        LOG_WARN("Debug cmd size=0 after strip line ending");
         return SBV_ERROR;
     }
 
@@ -345,7 +441,7 @@ sbv_debug_reset_command_handle(void) {
 
     switch (second_command) {
     case SBV_ENCODER:
-        sbv_control_balance_reset_encoder (&(sbv_control_balance));
+        sbv_control_balance_reset_encoder(&(sbv_control_balance));
         break;
 
     case SBV_PID_GAIN:
@@ -362,10 +458,10 @@ static void
 sbv_debug_tx_encoder(void) {
     memset(tx_logging_buffer, 0, sizeof(tx_logging_buffer));
 
-    sbv_control_balance_get_encoder (&(sbv_control_balance), tx_logging_buffer, SBV_DEBUG_TX_MAX_DATA_LEN);
+    sbv_control_balance_get_encoder(&(sbv_control_balance), tx_logging_buffer, SBV_DEBUG_TX_MAX_DATA_LEN);
 
-    sbv_uart_send_data(sbv_debug_interface.uart_instance, (uint8_t*)tx_logging_buffer,
-                          strlen(tx_logging_buffer), SBV_DEBUG_TX_TIMEOUT_MS);
+    sbv_uart_send_data(sbv_debugger.uart_terminal, (uint8_t*)tx_logging_buffer,
+                       strlen(tx_logging_buffer), SBV_DEBUG_TX_TIMEOUT_MS);
 }
 
 static void
@@ -374,8 +470,8 @@ sbv_debug_tx_imu(void) {
 
     sbv_control_balance_get_imu (&(sbv_control_balance), tx_logging_buffer, SBV_DEBUG_TX_MAX_DATA_LEN);
 
-    sbv_uart_send_data(sbv_debug_interface.uart_instance, (uint8_t*)tx_logging_buffer,
-                          strlen(tx_logging_buffer), SBV_DEBUG_TX_TIMEOUT_MS);
+    sbv_uart_send_data(sbv_debugger.uart_terminal, (uint8_t*)tx_logging_buffer,
+                       strlen(tx_logging_buffer), SBV_DEBUG_TX_TIMEOUT_MS);
 }
 
 static void
@@ -407,8 +503,8 @@ sbv_debug_tx_pid(void) {
     sbv_control_balance_get_pid (&(sbv_control_balance), pid,
                                 tx_logging_buffer, SBV_DEBUG_TX_MAX_DATA_LEN);
 
-    sbv_uart_send_data(sbv_debug_interface.uart_instance, (uint8_t*)tx_logging_buffer,
-                          strlen(tx_logging_buffer), SBV_DEBUG_TX_TIMEOUT_MS);
+    sbv_uart_send_data(sbv_debugger.uart_terminal, (uint8_t*)tx_logging_buffer,
+                       strlen(tx_logging_buffer), SBV_DEBUG_TX_TIMEOUT_MS);
 }
 
 void

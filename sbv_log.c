@@ -19,7 +19,8 @@ sbv_log_level_t sbv_log_task_levels[SBV_TASK_MAX] = {
     SBV_LOG_LEVEL_DEFAULT,              // OTA master
     SBV_LOG_LEVEL_DEFAULT,              // OTA slave
     SBV_LOG_LEVEL_DEFAULT,              // OTA update
-    SBV_LOG_LEVEL_DEFAULT               // WIFI
+    SBV_LOG_LEVEL_DEFAULT,              // WIFI
+    SBV_LOG_LEVEL_DEFAULT,              // DEBUGGER
 };
 
 int

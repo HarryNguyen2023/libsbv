@@ -31,40 +31,29 @@
 
 /************************ Gloabal variables declaration ***************************/
 /* Static task objects */
+#ifdef STM32F1xx
 #ifdef SBV_DEVELOPER_MODE
 static sbv_rtos_stack_type_t debug_stack[STACK_SIZE_BASE];
-sbv_rtos_static_task_t sbv_debug_handle;
 #endif /* SBV_DEVELOPER_MODE */
 
-#ifdef STM32F1xx
 static sbv_rtos_stack_type_t balance_crtl_stack[STACK_SIZE_BASE * 4];
 #endif /* STM32F1xx */
 
 static sbv_rtos_stack_type_t logger_stack[STACK_SIZE_BASE * 2];
 
-
 sbv_rtos_task_handle_t sbv_default_init_handle;
-#ifdef STM32F1xx
-
-#endif /* STM32F1xx */
-
 
 /* Debug task's objects */
 #ifdef SBV_DEVELOPER_MODE
-extern sbv_uart_handle_t     huart1;
-extern sbv_uart_dma_handle_t hdma_usart1_rx;
-sbv_gpio_num_t               uart_pin[2] = {SBV_GPIO_NUM_3, SBV_GPIO_NUM_4};
-sbv_uart_instance_t          sbv_uart_1 = {};
+extern sbv_uart_handle_t     huart2;
+extern sbv_uart_dma_handle_t hdma_usart2_rx;
+sbv_gpio_num_t               debug_uart_pin[2] = {SBV_GPIO_NUM_5, SBV_GPIO_NUM_6};
 #endif /* SBV_DEVELOPER_MODE */
 
 // Logger task's objects
-extern sbv_uart_handle_t     huart2;
-extern sbv_uart_dma_handle_t hdma_usart2_rx;
-sbv_gpio_num_t               log_uart_pin[2] = {SBV_GPIO_NUM_5, SBV_GPIO_NUM_6};
-
-/* CAN router task's object */
-extern sbv_can_handle_t     hcan;
-sbv_can_instance_t          sbv_can_instance;
+extern sbv_uart_handle_t     huart1;
+extern sbv_uart_dma_handle_t hdma_usart1_rx;
+sbv_gpio_num_t               log_uart_pin[2] = {SBV_GPIO_NUM_3, SBV_GPIO_NUM_4};
 
 #ifdef ESP32xx_IDF
 sbv_ota_ipc_t               sbv_ota_queues;
@@ -80,7 +69,8 @@ char sbv_task_names[SBV_TASK_MAX][SBV_MAX_TASK_NAME_LEN] = {
     "OTA master",
     "OTA slave",
     "OTA update",
-    "Wifi"
+    "Wifi",
+    "Debugger"
 };
 
 int
@@ -114,46 +104,6 @@ sbv_task_get_id_from_name(const char* task_name) {
     return SBV_TASK_UNKONWN;
 }
 
-void sbv_led_init_blink (void);
-void sbv_task_init(void);
-#ifdef SBV_DEVELOPER_MODE
-void sbv_task_debug_console_task(void *param);
-#endif /* SBV_DEVELOPER_MODE */
-void sbv_task_ota_init (uint8_t is_master);
-
-void
-sbv_default_init_task (void *param) {
-
-    /* Built-in LED initialization */
-    sbv_gpio_init(SBV_GPIO_BUILT_IN_LED_TYPE, SBV_GPIO_BUILT_IN_LED, SBV_GPIO_MODE_OUTPUT);
-
-#ifdef SBV_DEVELOPER_MODE
-    /* UART serial initialization */
-    sbv_uart_init(&sbv_uart_1, &huart1, &hdma_usart1_rx, SBV_UART_BAUDRATE_115200, uart_pin);
-#endif /* SBV_DEVELOPER_MODE */
-
-    /* CAN interface initialization */
-    sbv_can_init(&sbv_can_instance, &hcan);
-
-    /* Blink LED and wait for hardware system to stablize before starting software tasks */
-    sbv_led_init_blink();
-
-#ifdef ESP32xx_IDF
-    sbv_task_ota_init (SBV_TRUE);
-#endif /* ESP32xx_IDF */
-
-    sbv_task_init();
-
-    sbv_rtos_task_delete (sbv_default_init_handle);
-}
-
-void
-sbv_init(void) {
-    sbv_rtos_task_create(sbv_default_init_task, "Starter", STACK_SIZE_BASE, NULL, 4, &sbv_default_init_handle);
-
-    sbv_rtos_start_task_scheduler();
-}
- 
 void
 sbv_led_init_blink (void) {
     uint16_t blink_time_ms          = 5000;
@@ -165,53 +115,39 @@ sbv_led_init_blink (void) {
 }
 
 void
+sbv_default_init_task (void *param) {
+    (void)param;
+
+    /* Built-in LED initialization */
+    sbv_gpio_init(SBV_GPIO_BUILT_IN_LED_TYPE, SBV_GPIO_BUILT_IN_LED, SBV_GPIO_MODE_OUTPUT);
+
+    /* Blink LED and wait for hardware system to stablize before starting software tasks */
+    sbv_led_init_blink();
+
+    sbv_task_init();
+
+#ifdef ESP32xx_IDF
+    sbv_task_ota_init (SBV_TRUE);
+#endif /* ESP32xx_IDF */
+
+    LOG_INFO("SBV system initialized!");
+
+    sbv_rtos_task_delete (sbv_default_init_handle);
+}
+
+void
 sbv_task_init(void) {
-    LOG_INFO ("SBV system starting up... !");
+    // Logger task must be always init first
+    sbv_logger_init(STACK_SIZE_BASE * 2, logger_stack, 2, &huart1, &hdma_usart1_rx, log_uart_pin);
 
-    sbv_logger_init(STACK_SIZE_BASE * 2, logger_stack, 2, &huart2, &hdma_usart2_rx, log_uart_pin);
-
+#ifdef STM32F1xx
     sbv_control_balance_controller_init(STACK_SIZE_BASE * 4, balance_crtl_stack, 4);
 
 #ifdef SBV_DEVELOPER_MODE
-    sbv_rtos_task_create_static(sbv_task_debug_console_task, "debug", STACK_SIZE_BASE,
-                                NULL, 2, debug_stack, &sbv_debug_handle);
+    sbv_debugger_init(STACK_SIZE_BASE * 2, debug_stack, 1, &huart2, &hdma_usart2_rx, debug_uart_pin);
 #endif /* SBV_DEVELOPER_MODE */
-    LOG_INFO ("SBV system has finished inialization!");
+#endif /* STM32F1xx */
 }
-
-#ifdef SBV_DEVELOPER_MODE
-/*
- * Task for debugging via UART
- */
-void
-sbv_task_debug_console_task(void *param) {
-    uint16_t rcv_size;
-    uint32_t start_tick;
-    uint16_t debug_streaming_delay_ms = 500;
-    uint8_t uart_rcv_sampling_ms      = 10;
-    uint8_t uart_rx_timeout_ms        = 90;
-
-    /* Record the initial tick so the control loop can run at a fixed sample interval. */
-    start_tick = sbv_rtos_get_tick();
-    /* Register callback function to handle UART rx */
-    sbv_debug_set_uart_interface (&sbv_uart_1);
-
-    LOG_INFO ("SBV task debug console starting up... !");
-
-    for(;;) {
-        // Check for UART reception new message
-        while (sbv_rtos_get_tick() - start_tick < sbv_rtos_ms_to_tick(debug_streaming_delay_ms)) {
-            sbv_uart_rcv_data (&sbv_uart_1, NULL, 0, &rcv_size, uart_rx_timeout_ms);
-
-            sbv_rtos_task_delay (sbv_rtos_ms_to_tick (uart_rcv_sampling_ms));
-        }
-
-        // Send logging data over UART to console for debugging
-        sbv_debug_tx_logging ();
-        start_tick = sbv_rtos_get_tick();
-    }
-}
-#endif /* SBV_DEVELOPER_MODE */
 
 #ifdef ESP32xx_IDF
 void
@@ -232,3 +168,18 @@ sbv_task_ota_init (uint8_t is_master) {
     }
 }
 #endif /* ESP32xx_IDF */
+
+void
+sbv_init(void) {
+    sbv_task_id_t init_id;
+    char *init_name;
+
+    init_id     = SBV_TASK_INIT;
+    init_name   = sbv_task_get_name_from_id(init_id);
+
+    sbv_log_set_task_log_level(SBV_TASK_INIT, LOG_LEVEL_INFO);
+
+    sbv_rtos_task_create(sbv_default_init_task, init_name, STACK_SIZE_BASE, NULL, 4, &sbv_default_init_handle);
+
+    sbv_rtos_start_task_scheduler();
+}

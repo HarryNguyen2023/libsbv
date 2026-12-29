@@ -14,6 +14,7 @@ typedef enum {
     SBV_TASK_OTA_SLAVE,
     SBV_TASK_OTA_UPDATE,
     SBV_TASK_WIFI,
+    SBV_TASK_DEBUGGER,
     SBV_TASK_MAX
 } sbv_task_id_t;
 

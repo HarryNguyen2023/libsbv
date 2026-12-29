@@ -47,3 +47,21 @@ sbv_system_delay (uint32_t delay_ms) {
         return (sbv_system_hw_cb.sbv_system_delay) (delay_ms);
     }
 }
+
+int
+sbv_system_set_time (sbv_rtc_date_t *date, sbv_rtc_time_t *time) {
+    if (sbv_system_hw_cb.sbv_system_set_time) {
+        return (sbv_system_hw_cb.sbv_system_set_time) (date, time);
+    }
+
+    return SBV_ERROR;
+}
+
+int
+sbv_system_get_time (sbv_rtc_date_t *date, sbv_rtc_time_t *time) {
+    if (sbv_system_hw_cb.sbv_system_get_time) {
+        return (sbv_system_hw_cb.sbv_system_get_time) (date, time);
+    }
+
+    return SBV_ERROR;
+}
