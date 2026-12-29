@@ -132,21 +132,40 @@ sbv_i2c_stm32f1xx_rx_hw_callback(sbv_i2c_handle_t* i2c_handle) {
 int
 sbv_i2c_stm32f1xx_master_rcv_data (sbv_i2c_instance_t *i2c_instance, uint8_t slave_add,
                                    uint8_t received_buf[], uint16_t size, uint16_t timeout_ms) {
+#ifndef SBV_RENODE
     sbv_rtos_tick_type_t tick_to_wait;
     uint32_t notify;
+#endif
     int recv_size = 0, ret = SBV_OK;
 
     if (! i2c_instance || ! received_buf)
         return SBV_ERROR;
 
+#ifndef SBV_RENODE
     tick_to_wait = sbv_rtos_ms_to_tick(timeout_ms);
+#endif
 
     SBV_I2C_RX_BUFFER_MUTEX_LOCK(i2c_instance);
 
+#ifndef SBV_RENODE
     i2c_instance->i2c_rx_notify_task = sbv_rtos_get_current_task_handle();
+#endif
 
     recv_size = (size < SBV_I2C_RX_BUFFER_SIZE) ? size : SBV_I2C_RX_BUFFER_SIZE;
 
+#ifdef SBV_RENODE
+    for (uint16_t i = 0; i < recv_size; ++i) {
+        ret = HAL_I2C_Master_Receive(i2c_instance->i2c_handle,
+                                     ((slave_add << 0x01) | SBV_I2C_MSG_READ),
+                                     &i2c_instance->i2c_rx_buffer[i], 1, timeout_ms);
+        if (ret != HAL_OK) {
+            LOG_ERROR ("Failed to receive byte %u of %u from I2C slave addr %x",
+                       i + 1, recv_size, slave_add);
+            SBV_I2C_RX_BUFFER_MUTEX_UNLOCK(i2c_instance);
+            return SBV_ERROR;
+        }
+    }
+#else
     /* Re-initiate the I2C DMA master RX interrutp */
     ret = HAL_I2C_Master_Receive_DMA(i2c_instance->i2c_handle,
                                     ((slave_add << 0x01) | SBV_I2C_MSG_READ),
@@ -168,6 +187,7 @@ sbv_i2c_stm32f1xx_master_rcv_data (sbv_i2c_instance_t *i2c_instance, uint8_t sla
     }
 
     i2c_instance->i2c_rx_notify_task = NULL;
+#endif
 
     memcpy (received_buf, i2c_instance->i2c_rx_buffer, recv_size);
 

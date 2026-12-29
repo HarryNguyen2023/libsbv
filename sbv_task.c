@@ -105,7 +105,7 @@ sbv_task_get_id_from_name(const char* task_name) {
 }
 
 void
-sbv_led_init_blink (void) {
+sbv_led_init_blink(void) {
     uint16_t blink_time_ms          = 5000;
     uint16_t blink_toggle_time_ms   = 250;
 
@@ -115,21 +115,38 @@ sbv_led_init_blink (void) {
 }
 
 void
+sbv_led_blink_loop(void) {
+    uint16_t blink_toggle_time_ms   = 1000;
+
+    for (;;) {
+        sbv_gpio_toggle_pin (SBV_GPIO_BUILT_IN_LED_TYPE, SBV_GPIO_BUILT_IN_LED, blink_toggle_time_ms);
+    }
+}
+
+int
 sbv_task_init(void) {
-    // Logger task must be always init first
+    int ret;
+
+    // Logger task must be always init first but acceptable to the robot if it failed
     sbv_logger_init(STACK_SIZE_BASE * 2, logger_stack, 2, &huart1, &hdma_usart1_rx, log_uart_pin);
 
 #ifdef STM32F1xx
-    sbv_control_balance_controller_init(STACK_SIZE_BASE * 4, balance_crtl_stack, 4);
+    ret = sbv_control_balance_controller_init(STACK_SIZE_BASE * 4, balance_crtl_stack, 4);
+    if (ret != SBV_OK) {
+        return ret;
+    }
 
 #ifdef SBV_DEVELOPER_MODE
     sbv_debugger_init(STACK_SIZE_BASE * 2, debug_stack, 1, &huart2, &hdma_usart2_rx, debug_uart_pin);
 #endif /* SBV_DEVELOPER_MODE */
 #endif /* STM32F1xx */
+    return SBV_OK;
 }
 
 void
 sbv_default_init_task (void *param) {
+    int ret;
+
     (void)param;
 
     /* Built-in LED initialization */
@@ -138,7 +155,10 @@ sbv_default_init_task (void *param) {
     /* Blink LED and wait for hardware system to stablize before starting software tasks */
     sbv_led_init_blink();
 
-    sbv_task_init();
+    ret = sbv_task_init();
+    if (ret != SBV_OK) {
+        goto BLINK_LOOP;
+    }
 
 #ifdef ESP32xx_IDF
     sbv_task_ota_init (SBV_TRUE);
@@ -147,6 +167,9 @@ sbv_default_init_task (void *param) {
     LOG_INFO("SBV system initialized!");
 
     sbv_rtos_task_delete (sbv_default_init_handle);
+
+BLINK_LOOP:
+    sbv_led_blink_loop();
 }
 
 #ifdef ESP32xx_IDF

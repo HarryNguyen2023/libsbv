@@ -37,7 +37,9 @@ sbv_queue_task_queue_create(sbv_task_id_t task, int length, int size) {
 
     queue = sbv_queue_create(length, size);
     if (queue == NULL) {
-        LOG_ERROR("Failed to create task %s queue", sbv_task_get_name_from_id(task));
+        if (task != SBV_TASK_LOGGER && sbv_task_queues[SBV_TASK_LOGGER] != NULL) {
+            LOG_ERROR("Failed to create task %s queue", sbv_task_get_name_from_id(task));
+        }
         return SBV_ERROR;
     }
 
@@ -55,7 +57,9 @@ sbv_queue_task_queue_delete(sbv_task_id_t task) {
 
     queue = sbv_get_task_queue (task);
     if (queue == NULL) {
-        LOG_ERROR("Task %s queue not found, skip delete", sbv_task_get_name_from_id(task));
+        if (task != SBV_TASK_LOGGER && sbv_task_queues[SBV_TASK_LOGGER] != NULL) {
+            LOG_ERROR("Task %s queue not found, skip delete", sbv_task_get_name_from_id(task));
+        }
         return SBV_ERROR;
     }
 
@@ -81,7 +85,9 @@ sbv_queue_send_msg_to_task (sbv_task_id_t task, const void *msg, uint16_t timeou
     timeout_tick = sbv_rtos_ms_to_tick (timeout_ms);
     queue = sbv_get_task_queue(task);
     if (queue == NULL) {
-        LOG_ERROR("Task %s queue not found, skip msg send", sbv_task_get_name_from_id(task));
+        if (task != SBV_TASK_LOGGER && sbv_task_queues[SBV_TASK_LOGGER] != NULL) {
+            LOG_ERROR("Task %s queue not found, skip msg send", sbv_task_get_name_from_id(task));
+        }
         return SBV_ERROR;
     }
 

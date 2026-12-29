@@ -67,7 +67,7 @@ sbv_uart_stm32f1xx_add_instance_to_list (sbv_uart_instance_t *uart_instance) {
 
     uart_instances_list.list[uart_instance->port] = uart_instance;
 
-    return SBV_ERROR;
+    return SBV_OK;
 }
 
 static void
@@ -91,6 +91,16 @@ sbv_uart_stm32f1xx_init (sbv_uart_instance_t *uart_instance, sbv_uart_handle_t* 
                          sbv_uart_dma_handle_t* uart_dma_handle, sbv_uart_baudrate_t baudrate, const sbv_gpio_num_t uart_pin[2]) {
     if(! uart_instance || ! uart_handle || ! uart_dma_handle)
         return SBV_ERROR;
+
+    if (uart_handle->Instance == USART1) {
+        uart_instance->port = SBV_UART_PORT_1;
+    } else if (uart_handle->Instance == USART2) {
+        uart_instance->port = SBV_UART_PORT_2;
+    } else if (uart_handle->Instance == USART3) {
+        uart_instance->port = SBV_UART_PORT_3;
+    } else {
+        return SBV_ERROR;
+    }
 
     if (sbv_uart_stm32f1xx_add_instance_to_list (uart_instance) != SBV_OK) {
         LOG_ERROR ("Failed to init UART instance %d", uart_instance->port);

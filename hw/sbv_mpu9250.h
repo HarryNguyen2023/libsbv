@@ -1,7 +1,7 @@
 #ifndef SBV_MPU9250_H
 #define SBV_MPU9250_H
 
-#define SBV_MPU9250_I2C_ADDR    (0x34)
+#define SBV_MPU9250_I2C_ADDR    (0x68)
 
 /* MPU 9250 register addresses */
 #define SBV_MPU9250_REG_CONFIG          (0x1A)

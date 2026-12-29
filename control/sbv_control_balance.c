@@ -215,7 +215,7 @@ sbv_control_balance_controller_init(uint32_t stack_depth, uint32_t* stack_buffer
     }
     sbv_control_balance_controller.balance_control = &sbv_control_balance;
 
-    // Set default target for robot controllers
+    // Set default target for robot controllers with 0 m/s, 0 rad/s, and 0 angular degree
     sbv_control_balance_set_robot_speed_twist_target(sbv_control_balance_controller.balance_control, 0.0, 0.0);
     sbv_control_balance_set_balance_control_target(sbv_control_balance_controller.balance_control, 0.0);
 

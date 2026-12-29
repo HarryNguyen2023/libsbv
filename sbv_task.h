@@ -24,6 +24,8 @@ char*
 sbv_task_get_name_from_id(sbv_task_id_t task_id);
 sbv_task_id_t
 sbv_task_get_id_from_name(const char* task_name);
+int
+sbv_task_init(void);
 void
 sbv_init(void);
 

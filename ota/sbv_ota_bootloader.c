@@ -117,7 +117,7 @@ sbv_ota_bootloader_goto_application (uint32_t slot_addr) {
 }
 
 static void
-sbv_ota_bootloader_init_blink (void) {
+sbv_ota_bootloader_init_blink(void) {
     uint16_t blink_time_ms          = 5000;
     uint16_t blink_toggle_time_ms   = 200;
 
@@ -128,7 +128,7 @@ sbv_ota_bootloader_init_blink (void) {
 }
 
 void
-sbv_ota_bootloader_load_new_app (void) {
+sbv_ota_bootloader_load_new_app(void) {
     uint8_t fw_slot;
     uint32_t slot_addr;
 
