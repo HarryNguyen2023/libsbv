@@ -21,6 +21,8 @@ typedef struct sbv_control_robot_speed_t {
 
     sbv_pid_t steering_pid;
     float     feed_forward_ctrl;
+    int32_t   steering_encoder_shift_left;
+    int32_t   steering_encoder_shift_right;
 } sbv_control_robot_speed_t;
 
 void

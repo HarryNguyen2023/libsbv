@@ -60,6 +60,8 @@ sbv_control_robot_speed_init(sbv_control_robot_speed_t *sbv_speed_ctrl, float wh
     sbv_speed_ctrl->speed = 0;
     sbv_speed_ctrl->twist = 0;
     sbv_speed_ctrl->feed_forward_ctrl = 0;
+    sbv_speed_ctrl->steering_encoder_shift_left = 0;
+    sbv_speed_ctrl->steering_encoder_shift_right = 0;
 
     sbv_speed_ctrl->wheel_diameter = wheel_diameter;
     sbv_speed_ctrl->wheel_distance = wheel_distance;
@@ -159,7 +161,7 @@ sbv_control_motor_speed_update(sbv_control_motor_speed_t* motor_speed) {
         return;
 
     /* Update PID control */
-    sbv_pid_update_output(&(motor_speed->motor_pid), motor_speed->motor->encoder_shift);
+    sbv_pid_update_output(&(motor_speed->motor_pid), (int16_t) motor_speed->motor->encoder_shift);
 }
 
 // Run the 2 most internal speed control loop on each motor
@@ -174,6 +176,11 @@ sbv_control_robot_speed_update(sbv_control_robot_speed_t *sbv_speed_ctrl) {
     // Read 2 wheel encoders value and calculate the run speed in last control frame
     sbv_motor_cal_speed((sbv_speed_ctrl->motor_right.motor));
     sbv_motor_cal_speed((sbv_speed_ctrl->motor_left.motor));
+
+    sbv_speed_ctrl->steering_encoder_shift_left +=
+        (int16_t) sbv_speed_ctrl->motor_left.motor->encoder_shift;
+    sbv_speed_ctrl->steering_encoder_shift_right +=
+        (int16_t) sbv_speed_ctrl->motor_right.motor->encoder_shift;
 
     // Process the PID control loop of each wheel motor
     sbv_control_motor_speed_update(&(sbv_speed_ctrl->motor_left));
@@ -200,13 +207,12 @@ sbv_control_robot_steering_update(sbv_control_robot_speed_t *sbv_speed_ctrl) {
     if(! sbv_speed_ctrl || ! sbv_speed_ctrl->motor_right.motor || ! sbv_speed_ctrl->motor_left.motor)
         return;
 
-    // Read 2 wheel encoders value
-    sbv_motor_cal_speed((sbv_speed_ctrl->motor_right.motor));
-    sbv_motor_cal_speed((sbv_speed_ctrl->motor_left.motor));
-
     // Get the actual difference speed between 2 wheels
-    wheel_diff_pulse_per_frame = (sbv_speed_ctrl->motor_right.motor->encoder_shift)
-                                    - (sbv_speed_ctrl->motor_left.motor->encoder_shift);
+    wheel_diff_pulse_per_frame = (float) (sbv_speed_ctrl->steering_encoder_shift_right
+                                           - sbv_speed_ctrl->steering_encoder_shift_left);
+    sbv_speed_ctrl->steering_encoder_shift_left = 0;
+    sbv_speed_ctrl->steering_encoder_shift_right = 0;
+
     // Update the PID control value
     sbv_pid_update_output(&(sbv_speed_ctrl->steering_pid), wheel_diff_pulse_per_frame);
 }

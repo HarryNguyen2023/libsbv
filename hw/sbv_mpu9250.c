@@ -36,48 +36,51 @@ sbv_mpu9250_cfg_set(uint8_t reg, uint8_t data) {
 }
 
 int
-sbv_mpu9250_init(sbv_i2c_instance_t *i2c_instance, sbv_i2c_handle_t *i2c_handle) {
+sbv_mpu9250_init(void *data) {
     int ret;
+    sbv_imu_hw_data_t *hw_data;
 
-    if (!i2c_instance || ! i2c_handle)
+    hw_data = (sbv_imu_hw_data_t *)data;
+
+    if (! hw_data|| ! hw_data->i2c_instance || ! hw_data->i2c_handle)
         return SBV_ERROR;
 
-    ret = sbv_i2c_master_init (i2c_instance, i2c_handle, SBV_MPU9250_I2C_ADDR);
+    ret = sbv_i2c_master_init (hw_data->i2c_instance, hw_data->i2c_handle, SBV_MPU9250_I2C_ADDR);
     if (ret != SBV_OK) {
-        LOG_ERROR ("Failed to initlaizae I2C master, abort MPU9250 init");
+        LOG_ERROR ("Failed to init I2C master, abort MPU9250");
         return ret;
     }
 
     sbv_mpu9250_cfg_set(SBV_MPU9250_REG_PWR_MGMT_1, SBV_MPU9250_PWR_CONFIG);
-    ret = sbv_i2c_master_send_data(i2c_instance, SBV_MPU9250_I2C_ADDR, SBV_I2C_MSG_WRITE,
+    ret = sbv_i2c_master_send_data(hw_data->i2c_instance, SBV_MPU9250_I2C_ADDR, SBV_I2C_MSG_WRITE,
                                    sbv_mpu_cfg_buffer, SBV_MPU9250_CFG_MSG_SIZE, SBV_MPU9250_CFG_I2C_TIMEOUT);
     if (ret != SBV_OK) {
         LOG_ERROR ("Failed to send MPU9250 cfg for reg=%x", SBV_MPU9250_REG_PWR_MGMT_1);
     }
 
     sbv_mpu9250_cfg_set(SBV_MPU9250_REG_CONFIG, SBV_MPU9250_GENERAL_CONFIG);
-    ret = sbv_i2c_master_send_data (i2c_instance, SBV_MPU9250_I2C_ADDR, SBV_I2C_MSG_WRITE,
+    ret = sbv_i2c_master_send_data (hw_data->i2c_instance, SBV_MPU9250_I2C_ADDR, SBV_I2C_MSG_WRITE,
                                     sbv_mpu_cfg_buffer, SBV_MPU9250_CFG_MSG_SIZE, SBV_MPU9250_CFG_I2C_TIMEOUT);
     if (ret != SBV_OK) {
         LOG_ERROR ("Failed to send MPU9250 cfg for reg=%x", SBV_MPU9250_REG_CONFIG);
     }
 
     sbv_mpu9250_cfg_set(SBV_MPU9250_REG_GYRO_CONFIG, SBV_MPU9250_GYRO_CONFIG);
-    ret = sbv_i2c_master_send_data (i2c_instance, SBV_MPU9250_I2C_ADDR, SBV_I2C_MSG_WRITE,
+    ret = sbv_i2c_master_send_data (hw_data->i2c_instance, SBV_MPU9250_I2C_ADDR, SBV_I2C_MSG_WRITE,
                                     sbv_mpu_cfg_buffer, SBV_MPU9250_CFG_MSG_SIZE, SBV_MPU9250_CFG_I2C_TIMEOUT);
     if (ret != SBV_OK) {
         LOG_ERROR ("Failed to send MPU9250 cfg for reg=%x", SBV_MPU9250_REG_GYRO_CONFIG);
     }
 
     sbv_mpu9250_cfg_set(SBV_MPU9250_REG_ACCEL_CONFIG, SBV_MPU9250_ACCEL_CONFIG);
-    ret = sbv_i2c_master_send_data (i2c_instance, SBV_MPU9250_I2C_ADDR, SBV_I2C_MSG_WRITE,
+    ret = sbv_i2c_master_send_data (hw_data->i2c_instance, SBV_MPU9250_I2C_ADDR, SBV_I2C_MSG_WRITE,
                                     sbv_mpu_cfg_buffer, SBV_MPU9250_CFG_MSG_SIZE, SBV_MPU9250_CFG_I2C_TIMEOUT);
     if (ret != SBV_OK) {
         LOG_ERROR ("Failed to send MPU9250 cfg for reg=%x", SBV_MPU9250_REG_ACCEL_CONFIG);
     }
 
     sbv_mpu9250_cfg_set(SBV_MPU9250_REG_ACCEL_CONFIG_2, SBV_MPU9250_ACCEL_CONFIG_2);
-    ret = sbv_i2c_master_send_data (i2c_instance, SBV_MPU9250_I2C_ADDR, SBV_I2C_MSG_WRITE,
+    ret = sbv_i2c_master_send_data (hw_data->i2c_instance, SBV_MPU9250_I2C_ADDR, SBV_I2C_MSG_WRITE,
                                     sbv_mpu_cfg_buffer, SBV_MPU9250_CFG_MSG_SIZE, SBV_MPU9250_CFG_I2C_TIMEOUT);
     if (ret != SBV_OK) {
         LOG_ERROR ("Failed to send MPU9250 cfg for reg=%x", SBV_MPU9250_REG_ACCEL_CONFIG_2);
@@ -119,19 +122,21 @@ sbv_mpu9250_read_sensor(sbv_imu_gyroscope_t *gyro, sbv_imu_accelerometer_t *acce
 }
 
 int
-sbv_mpu9250_read(sbv_i2c_instance_t *i2c_instance,
-                 sbv_imu_gyroscope_t *gyro, sbv_imu_accelerometer_t *accel) {
+sbv_mpu9250_read(void *data, sbv_imu_gyroscope_t *gyro, sbv_imu_accelerometer_t *accel) {
     int ret = SBV_OK, recv_byte = 0;
     uint8_t try_num = 0, read_reg;
+    sbv_imu_hw_data_t *hw_data;
 
-    if(! i2c_instance || !gyro || !accel)
+    hw_data = (sbv_imu_hw_data_t *)data;
+
+    if(! hw_data || ! hw_data->i2c_instance || ! gyro || ! accel)
         return SBV_ERROR;
 
     read_reg = SBV_MPU9250_REG_ACCEL_XOUT_H;
     /* Start to read from the  SBV_MPU9250_REG_ACCEL_XOUT_H register */
     while (try_num++ < SBV_MPU_9250_MAX_WRITE_TRY) {
         
-        ret = sbv_i2c_master_send_data(i2c_instance, SBV_MPU9250_I2C_ADDR, SBV_I2C_MSG_WRITE,
+        ret = sbv_i2c_master_send_data(hw_data->i2c_instance, SBV_MPU9250_I2C_ADDR, SBV_I2C_MSG_WRITE,
                                        &read_reg, 1, SBV_MPU9250_REQ_I2C_TIMEOUT);
         if (ret == SBV_OK)
             break;
@@ -144,7 +149,7 @@ sbv_mpu9250_read(sbv_i2c_instance_t *i2c_instance,
     }
 
     /* Read all 14 bytes of data (6 Accel bytes, 2 Temp bytes and 6 Gyro bytes) */
-    recv_byte = sbv_i2c_master_rcv_data (i2c_instance, SBV_MPU9250_I2C_ADDR,
+    recv_byte = sbv_i2c_master_rcv_data(hw_data->i2c_instance, SBV_MPU9250_I2C_ADDR,
                                         sbv_mpu_rcv_buffer, SBV_MPU9250_RCV_MSG_SIZE,
                                         SBV_MPU9250_RCV_I2C_TIMEOUT);
     if (recv_byte <= 0) {

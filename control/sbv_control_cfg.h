@@ -16,7 +16,7 @@
 #define STEERING_PID_KD             (0.6f)
 #define STEERING_PID_MIN_OUTPUT     (-200)
 #define STEERING_PID_MAX_OUTPUT     200
-#define STEERING_PID_SAMPLING_TIME  20
+#define STEERING_PID_SAMPLING_TIME  80
 
 #define BALANCE_PID_KP              100
 #define BALANCE_PID_KD              (0.6f)

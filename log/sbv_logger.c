@@ -68,6 +68,10 @@ sbv_logger_init(uint32_t stack_depth, uint32_t* stack_buffer, uint32_t priority,
                 sbv_uart_handle_t* uart_handle, sbv_uart_dma_handle_t* uart_dma_handle, sbv_gpio_num_t uart_pin[2]) {
     int ret;
 
+    // Avoid re-init task that finished initialized
+    if (SBV_TASK_LOGGER == sbv_logger_task.task.id)
+        return;
+
     sbv_logger_task.task.id     = SBV_TASK_LOGGER;
     sbv_logger_task.task.name   = sbv_task_get_name_from_id(SBV_TASK_LOGGER);
 
@@ -75,7 +79,7 @@ sbv_logger_init(uint32_t stack_depth, uint32_t* stack_buffer, uint32_t priority,
     sbv_logger_task.task.priority    = priority;
 
     // Set default log level
-    sbv_log_set_task_log_level(SBV_TASK_LOGGER, SBV_LOG_LEVEL_DEFAULT);
+    sbv_log_set_task_log_level(SBV_TASK_LOGGER, LOG_LEVEL_WARN);
 
     // Initiate the rx queue
     ret = sbv_queue_task_queue_create(SBV_TASK_LOGGER, SBV_LOGGER_QUEUE_DEPTH, SBV_LOGGER_QUEUE_SIZE);

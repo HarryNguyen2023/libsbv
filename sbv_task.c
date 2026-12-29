@@ -16,6 +16,8 @@
 #include "sbv_pid.h"
 #include "sbv_gpio.h"
 #include "sbv_motor.h"
+#include "sbv_i2c.h"
+#include "sbv_imu.h"
 #include "sbv_control_speed.h"
 #include "sbv_control_balance.h"
 #include "sbv_logger.h"
@@ -40,14 +42,9 @@ static sbv_rtos_stack_type_t logger_stack[STACK_SIZE_BASE * 2];
 sbv_rtos_task_handle_t sbv_default_init_handle;
 sbv_rtos_static_task_t sbv_debug_handle;
 #ifdef STM32F1xx
-sbv_rtos_static_task_t sbv_balance_ctrl_handle;
+
 #endif /* STM32F1xx */
 
-/* Control task's obbjects */
-sbv_control_balance_t   sbv_control_balance;
-sbv_imu_instance_t      sbv_imu_instance;
-sbv_i2c_instance_t      sbv_i2c_1;
-extern sbv_i2c_handle_t hi2c1;
 
 /* Debug task's objects */
 extern sbv_uart_handle_t     huart1;
@@ -114,7 +111,6 @@ sbv_task_get_id_from_name(const char* task_name) {
 
 void sbv_led_init_blink (void);
 void sbv_task_init(void);
-void sbv_task_balance_control(void *param);
 void sbv_task_debug_console_task(void *param);
 void sbv_task_ota_init (uint8_t is_master);
 
@@ -129,11 +125,6 @@ sbv_default_init_task (void *param) {
 
     /* CAN interface initialization */
     sbv_can_init(&sbv_can_instance, &hcan);
-
-#ifdef STM32F1xx
-    /* Initialize the robot control system */
-    sbv_control_balance_init(&sbv_control_balance, &sbv_imu_instance, &sbv_i2c_1, &hi2c1);
-#endif /* STM32F1xx */
 
     /* Blink LED and wait for hardware system to stablize before starting software tasks */
     sbv_led_init_blink();
@@ -172,45 +163,7 @@ sbv_task_init(void) {
 
     sbv_rtos_task_create_static(sbv_task_debug_console_task, "debug", STACK_SIZE_BASE,
                                 NULL, 2, debug_stack, &sbv_debug_handle);
-#ifdef STM32F1xx
-    sbv_rtos_task_create_static(sbv_task_balance_control, "balance_ctrl", STACK_SIZE_BASE * 4,
-                                NULL, 4, balance_crtl_stack, &sbv_balance_ctrl_handle);
-#endif /* STM32F1xx */
     LOG_INFO ("SBV system has finished inialization!");
-}
-
-/*
- * Task for control of the robot
- */
-void
-sbv_task_balance_control(void *param) {
-    sbv_rtos_tick_type_t balance_update_period_ticks, balance_deadline_tick;
-    sbv_rtos_tick_type_t speed_update_delay_ticks, speed_wake_tick;
-
-    /* Use the balance controller sampling period as the main update interval. */
-    balance_update_period_ticks = sbv_rtos_ms_to_tick(sbv_control_balance_get_balance_sampling_time_ms(&sbv_control_balance));
-    /* Delay between speed/twist updates follows the steering PID sampling period. */
-    speed_update_delay_ticks = sbv_rtos_ms_to_tick(sbv_control_balance_get_speed_sampling_time_ms(&sbv_control_balance));
-
-    LOG_INFO ("SBV task balance control starting up... !");
-
-    for(;;) {
-        /* 
-         * Outer slower PID balance control loop: sample IMU and held balance term,
-         * then feedforward the control value into inner faster speed and twist
-         * control loop to apply the balance held term in every actuator update
-         */
-        sbv_control_balance_update(&sbv_control_balance);
-
-        balance_deadline_tick = sbv_rtos_get_tick() + balance_update_period_ticks;
-        speed_wake_tick = sbv_rtos_get_tick();
-
-        /* Run the speed/twist controller on a fixed cadence until the balance window expires. */
-        while (sbv_rtos_get_tick() < balance_deadline_tick) {
-            sbv_control_balance_update_speed_twist_control (&sbv_control_balance);
-            sbv_rtos_task_delay_until(&speed_wake_tick, speed_update_delay_ticks);
-        }
-    }
 }
 
 /*

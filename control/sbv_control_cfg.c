@@ -2,12 +2,19 @@
 #include "sbv_gpio.h"
 #include "sbv_motor.h"
 #include "sbv_pid.h"
+#include "sbv_i2c.h"
+#include "sbv_imu.h"
 #include "sbv_control_cfg.h"
 
 #ifdef STM32F1xx
 extern sbv_time_handle_type_def htim2;
 extern sbv_time_handle_type_def htim3;
 extern sbv_time_handle_type_def htim4;
+
+#ifdef SBV_MPU9250
+sbv_i2c_instance_t      sbv_i2c_1;
+extern sbv_i2c_handle_t hi2c1;
+#endif /* SBV_MPU9250 */
 #endif /* STM32F1xx */
 
 sbv_motor_t motor_left = 
@@ -56,4 +63,13 @@ sbv_motor_t motor_right =
     .max_pwm            = 500,
     .max_speed_rpm      = 250,
     .dead_band_dc       = 20,
+};
+
+sbv_imu_hw_data_t imu_hw_data = {
+#ifdef STM32F1xx
+#ifdef SBV_MPU9250
+    .i2c_instance   = &sbv_i2c_1,
+    .i2c_handle     = &hi2c1,
+#endif /* SBV_MPU9250 */
+#endif /* STM32F1xx */
 };

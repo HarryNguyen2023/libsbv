@@ -1,9 +1,6 @@
 #ifndef SBV_MPU9250_H
 #define SBV_MPU9250_H
 
-#include "sbv.h"
-#include "sbv_i2c.h"
-
 #define SBV_MPU9250_I2C_ADDR    (0x34)
 
 /* MPU 9250 register addresses */
@@ -31,10 +28,14 @@
 
 #define SBV_MPU_9250_MAX_WRITE_TRY      (5)
 
+typedef struct {
+    sbv_i2c_instance_t  *i2c_instance;
+    sbv_i2c_handle_t    *i2c_handle;
+} sbv_imu_hw_data_t;
+
 int
-sbv_mpu9250_init(sbv_i2c_instance_t *i2c_instance, sbv_i2c_handle_t *i2c_handle);
+sbv_mpu9250_init(void *data);
 int
-sbv_mpu9250_read(sbv_i2c_instance_t *i2c_instance,
-                 sbv_imu_gyroscope_t *gyro, sbv_imu_accelerometer_t *accel);
+sbv_mpu9250_read(void *data, sbv_imu_gyroscope_t *gyro, sbv_imu_accelerometer_t *accel);
 
 #endif /*SBV_MPU9250_H*/
