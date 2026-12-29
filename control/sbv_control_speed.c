@@ -9,7 +9,7 @@
 #include "sbv_control_speed.h"
 
 #define SBV_PI      (3.14159)
-#define SBV_MS_IN_S (100.0)
+#define SBV_MS_IN_S (1000.0)
 
 #define RPM_TO_RPS(RPS)     ((RPS)/60.0)
 #define MM_TO_M(MM)         ((MM)/1000)

@@ -170,6 +170,8 @@ sbv_task_init(void) {
 
     sbv_logger_init(STACK_SIZE_BASE * 2, logger_stack, 2, &huart2, &hdma_usart2_rx, log_uart_pin);
 
+    sbv_control_balance_controller_init(STACK_SIZE_BASE * 4, balance_crtl_stack, 4);
+
 #ifdef SBV_DEVELOPER_MODE
     sbv_rtos_task_create_static(sbv_task_debug_console_task, "debug", STACK_SIZE_BASE,
                                 NULL, 2, debug_stack, &sbv_debug_handle);
