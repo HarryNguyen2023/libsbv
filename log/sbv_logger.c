@@ -79,7 +79,7 @@ sbv_logger_init(uint32_t stack_depth, uint32_t* stack_buffer, uint32_t priority,
     sbv_logger_task.task.priority    = priority;
 
     // Set default log level
-    sbv_log_set_task_log_level(SBV_TASK_LOGGER, LOG_LEVEL_WARN);
+    sbv_log_set_task_log_level(SBV_TASK_LOGGER, LOG_LEVEL_INFO);
 
     // Initiate the rx queue
     ret = sbv_queue_task_queue_create(SBV_TASK_LOGGER, SBV_LOGGER_QUEUE_DEPTH, SBV_LOGGER_QUEUE_SIZE);

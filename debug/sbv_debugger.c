@@ -55,7 +55,7 @@ sbv_debugger_main_loop(void *param) {
     uint16_t rcv_size;
     uint32_t start_tick;
     uint8_t uart_rcv_placeholder;
-    uint16_t debug_streaming_delay_ms = 200;
+    uint16_t debug_streaming_delay_ms = 500;
     uint8_t uart_rcv_sampling_ms      = 10;
     uint8_t uart_rx_timeout_ms        = 90;
 
@@ -114,7 +114,7 @@ sbv_debugger_init(uint32_t stack_depth, uint32_t* stack_buffer, uint32_t priorit
     sbv_debugger.task.priority    = priority;
 
     // Set default log level
-    sbv_log_set_task_log_level(SBV_TASK_DEBUGGER, LOG_LEVEL_WARN);
+    sbv_log_set_task_log_level(SBV_TASK_DEBUGGER, LOG_LEVEL_INFO);
 
     // TODO: check if we need to create the queue for debugger task
 
