@@ -38,8 +38,8 @@ sbv_control_motor_speed_init(sbv_control_motor_speed_t* motor_speed) {
         sbv_motor_init(motor_speed->motor);
         sbv_pid_init(&motor_speed->motor_pid, motor_speed->motor->max_pwm, 0,
                      MOTOR_LEFT_PID_KP, MOTOR_LEFT_PID_KI, 0.0, MOTOR_PID_SAMPLING_TIME_MS);
-    }
-    else if(motor_speed->name == SBV_MOTOR_RIGHT) {
+        LOG_INFO("Motor left initialized");
+    } else if(motor_speed->name == SBV_MOTOR_RIGHT) {
         motor_speed->motor = &motor_right;
         if (motor_speed->motor == NULL) {
             LOG_ERROR("Motor right not found");
@@ -48,6 +48,7 @@ sbv_control_motor_speed_init(sbv_control_motor_speed_t* motor_speed) {
         sbv_motor_init(motor_speed->motor);
         sbv_pid_init(&motor_speed->motor_pid, motor_speed->motor->max_pwm, 0,
                      MOTOR_RIGHT_PID_KP, MOTOR_RIGHT_PID_KI, 0.0, MOTOR_PID_SAMPLING_TIME_MS);
+        LOG_INFO("Motor right initialized");
     }
 }
 
@@ -76,6 +77,7 @@ sbv_control_robot_speed_init(sbv_control_robot_speed_t *sbv_speed_ctrl, float wh
     sbv_pid_init(&(sbv_speed_ctrl->steering_pid),
                  STEERING_PID_MAX_OUTPUT, STEERING_PID_MIN_OUTPUT,
                  STERRING_PID_KP, 0, STEERING_PID_KD, STEERING_PID_SAMPLING_TIME);
+    LOG_INFO("Robot speed control initialized");
 }
 
 static void
@@ -94,7 +96,7 @@ sbv_control_motor_speed_input_handle(sbv_control_motor_speed_t *motor_speed, flo
 
     // convert them to pulse per control frame in motor speed PID control
     motor_speed->motor_pid.target = (speed_rps * motor_speed->motor->encoder_rev)
-                                    * (motor_speed->motor_pid.sampling_time_ms / SBV_MS_IN_S);
+                                        * (motor_speed->motor_pid.sampling_time_ms / SBV_MS_IN_S);
 }
 
 static void
@@ -139,6 +141,8 @@ sbv_control_robot_set_target(sbv_control_robot_speed_t *sbv_speed_ctrl, float sp
 
     // Updaete the steering PID target
     sbv_control_convert_motor_twist_target(sbv_speed_ctrl);
+
+    LOG_INFO("Speed target update[speed=%.2f][twist=%.2f]", speed, twist);
 }
 
 void
@@ -175,8 +179,12 @@ sbv_control_robot_speed_update(sbv_control_robot_speed_t *sbv_speed_ctrl) {
     sbv_control_motor_speed_update(&(sbv_speed_ctrl->motor_left));
     sbv_control_motor_speed_update(&(sbv_speed_ctrl->motor_right));
 
-    left_motor_output  = sbv_speed_ctrl->motor_left.motor_pid.output;
-    right_motor_output = sbv_speed_ctrl->motor_right.motor_pid.output;
+    // Actual motor command is the accumulation of 3 PID control loops and only actually output to motor here
+    // motor speed PID control + steering PID control + balance PID control (feed forward component)
+    left_motor_output  = sbv_speed_ctrl->motor_left.motor_pid.output - sbv_speed_ctrl->steering_pid.output
+                            + sbv_speed_ctrl->feed_forward_ctrl;
+    right_motor_output = sbv_speed_ctrl->motor_right.motor_pid.output + sbv_speed_ctrl->steering_pid.output
+                            + sbv_speed_ctrl->feed_forward_ctrl;
 
     // Output the new PWM value to motor controller to adjust the real speed
     sbv_motor_output_pwm_update((sbv_speed_ctrl->motor_left.motor), left_motor_output);
@@ -188,33 +196,32 @@ sbv_control_robot_speed_update(sbv_control_robot_speed_t *sbv_speed_ctrl) {
 void
 sbv_control_robot_steering_update(sbv_control_robot_speed_t *sbv_speed_ctrl) {
     float wheel_diff_pulse_per_frame;
-    float left_motor_output, right_motor_output;
 
     if(! sbv_speed_ctrl || ! sbv_speed_ctrl->motor_right.motor || ! sbv_speed_ctrl->motor_left.motor)
         return;
 
-    /* Read 2 wheel encoders value */
+    // Read 2 wheel encoders value
     sbv_motor_cal_speed((sbv_speed_ctrl->motor_right.motor));
     sbv_motor_cal_speed((sbv_speed_ctrl->motor_left.motor));
 
+    // Get the actual difference speed between 2 wheels
     wheel_diff_pulse_per_frame = (sbv_speed_ctrl->motor_right.motor->encoder_shift)
                                     - (sbv_speed_ctrl->motor_left.motor->encoder_shift);
-    /* Update PID control */
+    // Update the PID control value
     sbv_pid_update_output(&(sbv_speed_ctrl->steering_pid), wheel_diff_pulse_per_frame);
-
-    left_motor_output  = sbv_speed_ctrl->motor_left.motor_pid.output - sbv_speed_ctrl->steering_pid.output
-                            + sbv_speed_ctrl->feed_forward_ctrl;
-    right_motor_output = sbv_speed_ctrl->motor_right.motor_pid.output + sbv_speed_ctrl->steering_pid.output
-                            + sbv_speed_ctrl->feed_forward_ctrl;
-
-    // Output the new PWM value to motor controller to adjust the real speed
-    sbv_motor_output_pwm_update((sbv_speed_ctrl->motor_left.motor), left_motor_output);
-    sbv_motor_output_pwm_update((sbv_speed_ctrl->motor_right.motor), right_motor_output);
 }
 
 uint16_t
-sbv_control_robot_speed_get_sampling_time_ms (sbv_control_robot_speed_t *sbv_speed_ctrl) {
-    if (! sbv_speed_ctrl)
+sbv_control_robot_speed_get_speed_sampling_time_ms(sbv_control_robot_speed_t *sbv_speed_ctrl) {
+    if(! sbv_speed_ctrl || ! sbv_speed_ctrl->motor_right.motor || ! sbv_speed_ctrl->motor_left.motor)
+        return 0;
+
+    return sbv_pid_get_sampling_time_ms(&(sbv_speed_ctrl->motor_left.motor_pid));
+}
+
+uint16_t
+sbv_control_robot_speed_get_steering_sampling_time_ms(sbv_control_robot_speed_t *sbv_speed_ctrl) {
+    if(! sbv_speed_ctrl)
         return 0;
 
     return sbv_pid_get_sampling_time_ms(&(sbv_speed_ctrl->steering_pid));

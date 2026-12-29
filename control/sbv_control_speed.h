@@ -34,5 +34,7 @@ sbv_control_robot_steering_update(sbv_control_robot_speed_t *sbv_speed_ctrl);
 void
 sbv_control_robot_set_target(sbv_control_robot_speed_t *sbv_speed_ctrl, float speed, float twist);
 uint16_t
-sbv_control_robot_speed_get_sampling_time_ms (sbv_control_robot_speed_t *sbv_speed_ctrl);
+sbv_control_robot_speed_get_speed_sampling_time_ms(sbv_control_robot_speed_t *sbv_speed_ctrl);
+uint16_t
+sbv_control_robot_speed_get_steering_sampling_time_ms(sbv_control_robot_speed_t *sbv_speed_ctrl);
 #endif /*SBV_CONTROL_SPEED_H*/
