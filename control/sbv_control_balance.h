@@ -1,6 +1,14 @@
 #ifndef SBV_CONTROL_BALANCE_H
 #define SBV_CONTROL_BALANCE_H
 
+#include "sbv.h"
+#include "sbv_control_speed.h"
+#include "sbv_common_types.h"
+#include "sbv_imu.h"
+#include "sbv_pid.h"
+#include "sbv_rtos.h"
+#include "sbv_task.h"
+
 typedef struct sbv_control_balance_t {
     sbv_imu_instance_t          *imu;
     sbv_pid_t                   balance_pid;
@@ -22,6 +30,9 @@ sbv_control_balance_set_robot_speed_twist_target(sbv_control_balance_t *sbv_ctrl
                                                  float speed, float twist);
 /********************* Helper functions for developer mode only *******************/
 #ifdef SBV_DEVELOPER_MODE
+void
+sbv_control_balance_set_robot_twist_target(sbv_control_balance_t *sbv_ctrl_balance,
+                                           float twist);
 uint16_t
 sbv_control_balance_get_balance_sampling_time_ms(sbv_control_balance_t *sbv_ctrl_balance);
 uint16_t

@@ -233,6 +233,20 @@ sbv_control_balance_set_balance_control_target(sbv_control_balance_t *sbv_ctrl_b
 
 /********************* Helper functions for developer mode only *******************/
 #ifdef SBV_DEVELOPER_MODE
+void
+sbv_control_balance_set_robot_twist_target(sbv_control_balance_t *sbv_ctrl_balance,
+                                           float twist) {
+    if (!sbv_ctrl_balance)
+        return;
+
+    SBV_ROBOT_CONTROL_MUTEX_LOCK(sbv_ctrl_balance);
+
+    sbv_control_robot_set_target(&(sbv_ctrl_balance->sbv_control_speed),
+                                 sbv_ctrl_balance->sbv_control_speed.speed, twist);
+
+    SBV_ROBOT_CONTROL_MUTEX_UNLOCK(sbv_ctrl_balance);
+}
+
 uint16_t
 sbv_control_balance_get_balance_sampling_time_ms(sbv_control_balance_t *sbv_ctrl_balance) {
     uint16_t sampling_ms;

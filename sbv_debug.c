@@ -13,6 +13,8 @@
 #include "sbv_control_balance.h"
 #include "sbv_debug.h"
 
+#ifdef SBV_DEVELOPER_MODE
+
 #define SBV_DEBUG_TX_TIMEOUT_MS     (5)
 #define SBV_DEBUG_COMMAND_MAX_LEN   (22)
 #define SBV_DEBUG_MAX_COMMAND_SLOT  (7)
@@ -431,3 +433,5 @@ sbv_debug_tx_logging(void) {
         break;
     }
 }
+
+#endif /* SBV_DEVELOPER_MODE */

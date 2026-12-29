@@ -2,6 +2,8 @@
 #define SBV_CONTROL_SPEED_H
 
 #include "sbv.h"
+#include "sbv_motor.h"
+#include "sbv_pid.h"
 
 typedef struct sbv_control_motor_speed_t {
     sbv_motor_type_t    name;

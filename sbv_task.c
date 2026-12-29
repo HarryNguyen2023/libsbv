@@ -31,7 +31,11 @@
 
 /************************ Gloabal variables declaration ***************************/
 /* Static task objects */
+#ifdef SBV_DEVELOPER_MODE
 static sbv_rtos_stack_type_t debug_stack[STACK_SIZE_BASE];
+sbv_rtos_static_task_t sbv_debug_handle;
+#endif /* SBV_DEVELOPER_MODE */
+
 #ifdef STM32F1xx
 static sbv_rtos_stack_type_t balance_crtl_stack[STACK_SIZE_BASE * 4];
 #endif /* STM32F1xx */
@@ -40,17 +44,18 @@ static sbv_rtos_stack_type_t logger_stack[STACK_SIZE_BASE * 2];
 
 
 sbv_rtos_task_handle_t sbv_default_init_handle;
-sbv_rtos_static_task_t sbv_debug_handle;
 #ifdef STM32F1xx
 
 #endif /* STM32F1xx */
 
 
 /* Debug task's objects */
+#ifdef SBV_DEVELOPER_MODE
 extern sbv_uart_handle_t     huart1;
 extern sbv_uart_dma_handle_t hdma_usart1_rx;
 sbv_gpio_num_t               uart_pin[2] = {SBV_GPIO_NUM_3, SBV_GPIO_NUM_4};
 sbv_uart_instance_t          sbv_uart_1 = {};
+#endif /* SBV_DEVELOPER_MODE */
 
 // Logger task's objects
 extern sbv_uart_handle_t     huart2;
@@ -111,7 +116,9 @@ sbv_task_get_id_from_name(const char* task_name) {
 
 void sbv_led_init_blink (void);
 void sbv_task_init(void);
+#ifdef SBV_DEVELOPER_MODE
 void sbv_task_debug_console_task(void *param);
+#endif /* SBV_DEVELOPER_MODE */
 void sbv_task_ota_init (uint8_t is_master);
 
 void
@@ -120,8 +127,10 @@ sbv_default_init_task (void *param) {
     /* Built-in LED initialization */
     sbv_gpio_init(SBV_GPIO_BUILT_IN_LED_TYPE, SBV_GPIO_BUILT_IN_LED, SBV_GPIO_MODE_OUTPUT);
 
+#ifdef SBV_DEVELOPER_MODE
     /* UART serial initialization */
     sbv_uart_init(&sbv_uart_1, &huart1, &hdma_usart1_rx, SBV_UART_BAUDRATE_115200, uart_pin);
+#endif /* SBV_DEVELOPER_MODE */
 
     /* CAN interface initialization */
     sbv_can_init(&sbv_can_instance, &hcan);
@@ -161,11 +170,14 @@ sbv_task_init(void) {
 
     sbv_logger_init(STACK_SIZE_BASE * 2, logger_stack, 2, &huart2, &hdma_usart2_rx, log_uart_pin);
 
+#ifdef SBV_DEVELOPER_MODE
     sbv_rtos_task_create_static(sbv_task_debug_console_task, "debug", STACK_SIZE_BASE,
                                 NULL, 2, debug_stack, &sbv_debug_handle);
+#endif /* SBV_DEVELOPER_MODE */
     LOG_INFO ("SBV system has finished inialization!");
 }
 
+#ifdef SBV_DEVELOPER_MODE
 /*
  * Task for debugging via UART
  */
@@ -197,6 +209,7 @@ sbv_task_debug_console_task(void *param) {
         start_tick = sbv_rtos_get_tick();
     }
 }
+#endif /* SBV_DEVELOPER_MODE */
 
 #ifdef ESP32xx_IDF
 void

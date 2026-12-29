@@ -43,6 +43,7 @@ typedef struct sbv_imu_instance_t {
 } sbv_imu_instance_t;
 
 #ifdef SBV_MPU9250
+#include "sbv_i2c.h"
 #include "sbv_mpu9250.h"
 #endif /*SBV_MPU9050*/
 

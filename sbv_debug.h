@@ -3,6 +3,9 @@
 
 #include "sbv.h"
 
+#ifdef SBV_DEVELOPER_MODE
+#include "sbv_uart.h"
+
 /*
  * This module is used for developer debugging purpose during the development
  * of the robot system via using any console application + UART for data transmission,
@@ -84,5 +87,6 @@ int
 sbv_debug_command_handle(uint8_t* rcv_buffer, const uint16_t size);
 void
 sbv_debug_tx_logging(void);
+#endif /* SBV_DEVELOPER_MODE */
 
 #endif /*SBV_DEBUG_H*/
