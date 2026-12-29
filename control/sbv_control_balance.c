@@ -83,9 +83,13 @@ sbv_control_balance_controller_main_loop (void *param) {
     sbv_rtos_tick_type_t next_delay_ticks;
     uint16_t balance_period_ms, steering_period_ms, speed_period_ms;
 
+    SBV_ROBOT_CONTROL_MUTEX_LOCK(sbv_control_balance_controller.balance_control);
+
     balance_period_ms = sbv_pid_get_sampling_time_ms(&sbv_control_balance.balance_pid);
     steering_period_ms = sbv_control_robot_speed_get_steering_sampling_time_ms(speed_control);
     speed_period_ms = sbv_control_robot_speed_get_speed_sampling_time_ms(speed_control);
+
+    SBV_ROBOT_CONTROL_MUTEX_UNLOCK(sbv_control_balance_controller.balance_control);
 
     if (!balance_period_ms || !steering_period_ms || !speed_period_ms) {
         LOG_ERROR("Control sampling periods must > 0");
@@ -120,21 +124,29 @@ sbv_control_balance_controller_main_loop (void *param) {
         }
 
         now = sbv_rtos_get_tick();
-        elapsed = now - speed_wake_tick;
-        if (elapsed >= speed_period_ticks) {
-            sbv_control_robot_speed_update(speed_control);
-            now = sbv_rtos_get_tick();
-            elapsed = now - speed_wake_tick;
-            speed_wake_tick += (elapsed / speed_period_ticks) * speed_period_ticks;
-        }
-
-        now = sbv_rtos_get_tick();
         elapsed = now - steering_wake_tick;
         if (elapsed >= steering_period_ticks) {
+            // Internal function hold no lock yet
+            SBV_ROBOT_CONTROL_MUTEX_LOCK(sbv_control_balance_controller.balance_control);
             sbv_control_robot_steering_update(speed_control);
+            SBV_ROBOT_CONTROL_MUTEX_UNLOCK(sbv_control_balance_controller.balance_control);
+
             now = sbv_rtos_get_tick();
             elapsed = now - steering_wake_tick;
             steering_wake_tick += (elapsed / steering_period_ticks) * steering_period_ticks;
+        }
+
+        now = sbv_rtos_get_tick();
+        elapsed = now - speed_wake_tick;
+        if (elapsed >= speed_period_ticks) {
+            // Internal function hold no lock yet
+            SBV_ROBOT_CONTROL_MUTEX_LOCK(sbv_control_balance_controller.balance_control);
+            sbv_control_robot_speed_update(speed_control);
+            SBV_ROBOT_CONTROL_MUTEX_UNLOCK(sbv_control_balance_controller.balance_control);
+
+            now = sbv_rtos_get_tick();
+            elapsed = now - speed_wake_tick;
+            speed_wake_tick += (elapsed / speed_period_ticks) * speed_period_ticks;
         }
 
         now = sbv_rtos_get_tick();
