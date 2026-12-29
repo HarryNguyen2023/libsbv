@@ -56,7 +56,7 @@ sbv_imu_init(sbv_imu_instance_t *imu_instance, float sampling_time_ms, void *hw_
 
     ret = sbv_imu_hw_init(hw_data);
     if (ret != SBV_OK) {
-        LOG_ERROR ("Failed to init IMU HW module");
+        LOG_ERROR ("Failed to init IMU HW module, ret=%d", ret);
         return ret;
     }
 
@@ -108,7 +108,7 @@ sbv_imu_kalman_update (sbv_imu_instance_t *imu_instance) {
                            &(imu_instance->sbv_imu_gyro),
                            &(imu_instance->sbv_imu_acc));
     if (ret != SBV_OK) {
-        LOG_ERROR ("Failed to read IMU HW");
+        LOG_ERROR ("Failed to read IMU HW, ret=%d", ret);
         return ret;
     }
 

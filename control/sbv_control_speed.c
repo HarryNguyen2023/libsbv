@@ -19,10 +19,12 @@
 extern sbv_motor_t motor_left;
 extern sbv_motor_t motor_right;
 
-static void
+static int
 sbv_control_motor_speed_init(sbv_control_motor_speed_t* motor_speed) {
+    int ret;
+
     if(! motor_speed)
-        return;
+        return SBV_ERROR;
 
     /* 
      * Normally for speed control of motor we are more interested in
@@ -33,29 +35,52 @@ sbv_control_motor_speed_init(sbv_control_motor_speed_t* motor_speed) {
         motor_speed->motor = &motor_left;
         if (motor_speed->motor == NULL) {
             LOG_ERROR("Motor left not found");
-            return;
+            return SBV_ERROR;
         }
-        sbv_motor_init(motor_speed->motor);
-        sbv_pid_init(&motor_speed->motor_pid, motor_speed->motor->max_pwm, 0,
-                     MOTOR_LEFT_PID_KP, MOTOR_LEFT_PID_KI, 0.0, MOTOR_PID_SAMPLING_TIME_MS);
+        ret = sbv_motor_init(motor_speed->motor);
+        if (ret != SBV_OK) {
+            LOG_ERROR("Failed init motor left HW");
+            return SBV_ERROR;
+        }
+        ret = sbv_pid_init(&motor_speed->motor_pid, motor_speed->motor->max_pwm, 0,
+                           MOTOR_LEFT_PID_KP, MOTOR_LEFT_PID_KI, 0.0, MOTOR_PID_SAMPLING_TIME_MS);
+        if (ret != SBV_OK) {
+            LOG_ERROR("Failed init motor left PID");
+            return SBV_ERROR;
+        }
         LOG_INFO("Motor left initialized");
     } else if(motor_speed->name == SBV_MOTOR_RIGHT) {
         motor_speed->motor = &motor_right;
         if (motor_speed->motor == NULL) {
             LOG_ERROR("Motor right not found");
-            return;
+            return SBV_ERROR;
         }
-        sbv_motor_init(motor_speed->motor);
-        sbv_pid_init(&motor_speed->motor_pid, motor_speed->motor->max_pwm, 0,
-                     MOTOR_RIGHT_PID_KP, MOTOR_RIGHT_PID_KI, 0.0, MOTOR_PID_SAMPLING_TIME_MS);
+        ret = sbv_motor_init(motor_speed->motor);
+        if (ret != SBV_OK) {
+            LOG_ERROR("Failed init motor right HW");
+            return SBV_ERROR;
+        }
+        ret = sbv_pid_init(&motor_speed->motor_pid, motor_speed->motor->max_pwm, 0,
+                           MOTOR_RIGHT_PID_KP, MOTOR_RIGHT_PID_KI, 0.0, MOTOR_PID_SAMPLING_TIME_MS);
+        if (ret != SBV_OK) {
+            LOG_ERROR("Failed init motor right PID");
+            return SBV_ERROR;
+        }
         LOG_INFO("Motor right initialized");
+    } else {
+        LOG_ERROR("Unknown motor %d", motor_speed->name);
+        return SBV_ERROR;
     }
+
+    return SBV_OK;
 }
 
-void
+int
 sbv_control_robot_speed_init(sbv_control_robot_speed_t *sbv_speed_ctrl, float wheel_diameter, float wheel_distance) {
+    int ret;
+
     if(! sbv_speed_ctrl)
-        return;
+        return SBV_ERROR;
 
     sbv_speed_ctrl->speed = 0;
     sbv_speed_ctrl->twist = 0;
@@ -67,19 +92,31 @@ sbv_control_robot_speed_init(sbv_control_robot_speed_t *sbv_speed_ctrl, float wh
     sbv_speed_ctrl->wheel_distance = wheel_distance;
 
     sbv_speed_ctrl->motor_left.name = SBV_MOTOR_LEFT;
-    sbv_control_motor_speed_init(&sbv_speed_ctrl->motor_left);
+    ret = sbv_control_motor_speed_init(&sbv_speed_ctrl->motor_left);
+    if (ret != SBV_OK) {
+        return ret;
+    }
 
     sbv_speed_ctrl->motor_right.name = SBV_MOTOR_RIGHT;
-    sbv_control_motor_speed_init(&sbv_speed_ctrl->motor_right);
+    ret = sbv_control_motor_speed_init(&sbv_speed_ctrl->motor_right);
+    if (ret != SBV_OK) {
+        return ret;
+    }
 
     /*
      * Here we add a PD loop to control the steering of the robot
      * due to the inreliability of the robot mechanical system in reality
      */
-    sbv_pid_init(&(sbv_speed_ctrl->steering_pid),
-                 STEERING_PID_MAX_OUTPUT, STEERING_PID_MIN_OUTPUT,
-                 STERRING_PID_KP, 0, STEERING_PID_KD, STEERING_PID_SAMPLING_TIME);
+    ret = sbv_pid_init(&(sbv_speed_ctrl->steering_pid),
+                       STEERING_PID_MAX_OUTPUT, STEERING_PID_MIN_OUTPUT,
+                       STERRING_PID_KP, 0, STEERING_PID_KD, STEERING_PID_SAMPLING_TIME);
+    if (ret != SBV_OK) {
+        LOG_ERROR("Failed init steering PID");
+        return SBV_ERROR;
+    }
+
     LOG_INFO("Robot speed control initialized");
+    return SBV_OK;
 }
 
 static void

@@ -56,6 +56,7 @@ sbv_mpu9250_init(void *data) {
                                    sbv_mpu_cfg_buffer, SBV_MPU9250_CFG_MSG_SIZE, SBV_MPU9250_CFG_I2C_TIMEOUT);
     if (ret != SBV_OK) {
         LOG_ERROR ("Failed to send MPU9250 cfg for reg=%x", SBV_MPU9250_REG_PWR_MGMT_1);
+        return ret;
     }
 
     sbv_mpu9250_cfg_set(SBV_MPU9250_REG_CONFIG, SBV_MPU9250_GENERAL_CONFIG);
@@ -63,6 +64,7 @@ sbv_mpu9250_init(void *data) {
                                     sbv_mpu_cfg_buffer, SBV_MPU9250_CFG_MSG_SIZE, SBV_MPU9250_CFG_I2C_TIMEOUT);
     if (ret != SBV_OK) {
         LOG_ERROR ("Failed to send MPU9250 cfg for reg=%x", SBV_MPU9250_REG_CONFIG);
+        return ret;
     }
 
     sbv_mpu9250_cfg_set(SBV_MPU9250_REG_GYRO_CONFIG, SBV_MPU9250_GYRO_CONFIG);
@@ -70,6 +72,7 @@ sbv_mpu9250_init(void *data) {
                                     sbv_mpu_cfg_buffer, SBV_MPU9250_CFG_MSG_SIZE, SBV_MPU9250_CFG_I2C_TIMEOUT);
     if (ret != SBV_OK) {
         LOG_ERROR ("Failed to send MPU9250 cfg for reg=%x", SBV_MPU9250_REG_GYRO_CONFIG);
+        return ret;
     }
 
     sbv_mpu9250_cfg_set(SBV_MPU9250_REG_ACCEL_CONFIG, SBV_MPU9250_ACCEL_CONFIG);
@@ -77,6 +80,7 @@ sbv_mpu9250_init(void *data) {
                                     sbv_mpu_cfg_buffer, SBV_MPU9250_CFG_MSG_SIZE, SBV_MPU9250_CFG_I2C_TIMEOUT);
     if (ret != SBV_OK) {
         LOG_ERROR ("Failed to send MPU9250 cfg for reg=%x", SBV_MPU9250_REG_ACCEL_CONFIG);
+        return ret;
     }
 
     sbv_mpu9250_cfg_set(SBV_MPU9250_REG_ACCEL_CONFIG_2, SBV_MPU9250_ACCEL_CONFIG_2);
@@ -84,6 +88,7 @@ sbv_mpu9250_init(void *data) {
                                     sbv_mpu_cfg_buffer, SBV_MPU9250_CFG_MSG_SIZE, SBV_MPU9250_CFG_I2C_TIMEOUT);
     if (ret != SBV_OK) {
         LOG_ERROR ("Failed to send MPU9250 cfg for reg=%x", SBV_MPU9250_REG_ACCEL_CONFIG_2);
+        return ret;
     }
 
     return SBV_OK;

@@ -21,7 +21,7 @@ typedef struct sbv_motor_t sbv_motor_t;
 #endif
 
 struct sbv_motor_hw_cb_t {
-    void (*sbv_motor_init)(sbv_motor_t *);
+    int (*sbv_motor_init)(sbv_motor_t *);
     void (*sbv_motor_cal_speed)(sbv_motor_t *);
     uint16_t (*sbv_motor_read_encoder)(sbv_motor_t *);
     void (*sbv_motor_encoder_reset)(sbv_motor_t *);
@@ -31,7 +31,7 @@ struct sbv_motor_hw_cb_t {
     void (*sbv_motor_move_ccw)(sbv_motor_t *);
 };
 
-void
+int
 sbv_motor_init(sbv_motor_t *motor);
 void
 sbv_motor_cal_speed(sbv_motor_t *motor);

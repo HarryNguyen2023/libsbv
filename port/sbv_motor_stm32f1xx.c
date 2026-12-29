@@ -3,6 +3,7 @@
 #include "sbv.h"
 #include "sbv_config.h"
 #include "sbv_rtos.h"
+#include "sbv_log.h"
 #include "sbv_gpio.h"
 #include "sbv_motor.h"
 #include "sbv_motor_stm32f1xx.h"
@@ -13,12 +14,13 @@
 #define SBV_MAX_ENCODER_VALUE               (65535u / 4u)
 #define SBV_ENCODER_ROLLOVER_THRESHOLD      (16000u)
 
-void
+int
 sbv_motor_stm32f1xx_init(sbv_motor_t *motor) {
+    int ret;
     uint16_t tim_channel = 0;
 
     if(! motor)
-        return;
+        return SBV_ERROR;
 
     // Initiate 2 GPIO pins used to control the direction of the motor
     sbv_gpio_init(motor->motor_ports[0], motor->motor_pin[0], SBV_GPIO_MODE_OUTPUT);
@@ -41,8 +43,18 @@ sbv_motor_stm32f1xx_init(sbv_motor_t *motor) {
     default:
         break;
     }
-    HAL_TIM_PWM_Start (motor->pwm_tim_def, tim_channel);
-    HAL_TIM_Encoder_Start (motor->encoder_tim_def, TIM_CHANNEL_ALL);
+    
+    ret = HAL_TIM_PWM_Start (motor->pwm_tim_def, tim_channel);
+    if (ret != HAL_OK) {
+        LOG_ERROR("Fail init motor PWM");
+        return SBV_ERROR;
+    }
+
+    ret = HAL_TIM_Encoder_Start (motor->encoder_tim_def, TIM_CHANNEL_ALL);
+    if (ret != HAL_OK) {
+        LOG_ERROR("Fail init motor encoder");
+        return SBV_ERROR;
+    }
     
     motor->pwm_output       = 0;
 
@@ -52,6 +64,8 @@ sbv_motor_stm32f1xx_init(sbv_motor_t *motor) {
     motor->encoder_pos      = 0;
     motor->prev_encoder_pos = 0;
     motor->encoder_shift    = 0;
+
+    return SBV_OK;
 }
 
 uint16_t

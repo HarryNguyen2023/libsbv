@@ -18,7 +18,7 @@ typedef struct sbv_pid_t {
     uint16_t    sampling_time_ms;
 } sbv_pid_t;
 
-void
+int
 sbv_pid_init (sbv_pid_t *pid, float max_output, float min_output,
               float Kp, float Ki, float Kd, uint16_t sampling_time_ms);
 void

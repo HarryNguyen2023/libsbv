@@ -14,10 +14,11 @@ struct sbv_motor_hw_cb_t sbv_motor_hw_cb = {
 #endif /* STM32F1xx */
 };
 
-void
+int
 sbv_motor_init(sbv_motor_t *motor) {
     if (sbv_motor_hw_cb.sbv_motor_init)
-        sbv_motor_hw_cb.sbv_motor_init(motor);
+        return sbv_motor_hw_cb.sbv_motor_init(motor);
+    return SBV_ERROR;
 }
 
 void

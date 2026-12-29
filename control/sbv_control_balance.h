@@ -21,7 +21,7 @@ typedef struct {
     sbv_control_balance_t   *balance_control;
 } sbv_control_balance_controller_t;
 
-void
+int
 sbv_control_balance_controller_init(uint32_t stack_depth, uint32_t* stack_buffer, uint32_t priority);
 void
 sbv_control_balance_set_balance_control_target(sbv_control_balance_t *sbv_ctrl_balance, float target);

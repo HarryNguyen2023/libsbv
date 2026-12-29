@@ -43,7 +43,7 @@ typedef struct {
     sbv_time_handle_type_def *pwm_tim_def;
 } sbv_motor_t;
 
-void
+int
 sbv_motor_stm32f1xx_init(sbv_motor_t *motor);
 void
 sbv_motor_stm32f1xx_cal_speed(sbv_motor_t *motor);

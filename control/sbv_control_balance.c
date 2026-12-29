@@ -24,28 +24,45 @@ sbv_imu_instance_t          sbv_imu_instance;
 sbv_control_balance_controller_t sbv_control_balance_controller = {0};
 sbv_rtos_static_task_t sbv_balance_ctrl_handle_buff;
 
-void
+int
 sbv_control_balance_init(sbv_control_balance_t *sbv_ctrl_balance, sbv_imu_instance_t *imu_instance, void *hw_data) {
+    int ret;
+
     if(! sbv_ctrl_balance || ! imu_instance)
-        return;
+        return SBV_ERROR;
 
-    sbv_control_robot_speed_init(&(sbv_ctrl_balance->sbv_control_speed),
-                                SBV_ROBOT_WHEEL_DIAMETER, SBV_ROBOT_WHEEL_DISTANCE);
+    ret = sbv_control_robot_speed_init(&(sbv_ctrl_balance->sbv_control_speed),
+                                       SBV_ROBOT_WHEEL_DIAMETER, SBV_ROBOT_WHEEL_DISTANCE);
+    if (ret != SBV_OK) {
+        return ret;
+    }
 
-    sbv_imu_init(imu_instance, BALANCE_PID_SAMPLING_TIME, hw_data);
+    ret = sbv_imu_init(imu_instance, BALANCE_PID_SAMPLING_TIME, hw_data);
+    if (ret != SBV_OK) {
+        return ret;
+    }
     sbv_ctrl_balance->imu = imu_instance;
 
-    sbv_rtos_mutex_create (sbv_ctrl_balance->mu);
+    sbv_rtos_mutex_create(sbv_ctrl_balance->mu);
+    if (sbv_ctrl_balance->mu == NULL) {
+        // Acceptable error since the mutex should only be used with developer debugger
+        LOG_WARN("Failed create control system mutex");
+    }
 
     /*
      * Since the balance control require the fast reponse, but not absolutely
      * correct upright angle, we will use the PD controller for balance control
      */
-    sbv_pid_init(&(sbv_ctrl_balance->balance_pid),
-                BALANCE_PID_MAX_OUTPUT, BALANCE_PID_MIN_OUTPUT,
-                BALANCE_PID_KP, 0, BALANCE_PID_KD, BALANCE_PID_SAMPLING_TIME);
+    ret = sbv_pid_init(&(sbv_ctrl_balance->balance_pid),
+                       BALANCE_PID_MAX_OUTPUT, BALANCE_PID_MIN_OUTPUT,
+                       BALANCE_PID_KP, 0, BALANCE_PID_KD, BALANCE_PID_SAMPLING_TIME);
+    if (ret != SBV_OK) {
+        LOG_ERROR("Failed init balance PID control");
+        return ret;
+    }
 
     LOG_INFO("Balance control initialized");
+    return SBV_OK;
 }
 
 void
@@ -171,11 +188,13 @@ sbv_control_balance_controller_main_loop (void *param) {
     }
 }
 
-void
+int
 sbv_control_balance_controller_init(uint32_t stack_depth, uint32_t* stack_buffer, uint32_t priority) {
+    int ret;
+
     // Avoid re-init task that finished initialized
     if (SBV_TASK_CONTROL == sbv_control_balance_controller.task.id)
-        return;
+        return SBV_ERROR;
 
     sbv_control_balance_controller.task.id     = SBV_TASK_CONTROL;
     sbv_control_balance_controller.task.name   = sbv_task_get_name_from_id(SBV_TASK_CONTROL);
@@ -189,7 +208,11 @@ sbv_control_balance_controller_init(uint32_t stack_depth, uint32_t* stack_buffer
     // TODO: check if the balance controller need to have its own queue or not
 
     // Initiate controller loops of the robot
-    sbv_control_balance_init(&sbv_control_balance, &sbv_imu_instance, &imu_hw_data);
+    ret = sbv_control_balance_init(&sbv_control_balance, &sbv_imu_instance, &imu_hw_data);
+    if (ret != SBV_OK) {
+        LOG_ERROR("Failed init control system, ret=%d", ret);
+        goto DE_INIT;
+    }
     sbv_control_balance_controller.balance_control = &sbv_control_balance;
 
     // Set default target for robot controllers
@@ -203,7 +226,14 @@ sbv_control_balance_controller_init(uint32_t stack_depth, uint32_t* stack_buffer
                                                                              &sbv_balance_ctrl_handle_buff);
     if (sbv_control_balance_controller.task.handle == NULL) {
         LOG_ERROR("Failed create controller task");
+        goto DE_INIT;
     }
+
+    return SBV_OK;
+
+DE_INIT:
+    sbv_control_balance_controller.task.id = SBV_TASK_UNKONWN;
+    return SBV_ERROR;
 }
 
 void

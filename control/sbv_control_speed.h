@@ -27,7 +27,7 @@ typedef struct sbv_control_robot_speed_t {
     int32_t   steering_encoder_shift_right;
 } sbv_control_robot_speed_t;
 
-void
+int
 sbv_control_robot_speed_init(sbv_control_robot_speed_t *sbv_speed_ctrl, float wheel_diameter, float wheel_distance);
 void
 sbv_control_robot_set_feed_forward(sbv_control_robot_speed_t *sbv_speed_ctrl, float feed_forward_ctrl);

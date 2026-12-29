@@ -2,15 +2,15 @@
 #include "sbv_log.h"
 #include "sbv_pid.h"
 
-void
+int
 sbv_pid_init (sbv_pid_t *pid, float max_output, float min_output,
               float Kp, float Ki, float Kd, uint16_t sampling_time_ms) {
     if(! pid)
-        return;
+        return SBV_ERROR;
 
     if (max_output <= min_output) {
         LOG_ERROR ("Invalid PID input, max=%.2f < min=%.2f", max_output, min_output);
-        return;
+        return SBV_ERROR;
     }
 
     pid->target             = 0;
@@ -25,6 +25,8 @@ sbv_pid_init (sbv_pid_t *pid, float max_output, float min_output,
     pid->max_output         = max_output;
     pid->min_output         = min_output;
     pid->sampling_time_ms   = sampling_time_ms;
+
+    return SBV_OK;
 }
 
 void
