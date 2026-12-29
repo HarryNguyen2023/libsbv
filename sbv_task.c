@@ -12,7 +12,7 @@
 #include "sbv_cqbuff.h"
 #include "sbv_can.h"
 #include "sbv_uart.h"
-#include "sbv_debug.h"
+#include "sbv_debugger.h"
 #include "sbv_pid.h"
 #include "sbv_gpio.h"
 #include "sbv_motor.h"
@@ -115,6 +115,20 @@ sbv_led_init_blink (void) {
 }
 
 void
+sbv_task_init(void) {
+    // Logger task must be always init first
+    sbv_logger_init(STACK_SIZE_BASE * 2, logger_stack, 2, &huart1, &hdma_usart1_rx, log_uart_pin);
+
+#ifdef STM32F1xx
+    sbv_control_balance_controller_init(STACK_SIZE_BASE * 4, balance_crtl_stack, 4);
+
+#ifdef SBV_DEVELOPER_MODE
+    sbv_debugger_init(STACK_SIZE_BASE * 2, debug_stack, 1, &huart2, &hdma_usart2_rx, debug_uart_pin);
+#endif /* SBV_DEVELOPER_MODE */
+#endif /* STM32F1xx */
+}
+
+void
 sbv_default_init_task (void *param) {
     (void)param;
 
@@ -133,20 +147,6 @@ sbv_default_init_task (void *param) {
     LOG_INFO("SBV system initialized!");
 
     sbv_rtos_task_delete (sbv_default_init_handle);
-}
-
-void
-sbv_task_init(void) {
-    // Logger task must be always init first
-    sbv_logger_init(STACK_SIZE_BASE * 2, logger_stack, 2, &huart1, &hdma_usart1_rx, log_uart_pin);
-
-#ifdef STM32F1xx
-    sbv_control_balance_controller_init(STACK_SIZE_BASE * 4, balance_crtl_stack, 4);
-
-#ifdef SBV_DEVELOPER_MODE
-    sbv_debugger_init(STACK_SIZE_BASE * 2, debug_stack, 1, &huart2, &hdma_usart2_rx, debug_uart_pin);
-#endif /* SBV_DEVELOPER_MODE */
-#endif /* STM32F1xx */
 }
 
 #ifdef ESP32xx_IDF

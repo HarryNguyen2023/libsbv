@@ -13,7 +13,7 @@
 #include "sbv_motor.h"
 #include "sbv_pid.h"
 #include "sbv_control_balance.h"
-#include "sbv_debug.h"
+#include "sbv_debugger.h"
 
 #ifdef SBV_DEVELOPER_MODE
 
