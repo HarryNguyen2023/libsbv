@@ -9,12 +9,6 @@
 
 struct sbv_i2c_instance_list_t sbv_i2c_instance_list = {0};
 
-#define SBV_I2C_RX_BUFFER_MUTEX_LOCK(Instance) \
-        sbv_rtos_mutex_lock(Instance->mutex)
-
-#define SBV_I2C_RX_BUFFER_MUTEX_UNLOCK(Instance) \
-        sbv_rtos_mutex_unlock(Instance->mutex)
-
 /* Return the I2C instance that owns the given HAL I2C handle. */
 static sbv_i2c_instance_t*
 sbv_i2c_esp32s3_master_get_instance_by_handle (sbv_i2c_handle_t* i2c_handle) {
@@ -47,6 +41,21 @@ sbv_i2c_esp32s3_master_add_instance_to_list (sbv_i2c_instance_t *i2c_instance) {
     return SBV_ERROR;
 }
 
+static int
+sbv_i2c_esp32s3_master_remove_instance_from_list (sbv_i2c_instance_t *i2c_instance) {
+    if (!i2c_instance)
+        return SBV_ERROR;
+
+    for (uint8_t i = 0; i < SBV_I2C_MAX_CHANNEL; ++i) {
+        if (sbv_i2c_instance_list.list[i] == i2c_instance) {
+            sbv_i2c_instance_list.list[i] = NULL;
+            return SBV_OK;
+        }
+    }
+
+    return SBV_ERROR;
+}
+
 /* Initialize an I2C instance, attach its HAL handle, and prepare the RX buffer state. */
 int
 sbv_i2c_esp32s3_master_init(sbv_i2c_instance_t *i2c_instance,
@@ -60,8 +69,8 @@ sbv_i2c_esp32s3_master_init(sbv_i2c_instance_t *i2c_instance,
         return SBV_ERROR;
     }
 
-    /* Create the mutex for the I2C RX FIFO */
-    sbv_rtos_mutex_create(i2c_instance->mutex);
+    i2c_instance->bus_handle = NULL;
+    i2c_instance->i2c_handle = NULL;
 
     i2c_master_bus_config_t bus_cfg = {
         .i2c_port   = *i2c_handle,
@@ -71,20 +80,62 @@ sbv_i2c_esp32s3_master_init(sbv_i2c_instance_t *i2c_instance,
         .flags.enable_internal_pullup = true,
     };
 
-    i2c_master_bus_handle_t bus_handle;
-    i2c_new_master_bus(&bus_cfg, &bus_handle);
+    int ret = i2c_new_master_bus(&bus_cfg, &i2c_instance->bus_handle);
+    if (ret != ESP_OK) {
+        LOG_ERROR("Failed to create I2C master bus, ret=%d", ret);
+        goto DE_INIT;
+    }
 
     i2c_device_config_t dev_cfg = {
         .dev_addr_length  = I2C_ADDR_BIT_LEN_7,
         .device_address   = slave_addr,
         .scl_speed_hz     = 400000,
     };
-    i2c_master_dev_handle_t dev_handle;
-    i2c_master_bus_add_device(bus_handle, &dev_cfg, &dev_handle);
-
-    i2c_instance->i2c_handle = dev_handle;
+    ret = i2c_master_bus_add_device(i2c_instance->bus_handle, &dev_cfg,
+                                    &i2c_instance->i2c_handle);
+    if (ret != ESP_OK) {
+        LOG_ERROR("Failed to add I2C master device, ret=%d", ret);
+        goto DE_INIT;
+    }
 
     return SBV_OK;
+
+DE_INIT:
+    sbv_i2c_esp32s3_master_deinit(i2c_instance);
+    return SBV_ERROR;
+}
+
+int
+sbv_i2c_esp32s3_master_deinit(sbv_i2c_instance_t *i2c_instance) {
+    int ret, remove_ret;
+
+    if (!i2c_instance)
+        return SBV_ERROR;
+
+    remove_ret = sbv_i2c_esp32s3_master_remove_instance_from_list(i2c_instance);
+    if (remove_ret != SBV_OK) {
+        LOG_ERROR("Failed to remove I2C instance from list");
+    }
+
+    if (i2c_instance->i2c_handle) {
+        ret = i2c_master_bus_rm_device(i2c_instance->i2c_handle);
+        if (ret != ESP_OK) {
+            LOG_ERROR("Failed to remove I2C device, ret=%d", ret);
+            return SBV_ERROR;
+        }
+        i2c_instance->i2c_handle = NULL;
+    }
+
+    if (i2c_instance->bus_handle) {
+        ret = i2c_del_master_bus(i2c_instance->bus_handle);
+        if (ret != ESP_OK) {
+            LOG_ERROR("Failed to delete I2C bus, ret=%d", ret);
+            return SBV_ERROR;
+        }
+        i2c_instance->bus_handle = NULL;
+    }
+
+    return remove_ret;
 }
 
 /* Send data from a configured I2C instance to a slave device. */

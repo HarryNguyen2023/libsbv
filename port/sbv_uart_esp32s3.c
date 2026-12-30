@@ -11,12 +11,6 @@
 #ifdef ESP32xx_IDF
 struct sbv_uart_instances_list_t sbv_uart_instances_list = {0};
 
-#define SBV_UART_MUTEX_LOCK(Instance) \
-        sbv_rtos_mutex_lock(Instance->mu)
-
-#define SBV_UART_MUTEX_UNLOCK(Instance) \
-        sbv_rtos_mutex_unlock(Instance->mu)
-
 void sbv_uart_esp32s3_rx_hw_callback(void *arg);
 
 /* Return the UART instance that owns the given HAL UART handle. */
@@ -101,9 +95,6 @@ sbv_uart_esp32s3_instance_init (sbv_uart_instance_t *uart_instance, sbv_uart_han
     uart_instance->uart_baudrate          = baudrate;
     uart_instance->uart_rx_notify_task    = NULL;
 
-    /* Create the mutex for the UART channel */
-    sbv_rtos_mutex_create(uart_instance->mu);
-
     return SBV_OK;
 }
 
@@ -178,8 +169,6 @@ sbv_uart_esp32s3_send_data (sbv_uart_instance_t* uart_instance, uint8_t* uart_tx
         return 0;
     }
 
-    // SBV_UART_MUTEX_LOCK (uart_instance);
-
     while (total_tx_len < uart_tx_size) {
         cur_tx_len = sbv_uart_esp32s3_tx_send_pkt (uart_instance->uart_handle,
                                                    uart_tx_data + total_tx_len,
@@ -189,7 +178,6 @@ sbv_uart_esp32s3_send_data (sbv_uart_instance_t* uart_instance, uint8_t* uart_tx
                        *(uart_instance->uart_handle), ++try_num);
 
             if (try_num >= SBV_UART_MAX_WRITE_TRY) {
-                // SBV_UART_MUTEX_UNLOCK (uart_instance);
                 return total_tx_len;
             }
 
@@ -199,8 +187,6 @@ sbv_uart_esp32s3_send_data (sbv_uart_instance_t* uart_instance, uint8_t* uart_tx
         total_tx_len += cur_tx_len;
     }
     
-    // SBV_UART_MUTEX_UNLOCK (uart_instance);
-
     return total_tx_len;
 }
 
@@ -218,8 +204,6 @@ sbv_uart_esp32s3_rcv_data (sbv_uart_instance_t* uart_instance,
 
     tick_to_wait = sbv_rtos_ms_to_tick(timeout_ms);
 
-    SBV_UART_MUTEX_LOCK (uart_instance);
-
     read_bytes = uart_read_bytes (*(uart_instance->uart_handle), recv_buff, size, tick_to_wait);
 
     // Invoke UART cb if exists
@@ -228,8 +212,6 @@ sbv_uart_esp32s3_rcv_data (sbv_uart_instance_t* uart_instance,
 
         (*uart_instance->uart_rx_cb) (recv_buff, read_bytes);
     }
-
-    SBV_UART_MUTEX_UNLOCK (uart_instance);
 
     LOG_DEBUG ("Receive %u bytes over UART port %u", read_bytes, *(uart_instance->uart_handle));
 
@@ -244,11 +226,8 @@ sbv_uart_esp32s3_register_rx_cb (sbv_uart_instance_t* uart_instance,
         return SBV_ERROR;
     }
 
-    SBV_UART_MUTEX_LOCK (uart_instance);
-
     uart_instance->uart_rx_cb = uart_rx_cb;
 
-    SBV_UART_MUTEX_UNLOCK (uart_instance);
     return SBV_OK;
 }
 #endif /* ESP32xx_IDF */

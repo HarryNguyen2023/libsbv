@@ -45,6 +45,21 @@ sbv_i2c_stm32f1xx_master_add_instance_to_list (sbv_i2c_instance_t *i2c_instance)
     return SBV_ERROR;
 }
 
+static int
+sbv_i2c_stm32f1xx_master_remove_instance_from_list (sbv_i2c_instance_t *i2c_instance) {
+    if (!i2c_instance)
+        return SBV_ERROR;
+
+    for (uint8_t i = 0; i < SBV_I2C_MAX_CHANNEL; ++i) {
+        if (sbv_i2c_instance_list.list[i] == i2c_instance) {
+            sbv_i2c_instance_list.list[i] = NULL;
+            return SBV_OK;
+        }
+    }
+
+    return SBV_ERROR;
+}
+
 /* Initialize an I2C instance, attach its HAL handle, and prepare the RX buffer state. */
 int
 sbv_i2c_stm32f1xx_master_init(sbv_i2c_instance_t *i2c_instance,
@@ -66,6 +81,26 @@ sbv_i2c_stm32f1xx_master_init(sbv_i2c_instance_t *i2c_instance,
     memset(i2c_instance->i2c_rx_buffer, 0, SBV_I2C_RX_BUFFER_SIZE);
 
     return SBV_OK;
+}
+
+int
+sbv_i2c_stm32f1xx_master_deinit(sbv_i2c_instance_t *i2c_instance) {
+    int ret;
+
+    if (!i2c_instance)
+        return SBV_ERROR;
+
+    ret = sbv_i2c_stm32f1xx_master_remove_instance_from_list(i2c_instance);
+    if (ret != SBV_OK) {
+        LOG_ERROR("Failed to remove I2C instance from list");
+    }
+
+    i2c_instance->i2c_handle = NULL;
+    i2c_instance->i2c_rx_notify_task = NULL;
+    i2c_instance->i2c_rx_buffer_pos = 0;
+    memset(i2c_instance->i2c_rx_buffer, 0, sizeof(i2c_instance->i2c_rx_buffer));
+
+    return ret;
 }
 
 /* Transmit a single I2C packet to the target slave using the HAL master transmit API. */

@@ -18,7 +18,6 @@ typedef intr_handle_t       sbv_uart_dma_handle_t;
 typedef uart_intr_config_t  sbv_uart_intr_config_t;
 
 typedef struct sbv_uart_instance_t {
-    sbv_rtos_mutex_t        mu;  
     sbv_uart_handle_t*      uart_handle;
     sbv_uart_dma_handle_t*  uart_rx_dma_handle;
     sbv_uart_baudrate_t     uart_baudrate;
