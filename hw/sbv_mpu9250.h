@@ -36,6 +36,8 @@ typedef struct {
 int
 sbv_mpu9250_init(void *data);
 int
+sbv_mpu9250_deinit(void *data);
+int
 sbv_mpu9250_read(void *data, sbv_imu_gyroscope_t *gyro, sbv_imu_accelerometer_t *accel);
 
 #endif /*SBV_MPU9250_H*/

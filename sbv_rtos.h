@@ -51,6 +51,9 @@ typedef StaticTask_t            sbv_rtos_static_task_t;
 #define sbv_rtos_mutex_create(M)  \
         M = xSemaphoreCreateMutex()
 
+#define sbv_rtos_mutex_delete(M)  \
+        vSemaphoreDelete(M)
+
 #define sbv_rtos_mutex_lock(M)  \
         xSemaphoreTake(M, SBV_RTOS_MAX_DELAY)
 

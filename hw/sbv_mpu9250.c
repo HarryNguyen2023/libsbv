@@ -94,6 +94,16 @@ sbv_mpu9250_init(void *data) {
     return SBV_OK;
 }
 
+int
+sbv_mpu9250_deinit(void *data) {
+    sbv_imu_hw_data_t *hw_data = (sbv_imu_hw_data_t *)data;
+
+    if (!hw_data || !hw_data->i2c_instance)
+        return SBV_ERROR;
+
+    return sbv_i2c_master_deinit(hw_data->i2c_instance);
+}
+
 static int16_t
 sbv_mpu9250_read_raw16 (uint8_t high_byte, uint8_t low_byte) {
     return (int16_t)((high_byte << 8) | low_byte);

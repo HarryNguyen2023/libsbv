@@ -58,11 +58,23 @@ sbv_control_balance_init(sbv_control_balance_t *sbv_ctrl_balance, sbv_imu_instan
                        BALANCE_PID_KP, 0, BALANCE_PID_KD, BALANCE_PID_SAMPLING_TIME);
     if (ret != SBV_OK) {
         LOG_ERROR("Failed init balance PID control");
-        return ret;
+        goto DE_INIT;
     }
 
     LOG_INFO("Balance control initialized");
     return SBV_OK;
+
+DE_INIT:
+    if (sbv_ctrl_balance->imu) {
+        sbv_imu_deinit(sbv_ctrl_balance->imu);
+        sbv_ctrl_balance->imu = NULL;
+    }
+
+    if (sbv_ctrl_balance->mu) {
+        sbv_rtos_mutex_delete(sbv_ctrl_balance->mu);
+        sbv_ctrl_balance->mu = NULL;
+    }
+    return ret;
 }
 
 void

@@ -49,11 +49,14 @@ typedef struct sbv_imu_instance_t {
 
 struct sbv_imu_hw_cb_t {
     int (*sbv_imu_hw_init)(void *);
+    int (*sbv_imu_hw_deinit)(void *);
     int (*sbv_imu_hw_read)(void *, sbv_imu_gyroscope_t *, sbv_imu_accelerometer_t *);
 };
 
 int
 sbv_imu_init(sbv_imu_instance_t *imu_instance, float sampling_time_ms, void *hw_data);
+int
+sbv_imu_deinit(sbv_imu_instance_t *imu_instance);
 int
 sbv_imu_kalman_update(sbv_imu_instance_t *imu_instance);
 

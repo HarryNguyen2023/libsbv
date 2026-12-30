@@ -16,8 +16,9 @@
 
 struct sbv_imu_hw_cb_t sbv_imu_hw_cb = {
 #ifdef SBV_MPU9250
-    .sbv_imu_hw_init = sbv_mpu9250_init,
-    .sbv_imu_hw_read = sbv_mpu9250_read,
+    .sbv_imu_hw_init    = sbv_mpu9250_init,
+    .sbv_imu_hw_deinit  = sbv_mpu9250_deinit,
+    .sbv_imu_hw_read    = sbv_mpu9250_read,
 #endif /*SBV_MPU9050*/
 };
 
@@ -25,6 +26,14 @@ static int
 sbv_imu_hw_init(void *data) {
     if (sbv_imu_hw_cb.sbv_imu_hw_init) {
         return (sbv_imu_hw_cb.sbv_imu_hw_init)(data);
+    }
+    return SBV_ERROR;
+}
+
+static int
+sbv_imu_hw_deinit(void *data) {
+    if (sbv_imu_hw_cb.sbv_imu_hw_deinit) {
+        return (sbv_imu_hw_cb.sbv_imu_hw_deinit)(data);
     }
     return SBV_ERROR;
 }
@@ -61,6 +70,23 @@ sbv_imu_init(sbv_imu_instance_t *imu_instance, float sampling_time_ms, void *hw_
     }
 
     return ret;
+}
+
+int
+sbv_imu_deinit(sbv_imu_instance_t *imu_instance) {
+    int ret;
+
+    if (!imu_instance || !imu_instance->hw_data)
+        return SBV_ERROR;
+
+    ret = sbv_imu_hw_deinit(imu_instance->hw_data);
+    if (ret != SBV_OK) {
+        LOG_ERROR("Failed to deinit IMU HW module, ret=%d", ret);
+        return ret;
+    }
+
+    memset(imu_instance, 0, sizeof(sbv_imu_instance_t));
+    return SBV_OK;
 }
 
 static void
