@@ -4,8 +4,9 @@
 #include "sbv.h"
 #include "sbv_rtos.h"
 #include "sbv_task.h"
-#include "sbv_peer.h"
+#include "sbv_device_model.h"
 #include "sbv_log.h"
+#include "sbv_cqbuff.h"
 #include "sbv_queue.h"
 #include "sbv_can.h"
 #include "sbv_can_msg.h"
@@ -26,7 +27,7 @@ sbv_can_msg_is_valid_type(sbv_can_msg_type_t msg_type) {
 }
 
 sbv_task_id_t
-sbv_can_msg_get_task_handle_by_msg_id(sbv_can_msg_type_t msg_type) {
+sbv_can_msg_get_task_handle_by_msg_type(sbv_can_msg_type_t msg_type) {
     if (! sbv_can_msg_is_valid_type(msg_type)) {
         return SBV_TASK_UNKNOWN;
     }
@@ -37,7 +38,7 @@ sbv_can_msg_get_task_handle_by_msg_id(sbv_can_msg_type_t msg_type) {
 int
 sbv_can_msg_send_to_peer(sbv_can_msg_type_t msg_type, const uint8_t *data,
                          uint16_t data_length, uint16_t* sent_length,
-                         sbv_peer_id_t peer_id, uint16_t timeout_ms) {
+                         sbv_device_model_t peer_id, uint16_t timeout_ms) {
     sbv_task_id_t task_id;
     const char* task_name;
     sbv_can_msg_t can_msg;
@@ -67,7 +68,7 @@ sbv_can_msg_send_to_peer(sbv_can_msg_type_t msg_type, const uint8_t *data,
 
     memset(&can_msg, 0, sizeof(sbv_can_msg_t));
 
-    *sent_length = (data_length <= SBV_CAN_MSG_QUEUE_MAX_SIZE) ? data_length : SBV_CAN_MSG_QUEUE_MAX_SIZE;
+    *sent_length = (data_length <= SBV_CAN_MSG_QUEUE_MAX_LENGTH) ? data_length : SBV_CAN_MSG_QUEUE_MAX_LENGTH;
     memcpy(can_msg.msg, data, *sent_length);
 
     can_msg.h.client = task_id;

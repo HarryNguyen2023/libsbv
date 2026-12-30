@@ -191,6 +191,29 @@ sbv_can_stm32f1xx_send_pkt(sbv_can_handle_t *can_handle, sbv_can_tx_pkt_t *can_p
     return SBV_OK;
 }
 
+int
+sbv_can_stm32f1xx_std_id_get(const sbv_can_rx_header_t *can_header,
+                             uint32_t *std_id) {
+    if (!can_header || !std_id || can_header->IDE != CAN_ID_STD
+        || can_header->StdId > 0x07FFu) {
+        return SBV_ERROR;
+    }
+
+    *std_id = can_header->StdId;
+    return SBV_OK;
+}
+
+int
+sbv_can_stm32f1xx_data_length_get(const sbv_can_rx_header_t *can_header,
+                                  uint8_t *data_length) {
+    if (!can_header || !data_length || can_header->DLC > SBV_CAN_DATA_MAX_SIZE) {
+        return SBV_ERROR;
+    }
+
+    *data_length = (uint8_t)can_header->DLC;
+    return SBV_OK;
+}
+
 uint16_t
 sbv_can_stm32f1xx_send_data(sbv_can_instance_t *can_instance, uint32_t msg_id,
                             uint8_t *data, uint16_t length) {

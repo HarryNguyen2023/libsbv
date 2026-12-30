@@ -49,7 +49,11 @@ uint16_t
 sbv_can_stm32f1xx_rcv_data (sbv_can_instance_t *can_instance,
                             uint8_t *rcv_buffer, uint16_t buffer_length,
                             uint16_t rcv_timeout_ms);
-uint32_t
-sbv_can_stm32f1xx_std_id_get (uint32_t msg_id);
+int
+sbv_can_stm32f1xx_std_id_get(const sbv_can_rx_header_t *can_header,
+                             uint32_t *std_id);
+int
+sbv_can_stm32f1xx_data_length_get(const sbv_can_rx_header_t *can_header,
+                                  uint8_t *data_length);
 #endif /* STM32F1xx */
 #endif /* __SBV_CAN_STM32F1XX_H__ */

@@ -15,6 +15,8 @@
 typedef struct sbv_can_hw_cb_t {
     int (*sbv_can_init) (sbv_can_instance_t *, void *);
     void (*sbv_can_deinit) (sbv_can_instance_t *);
+    int (*sbv_can_get_std_id) (const sbv_can_rx_header_t *, uint32_t *);
+    int (*sbv_can_get_data_length) (const sbv_can_rx_header_t *, uint8_t *);
     uint16_t (*sbv_can_send_data) (sbv_can_instance_t *, uint32_t, uint8_t *, uint16_t);
     uint16_t (*sbv_can_rcv_data) (sbv_can_instance_t *, uint8_t *, uint16_t, uint16_t);
 } sbv_can_hw_cb_t;
@@ -23,6 +25,10 @@ int
 sbv_can_init(sbv_can_instance_t *can_instance, void *can_handle);
 void
 sbv_can_deinit(sbv_can_instance_t *can_instance);
+int
+sbv_can_get_std_id(const sbv_can_rx_header_t *can_header, uint32_t *std_id);
+int
+sbv_can_get_data_length(const sbv_can_rx_header_t *can_header, uint8_t *data_length);
 uint16_t
 sbv_can_send_data(sbv_can_instance_t *can_instance, uint32_t msg_id,
                   uint8_t *data, uint16_t length);

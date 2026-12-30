@@ -98,6 +98,30 @@ sbv_can_esp32s3_send_pkt(const sbv_can_tx_pkt_t *can_pkt) {
     return ret;
 }
 
+int
+sbv_can_esp32s3_std_id_get(const sbv_can_rx_header_t *can_header,
+                           uint32_t *std_id) {
+    if (!can_header || !std_id || can_header->extd
+        || can_header->identifier > 0x07FFu) {
+        return SBV_ERROR;
+    }
+
+    *std_id = can_header->identifier;
+    return SBV_OK;
+}
+
+int
+sbv_can_esp32s3_data_length_get(const sbv_can_rx_header_t *can_header,
+                                uint8_t *data_length) {
+    if (!can_header || !data_length
+        || can_header->data_length_code > SBV_CAN_DATA_MAX_SIZE) {
+        return SBV_ERROR;
+    }
+
+    *data_length = can_header->data_length_code;
+    return SBV_OK;
+}
+
 static int
 sbv_can_esp32s3_header_format(sbv_can_tx_pkt_t *can_pkt, uint32_t msg_id,
                               uint8_t *data, uint16_t length) {

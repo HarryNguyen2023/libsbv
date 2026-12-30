@@ -186,6 +186,7 @@ sbv_logger_format_msg(const sbv_log_msg_t* log_msg) {
     if (log_msg->h.length == 0
         || log_msg->h.length >= SBV_LOG_MAX_LEN) {
         LOG_ERROR("Invalid log msg length=%d", log_msg->h.length);
+        return SBV_ERROR;
     }
 
     // Get client task name that generated the log msg

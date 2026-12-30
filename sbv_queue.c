@@ -55,7 +55,7 @@ sbv_queue_task_queue_delete(sbv_task_id_t task) {
         return SBV_ERROR;
     }
 
-    queue = sbv_get_task_queue (task);
+    queue = sbv_get_task_queue(task);
     if (queue == NULL) {
         if (task != SBV_TASK_LOGGER && sbv_task_queues[SBV_TASK_LOGGER] != NULL) {
             LOG_ERROR("Task %s queue not found, skip delete", sbv_task_get_name_from_id(task));
@@ -70,7 +70,7 @@ sbv_queue_task_queue_delete(sbv_task_id_t task) {
 }
 
 int
-sbv_queue_send_msg_to_task (sbv_task_id_t task, const void *msg, uint16_t timeout_ms) {
+sbv_queue_send_msg_to_task(sbv_task_id_t task, const void *msg, uint16_t timeout_ms) {
     sbv_rtos_tick_type_t timeout_tick;
     sbv_rtos_queue_handle_t queue;
 
@@ -91,7 +91,7 @@ sbv_queue_send_msg_to_task (sbv_task_id_t task, const void *msg, uint16_t timeou
         return SBV_ERROR;
     }
 
-    if (sbv_rtos_queue_send (queue, msg, timeout_tick) != SBV_RTOS_PASS) {
+    if (sbv_rtos_queue_send(queue, msg, timeout_tick) != SBV_RTOS_PASS) {
         return SBV_ERROR;
     }
 
@@ -99,7 +99,7 @@ sbv_queue_send_msg_to_task (sbv_task_id_t task, const void *msg, uint16_t timeou
 }
 
 int
-sbv_queue_rcv_msg (sbv_rtos_queue_handle_t queue, void * const buffer, uint16_t timeout_ms) {
+sbv_queue_rcv_msg(sbv_rtos_queue_handle_t queue, void * const buffer, uint16_t timeout_ms) {
     sbv_rtos_tick_type_t timeout_tick;
 
     if (queue == NULL || buffer == NULL) {
