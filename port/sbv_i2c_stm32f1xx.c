@@ -102,19 +102,20 @@ sbv_i2c_stm32f1xx_master_send_data (sbv_i2c_instance_t *i2c_instance, uint8_t sl
 void
 sbv_i2c_stm32f1xx_rx_hw_callback(sbv_i2c_handle_t* i2c_handle) {
     sbv_i2c_instance_t *i2c_instance = NULL;
-    sbv_rtos_base_type_t xHigherPriorityTaskWoken = SBV_RTOS_FALSE;
+    sbv_rtos_base_type_t is_higher_prio_task_woken = SBV_RTOS_FALSE;
 
     if(! i2c_handle)
         return;
 
-    i2c_instance = sbv_i2c_stm32f1xx_master_get_instance_by_handle (i2c_handle);
+    i2c_instance = sbv_i2c_stm32f1xx_master_get_instance_by_handle(i2c_handle);
     if (i2c_instance == NULL) {
         return;
     }
 
     if(i2c_instance->i2c_rx_notify_task != NULL) {
-        sbv_rtos_notify_give_fromISR(i2c_instance->i2c_rx_notify_task, &xHigherPriorityTaskWoken);
-        sbv_rtos_port_yield_fromISR(xHigherPriorityTaskWoken);
+        sbv_rtos_notify_give_fromISR(i2c_instance->i2c_rx_notify_task,
+                                     &is_higher_prio_task_woken);
+        sbv_rtos_port_yield_fromISR(is_higher_prio_task_woken);
     }
 }
 

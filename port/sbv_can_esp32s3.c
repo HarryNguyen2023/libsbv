@@ -12,30 +12,44 @@
 #ifdef ESP32xx_IDF
 
 twai_general_config_t   gen_config = TWAI_GENERAL_CONFIG_DEFAULT(GPIO_NUM_5, GPIO_NUM_4, TWAI_MODE_NORMAL);
-twai_filter_config_t    filter_config;
+twai_filter_config_t    filter_config = TWAI_FILTER_CONFIG_ACCEPT_ALL();
 twai_timing_config_t    time_config = TWAI_TIMING_CONFIG_500KBITS();
 
-void
-sbv_can_esp32s3_filter_init(void) {
-    memset (&filter_config, 0, sizeof (twai_filter_config_t));
-    filter_config.acceptance_code   = (SBV_CAN_STD_ID_FILTER_ID << 21);
-    filter_config.acceptance_mask   = ~(SBV_CAN_STD_ID_MASK << 21);
-    filter_config.single_filter     = true;
-}
-
-void
+int
 sbv_can_esp32s3_init(sbv_can_instance_t *can_instance,
                      void *can_handle) {
-    /*Intiiate CAN_RX filtering*/
-    // sbv_can_esp32s3_filter_init();
+    int ret;
 
-    memset (can_instance, 0, sizeof (sbv_can_instance_t));
-    can_instance->can_rcv_buf = sbv_cqbuff_create(SBV_CAN_RCV_BUFFER_SIZE, 1);
+    (void)can_handle;
+    if (!can_instance)
+        return SBV_ERROR;
 
-    twai_driver_install(&gen_config, &time_config, &filter_config);
-    twai_start();
+    memset(can_instance, 0, sizeof(sbv_can_instance_t));
+    can_instance->can_rcv_buf = sbv_cqbuff_create(SBV_CAN_RCV_BUFFER_SIZE, sizeof(uint8_t));
+    if (!can_instance->can_rcv_buf) {
+        LOG_ERROR("Failed to allocate CAN receive buffer");
+        return SBV_ERROR;
+    }
 
-    return;
+    ret = twai_driver_install(&gen_config, &time_config, &filter_config);
+    if (ret != ESP_OK) {
+        LOG_ERROR("Failed to install TWAI driver, ret=%d", ret);
+        goto DE_INIT;
+    }
+
+    ret = twai_start();
+    if (ret != ESP_OK) {
+        LOG_ERROR("Failed to start TWAI driver, ret=%d", ret);
+        twai_driver_uninstall();
+        goto DE_INIT;
+    }
+
+    return SBV_OK;
+
+DE_INIT:
+    sbv_cqbuff_delete(can_instance->can_rcv_buf);
+    can_instance->can_rcv_buf = NULL;
+    return SBV_ERROR;
 }
 
 static int
@@ -50,28 +64,9 @@ sbv_can_esp32s3_send_pkt(const sbv_can_tx_pkt_t *can_pkt) {
     return ret;
 }
 
-/*
- * The STD ID of CAN frame on SBV is comprised of the following components
- * Thus, each node must filter the first 6-bit of the message STD ID to ensure
- * receive the desired message of the system, as well as avoid loopback messages
- *  _____________________________
- * |         |        |         |
- * | Base ID | MSG ID | Node ID |
- * |_________|________|_________|
- *    3-bit    3-bit     5-bit   
- */
-uint32_t
-sbv_can_esp32s3_std_id_get (uint32_t msg_id) {
-    return ((SBV_CAN_STD_ID_BASE << SBV_CAN_STD_ID_BASE_OFFSET)
-            | (msg_id << SBV_CAN_STD_ID_OFFSET)
-            | (SBV_CAN_STD_ID_NODE_ID << SBV_CAN_STD_ID_NODE_ID_OFFSET));
-}
-
 static int
-sbv_can_esp32s3_header_format(sbv_can_tx_pkt_t *can_pkt,
-                              sbv_can_msg_type_t msg_type,
-                              uint8_t *data, uint8_t length) {
-    uint32_t std_id;
+sbv_can_esp32s3_header_format(sbv_can_tx_pkt_t *can_pkt, uint32_t msg_id,
+                              uint8_t *data, uint16_t length) {
     int sent_bytes;
 
     if(!can_pkt || !data || !length)
@@ -79,26 +74,7 @@ sbv_can_esp32s3_header_format(sbv_can_tx_pkt_t *can_pkt,
 
     memset(can_pkt, 0, sizeof(sbv_can_tx_pkt_t));
 
-    /* Fill the CAN header */
-    switch (msg_type) {
-    case SBV_CAN_MSG_TUNNING:
-        std_id = SBV_CAN_STD_ID_TUNNING;
-        break;
-    case SBV_CAN_MSG_COMMAND:
-        std_id = SBV_CAN_STD_ID_COMMAND;
-        break;
-    case SBV_CAN_MSG_LOGGING:
-        std_id = SBV_CAN_STD_ID_LOGGING;
-        break;
-    case SBV_CAN_MSG_OTA:
-        std_id = SBV_CAN_STD_ID_OTA;
-        break;
-
-    default:
-        return 0;
-    }
-
-    can_pkt->identifier         = sbv_can_esp32s3_std_id_get (std_id);
+    can_pkt->identifier         = msg_id & 0x07FF;
     can_pkt->extd               = SBV_FALSE;
     can_pkt->rtr                = SBV_FALSE;
 
@@ -116,37 +92,27 @@ sbv_can_esp32s3_header_format(sbv_can_tx_pkt_t *can_pkt,
     return sent_bytes;
 }
 
-int
-sbv_can_esp32s3_send_data(sbv_can_instance_t *can_instance,
-                          sbv_can_msg_type_t msg_type,
+uint16_t
+sbv_can_esp32s3_send_data(sbv_can_instance_t *can_instance, uint32_t msg_id,
                           uint8_t *data, uint16_t length) {
     int ret = SBV_OK;
-    uint8_t try_num = 0;
     uint16_t total_tx_bytes = 0, cur_tx_bytes = 0;
     sbv_can_tx_pkt_t can_tx_pkt;
 
     if(! can_instance || ! data || (length == 0)) {
-        LOG_ERROR ("Invalid input, skipping sending CAN data");
         return SBV_ERROR;
     }
 
     while (total_tx_bytes < length) {
-        cur_tx_bytes = sbv_can_esp32s3_header_format(&can_tx_pkt, msg_type,
+        cur_tx_bytes = sbv_can_esp32s3_header_format(&can_tx_pkt, msg_id,
                                                     data + total_tx_bytes,
                                                     length - total_tx_bytes);
         ret = sbv_can_esp32s3_send_pkt (&can_tx_pkt);
         if (ret != SBV_OK) {
-            LOG_ERROR ("Failed to send CAN data, retry num=%u", ++try_num);
-            if (try_num >= SBV_CAN_MAX_WRITE_RETRY) {
-                break;
-            }
-
-            continue;
+            break;
         }
         total_tx_bytes += cur_tx_bytes;
     }
-
-    LOG_DEBUG ("Write %u bytes via CAN TX, retry num=%u", total_tx_bytes, try_num);
 
     return total_tx_bytes;
 }

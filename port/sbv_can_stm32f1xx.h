@@ -42,12 +42,13 @@ struct sbv_can_instances_list_t {
     sbv_can_instance_t* list[SBV_CAN_MAX_CHANNEL];
 };
 
-void
-sbv_can_stm32f1xx_init(sbv_can_instance_t *can_instance,
-                       sbv_can_handle_t *can_handle);
 int
-sbv_can_stm32f1xx_send_data(sbv_can_instance_t *can_instance,
-                            sbv_can_msg_type_t msg_type,
+sbv_can_stm32f1xx_init(sbv_can_instance_t *can_instance,
+                       void *can_handle);
+void
+sbv_can_stm32f1xx_deinit(sbv_can_instance_t *can_instance);
+uint16_t
+sbv_can_stm32f1xx_send_data(sbv_can_instance_t *can_instance, uint32_t msg_id,
                             uint8_t *data, uint16_t length);
 uint16_t
 sbv_can_stm32f1xx_rcv_data (sbv_can_instance_t *can_instance,

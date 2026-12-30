@@ -16,7 +16,7 @@ struct sbv_can_instances_list_t sbv_can_instances_list = {0};
 
 /* Return the can instance that owns the given HAL can handle. */
 static sbv_can_instance_t*
-sbv_can_stm32f1xx_get_instance_by_handle (sbv_can_handle_t* can_handle) {
+sbv_can_stm32f1xx_get_instance_by_handle(sbv_can_handle_t* can_handle) {
     if (! can_handle)
         return NULL;
 
@@ -32,7 +32,7 @@ sbv_can_stm32f1xx_get_instance_by_handle (sbv_can_handle_t* can_handle) {
 
 /* Register a new can instance in the internal instance list. */
 static int
-sbv_can_stm32f1xx_add_instance_to_list (sbv_can_instance_t *can_instance) {
+sbv_can_stm32f1xx_add_instance_to_list(sbv_can_instance_t *can_instance) {
     if (! can_instance)
         return SBV_ERROR;
 
@@ -46,26 +46,20 @@ sbv_can_stm32f1xx_add_instance_to_list (sbv_can_instance_t *can_instance) {
     return SBV_ERROR;
 }
 
-void
-sbv_can_stm32f1xx_filter_init(sbv_can_handle_t *can_handle) {
-    CAN_FilterTypeDef canfilterconfig;
+static int
+sbv_can_stm32f1xx_remove_instance_from_list(sbv_can_instance_t *can_instance) {
+    if (! can_instance)
+        return SBV_ERROR;
 
-    if (! can_handle)
-        return;
+    for (uint8_t i = 0; i < SBV_CAN_MAX_CHANNEL; ++i) {
+        if (sbv_can_instances_list.list[i]
+            && sbv_can_instances_list.list[i]->can_handle == can_instance->can_handle) {
+           sbv_can_instances_list.list[i] =  NULL;
+           return SBV_OK;
+        }
+    }
 
-    memset (&canfilterconfig, 0, sizeof (CAN_FilterTypeDef));
-    canfilterconfig.FilterActivation        = CAN_FILTER_ENABLE;
-    canfilterconfig.FilterBank              = 10;
-    canfilterconfig.FilterFIFOAssignment    = CAN_FILTER_FIFO1;
-    canfilterconfig.FilterIdHigh            = SBV_CAN_STD_ID_FILTER_ID << SBV_CAN_STD_ID_FILTER_ID_OFFSET;
-    canfilterconfig.FilterIdLow             = 0x0000;
-    canfilterconfig.FilterMaskIdHigh        = SBV_CAN_STD_ID_MASK << SBV_CAN_STD_ID_FILTER_ID_OFFSET;
-    canfilterconfig.FilterMaskIdLow         = 0x0000;
-    canfilterconfig.FilterMode              = CAN_FILTERMODE_IDMASK;
-    canfilterconfig.FilterScale             = CAN_FILTERSCALE_32BIT;
-    canfilterconfig.SlaveStartFilterBank    = 0;
-
-    HAL_CAN_ConfigFilter(can_handle, &canfilterconfig);
+    return SBV_ERROR;
 }
 
 static int
@@ -76,8 +70,11 @@ sbv_can_stm32f1xx_callback_register(sbv_can_handle_t *can_handle) {
         return SBV_ERROR;
 
     ret = HAL_CAN_ActivateNotification(can_handle, CAN_IT_RX_FIFO1_MSG_PENDING);
+    if (ret != HAL_OK) {
+        return SBV_ERROR;
+    }
 
-    return ret;
+    return SBV_OK;
 }
 
 static int
@@ -88,70 +85,71 @@ sbv_can_stm32f1xx_callback_deregister(sbv_can_handle_t *can_handle) {
         return SBV_ERROR;
 
     ret = HAL_CAN_DeactivateNotification(can_handle, CAN_IT_RX_FIFO1_MSG_PENDING);
+    if (ret != HAL_OK) {
+        return SBV_ERROR;
+    }
 
-    return ret;
+    return SBV_OK;
+}
+
+int
+sbv_can_stm32f1xx_init(sbv_can_instance_t *can_instance,
+                       void *can_handle) {
+    int ret;
+    sbv_can_handle_t *can_hw_handle = can_handle;
+
+    if (! can_instance || ! can_hw_handle)
+        return SBV_ERROR;
+
+    if (sbv_can_stm32f1xx_add_instance_to_list(can_instance) != SBV_OK) {
+        LOG_ERROR ("Failed to add new CAN instance to list");
+        return SBV_ERROR;
+    }
+
+    // TODO: consider whether should use the filter CAN module
+
+    memset(can_instance, 0, sizeof (sbv_can_instance_t));
+
+    can_instance->can_rx_notify_task  = NULL;
+    can_instance->can_handle          = can_hw_handle;
+    can_instance->can_reg_callback    = SBV_FALSE;
+    can_instance->can_rcv_buf         = sbv_cqbuff_create(SBV_CAN_RCV_BUFFER_SIZE, sizeof(uint8_t));
+    if (can_instance->can_rcv_buf == NULL) {
+        LOG_ERROR("Failed allocate CAN rcv buffer");
+        goto DE_INIT;
+    }
+
+    ret = HAL_CAN_Start(can_hw_handle);
+    if (ret != HAL_OK) {
+        LOG_ERROR("Failed start CAN HW");
+        goto DE_INIT;
+    }
+
+    return SBV_OK;
+
+DE_INIT:
+    sbv_can_stm32f1xx_deinit(can_instance);
+    return SBV_ERROR;
 }
 
 void
-sbv_can_stm32f1xx_init(sbv_can_instance_t *can_instance,
-                       sbv_can_handle_t *can_handle) {
-    if (! can_instance || ! can_handle)
+sbv_can_stm32f1xx_deinit(sbv_can_instance_t *can_instance) {
+    if (! can_instance)
         return;
 
-    if (sbv_can_stm32f1xx_add_instance_to_list (can_instance) != SBV_OK) {
-        LOG_ERROR ("Failed to add new CAN instance to list");
-        return;
+    if (can_instance->can_rcv_buf) {
+        sbv_cqbuff_delete(can_instance->can_rcv_buf);
+        can_instance->can_rcv_buf = NULL;
     }
 
-    /*Intiiate CAN_RX filtering*/
-    // sbv_can_stm32f1xx_filter_init (can_handle);
+    HAL_CAN_Stop(can_instance->can_handle);
 
-    memset (can_instance, 0, sizeof (sbv_can_instance_t));
-    can_instance->can_rx_notify_task  = NULL;
-    can_instance->can_handle          = can_handle;
-    can_instance->can_reg_callback    = SBV_FALSE;
-    can_instance->can_rcv_buf         = sbv_cqbuff_create(SBV_CAN_RCV_BUFFER_SIZE, 1);
-
-    HAL_CAN_Start(can_handle);
-
-    return;
+    sbv_can_stm32f1xx_remove_instance_from_list(can_instance);
 }
 
 static int
-sbv_can_stm32f1xx_send_pkt(sbv_can_handle_t *can_handle, sbv_can_tx_pkt_t *can_pkt) {
-    int ret = SBV_OK;
-
-    if(! can_pkt)
-        return 0;
-
-    ret = HAL_CAN_AddTxMessage (can_handle, &(can_pkt->sbv_can_header),
-                                can_pkt->sbv_can_data, &(can_pkt->sbv_can_mailbox));
-
-    return ret;
-}
-
-/*
- * The STD ID of CAN frame on SBV is comprised of the following components
- * Thus, each node must filter the first 6-bit of the message STD ID to ensure
- * receive the desired message of the system, as well as avoid loopback messages
- *  _____________________________
- * |         |        |         |
- * | Base ID | MSG ID | Node ID |
- * |_________|________|_________|
- *    3-bit    3-bit     5-bit   
- */
-uint32_t
-sbv_can_stm32f1xx_std_id_get (uint32_t msg_id) {
-    return ((SBV_CAN_STD_ID_BASE << SBV_CAN_STD_ID_BASE_OFFSET)
-            | (msg_id << SBV_CAN_STD_ID_OFFSET)
-            | (SBV_CAN_STD_ID_NODE_ID << SBV_CAN_STD_ID_NODE_ID_OFFSET));
-}
-
-static int
-sbv_can_stm32f1xx_header_format (sbv_can_tx_pkt_t *can_pkt,
-                                sbv_can_msg_type_t msg_type,
+sbv_can_stm32f1xx_header_format(sbv_can_tx_pkt_t *can_pkt, uint32_t msg_id,
                                 uint8_t *data, uint16_t length) {
-    uint32_t std_id;
     int sent_bytes;
 
     if(! can_pkt || ! data || length == 0)
@@ -159,31 +157,12 @@ sbv_can_stm32f1xx_header_format (sbv_can_tx_pkt_t *can_pkt,
 
     memset(can_pkt, 0, sizeof(sbv_can_tx_pkt_t));
 
-    /* Fill the CAN header */
-    switch (msg_type) {
-    case SBV_CAN_MSG_TUNNING:
-        std_id = SBV_CAN_STD_ID_TUNNING;
-        break;
-    case SBV_CAN_MSG_COMMAND:
-        std_id = SBV_CAN_STD_ID_COMMAND;
-        break;
-    case SBV_CAN_MSG_LOGGING:
-        std_id = SBV_CAN_STD_ID_LOGGING;
-        break;
-    case SBV_CAN_MSG_OTA:
-        std_id = SBV_CAN_STD_ID_OTA;
-        break;
-
-    default:
-        return 0;
-    }
-
-    can_pkt->sbv_can_header.StdId   = sbv_can_stm32f1xx_std_id_get (std_id);
+    can_pkt->sbv_can_header.StdId   = msg_id & (0x07FF);    // The standard ID field length is only 11 bits
     can_pkt->sbv_can_header.IDE     = CAN_ID_STD;
     can_pkt->sbv_can_header.RTR     = CAN_RTR_DATA;
 
     if(length <= SBV_CAN_DATA_MAX_SIZE) {
-        can_pkt->sbv_can_header.DLC = (length & 0xF);
+        can_pkt->sbv_can_header.DLC = (length & 0xF);       // The length field length is only 4 bits
         memcpy(can_pkt->sbv_can_data, data, length);
         sent_bytes                  = length;
     }
@@ -197,36 +176,42 @@ sbv_can_stm32f1xx_header_format (sbv_can_tx_pkt_t *can_pkt,
 }
 
 int
-sbv_can_stm32f1xx_send_data(sbv_can_instance_t *can_instance,
-                            sbv_can_msg_type_t msg_type,
+sbv_can_stm32f1xx_send_pkt(sbv_can_handle_t *can_handle, sbv_can_tx_pkt_t *can_pkt) {
+    int ret = SBV_OK;
+
+    if(! can_handle || ! can_pkt)
+        return SBV_ERROR;
+
+    ret = HAL_CAN_AddTxMessage(can_handle, &(can_pkt->sbv_can_header),
+                               can_pkt->sbv_can_data, &(can_pkt->sbv_can_mailbox));
+    if (ret != HAL_OK) {
+        return SBV_ERROR;
+    }
+
+    return SBV_OK;
+}
+
+uint16_t
+sbv_can_stm32f1xx_send_data(sbv_can_instance_t *can_instance, uint32_t msg_id,
                             uint8_t *data, uint16_t length) {
     int ret = SBV_OK;
-    uint8_t try_num = 0;
     uint16_t total_tx_bytes = 0, cur_tx_bytes = 0;
     sbv_can_tx_pkt_t can_tx_pkt;
 
     if(! can_instance || ! data || (length == 0)) {
-        LOG_ERROR ("Invalid input, skipping sending CAN data");
         return SBV_ERROR;
     }
 
     while (total_tx_bytes < length) {
-        cur_tx_bytes = sbv_can_stm32f1xx_header_format(&can_tx_pkt, msg_type,
+        cur_tx_bytes = sbv_can_stm32f1xx_header_format(&can_tx_pkt, msg_id,
                                                         data + total_tx_bytes,
                                                         length - total_tx_bytes);
         ret = sbv_can_stm32f1xx_send_pkt(can_instance->can_handle, &can_tx_pkt);
         if (ret != SBV_OK) {
-            LOG_ERROR ("Failed to send CAN data, retry num=%u", ++try_num);
-            if (try_num >= SBV_CAN_MAX_WRITE_RETRY) {
-                break;
-            }
-
-            continue;
+            break;
         }
         total_tx_bytes += cur_tx_bytes;
     }
-
-    LOG_DEBUG ("Write %u bytes via CAN TX, retry num=%u", total_tx_bytes, try_num);
 
     return total_tx_bytes;
 }
@@ -235,22 +220,20 @@ void
 sbv_can_stm32f1xx_rx_hw_callback(sbv_can_handle_t *can_hanlde) {
     int ret;
     sbv_can_instance_t *can_instance = NULL;
-    sbv_rtos_base_type_t xHigherPriorityTaskWoken = SBV_RTOS_FALSE;
+    sbv_rtos_base_type_t is_higher_prio_task_woken = SBV_RTOS_FALSE;
     sbv_can_rx_pkt_t can_rx_packet;
 
     memset (&can_rx_packet, 0, sizeof(sbv_can_rx_pkt_t));
 
-    can_instance = sbv_can_stm32f1xx_get_instance_by_handle (can_hanlde);
+    can_instance = sbv_can_stm32f1xx_get_instance_by_handle(can_hanlde);
     if (can_instance == NULL) {
-        LOG_ERROR ("Failed to lookup for the CAN instance from the list");
         return;
     }
 
-    ret = HAL_CAN_GetRxMessage (can_hanlde, CAN_RX_FIFO1,
-                                &(can_rx_packet.sbv_can_header),
-                                can_rx_packet.sbv_can_data);
+    ret = HAL_CAN_GetRxMessage(can_hanlde, CAN_RX_FIFO1,
+                               &(can_rx_packet.sbv_can_header),
+                               can_rx_packet.sbv_can_data);
     if (ret != SBV_OK) {
-        LOG_ERROR ("Failed to read new CAN packet inside of interrupt cb");
         return;
     }
 
@@ -261,8 +244,8 @@ sbv_can_stm32f1xx_rx_hw_callback(sbv_can_handle_t *can_hanlde) {
 
     if(can_instance->can_rx_notify_task != NULL) {
         sbv_rtos_notify_give_fromISR(can_instance->can_rx_notify_task,
-                                     &xHigherPriorityTaskWoken);
-        sbv_rtos_port_yield_fromISR(xHigherPriorityTaskWoken);
+                                     &is_higher_prio_task_woken);
+        sbv_rtos_port_yield_fromISR(is_higher_prio_task_woken);
     }
 }
 
@@ -274,7 +257,7 @@ sbv_can_stm32f1xx_rcv_data (sbv_can_instance_t *can_instance,
     sbv_rtos_tick_type_t tick_to_wait;
 
     if (! can_instance || ! rcv_buffer || buffer_length == 0) {
-        LOG_ERROR ("Invallid input, skipping receive CAN data");
+        LOG_ERROR("Invalid input, skipping rcv CAN");
         return 0;
     }
 
@@ -295,7 +278,7 @@ sbv_can_stm32f1xx_rcv_data (sbv_can_instance_t *can_instance,
     if (rx_buffer_size == 0)
         return 0;
 
-    LOG_DEBUG ("Received %u bytes via CAN RX", rx_buffer_size);
+    LOG_DEBUG("Rcv %u bytes via CAN RX", rx_buffer_size);
 
     rx_buffer_size = (rx_buffer_size < buffer_length) ? rx_buffer_size : buffer_length;
     rx_buffer_size = sbv_cqbuff_read (can_instance->can_rcv_buf,
