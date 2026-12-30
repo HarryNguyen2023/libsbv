@@ -11,6 +11,8 @@
 #include "sbv_can.h"
 #include "sbv_can_msg.h"
 #include "sbv_can_proxy.h"
+#include "sbv_can_proxy_internal_handle.h"
+#include "sbv_can_proxy_fwd_handle.h"
 
 #define SBV_CAN_PROXY_CAN_RCV_TIMEOUT_MS    (0)
 
@@ -18,8 +20,6 @@
 #define SBV_CAN_PROXY_QUEUE_SEND_TIMEOUT_MS (0)
 
 #define SBV_CAN_PROXY_DELAY_MS              (5)
-
-#define SBV_CAN_PROXY_CAN_TX_RETRY_MAX      (5)
 
 #define SBV_CAN_PROXY_QUEUE_DEPTH  (10)
 #define SBV_CAN_PROXY_QUEUE_SIZE   (sizeof(sbv_can_msg_t))
@@ -140,54 +140,6 @@ sbv_can_proxy_validate_can_header(sbv_can_rx_header_t *can_header, sbv_can_msg_t
 }
 
 int
-sbv_can_proxy_forward_msg_to_internal_task(sbv_task_id_t task, sbv_can_msg_type_t msg_type,
-                                           const uint8_t *data, uint16_t data_length) {
-    int ret;
-
-    if (! data || (data_length == 0)) {
-        return SBV_ERROR;
-    }
-
-    switch (msg_type)
-    {
-    case SBV_CAN_MSG_TELEMETRY_REPORT:
-        /* code */
-        break;
-    case SBV_CAN_MSG_OTA_MASTER_REQUEST:
-        break;
-    case SBV_CAN_MSG_OTA_SLAVE_RESPONSE:
-        break;
-    default:
-        LOG_WARN("Unknonw CAN external msg type=%d", msg_type);
-        return SBV_ERROR;
-    }
-
-    return SBV_OK;
-}
-
-int
-sbv_can_proxy_handle_self_msg(sbv_can_msg_type_t msg_type, const uint8_t *data, uint16_t data_length) {
-    int ret;
-
-    switch (msg_type)
-    {
-    case SBV_CAN_MSG_PEER_HANDSHAKE:
-        /* code */
-        break;
-    case SBV_CAN_MSG_CONTROL_SPEED_TWIST_TARGET:
-        break;
-    case SBV_CAN_MSG_CONTROL_BALANCE_TARGET:
-        break;
-    
-    default:
-        LOG_WARN("Unknonw CAN external msg type=%d", msg_type);
-        return SBV_ERROR;
-    }
-
-    return SBV_OK;
-}
-
-int
 sbv_can_proxy_handle_external_message(uint16_t rcv_length) {
     int ret;
     uint8_t can_data_length;
@@ -220,75 +172,18 @@ sbv_can_proxy_handle_external_message(uint16_t rcv_length) {
     }
 
     if (handle_task_id == SBV_TASK_CAN_PROXY) {
-        ret = sbv_can_proxy_handle_self_msg(msg_type, can_msg->sbv_can_data, can_data_length);
+        ret = sbv_can_proxy_internal_handle(msg_type, can_msg->sbv_can_data, can_data_length);
         if (ret != SBV_OK) {
             return ret;
         }
     } else {
-        ret = sbv_can_proxy_forward_msg_to_internal_task(handle_task_id, msg_type,
-                                                         can_msg->sbv_can_data,
-                                                         can_data_length);
+        ret = sbv_can_proxy_fwd_handle_to_internal_task(handle_task_id, msg_type,
+                                                        can_msg->sbv_can_data,
+                                                        can_data_length);
         if (ret != SBV_OK) {
             return ret;
         }
     }
-
-    return SBV_OK;
-}
-
-int
-sbv_can_proxy_forward_internal_msg(sbv_can_msg_t* can_msg) {
-    uint16_t sent_bytes, total_sent_bytes, data_length;
-    uint32_t msg_id;
-    uint8_t try_num;
-
-    if (! can_msg)
-        return SBV_ERROR;
-
-    if (can_msg->h.type != SBV_MSG_CAN_PROXY) {
-        LOG_ERROR("Invalid can proxy msg type=%d", can_msg->h.type);
-        return SBV_ERROR;
-    }
-
-    if (can_msg->h.length == 0
-        || can_msg->h.length >= SBV_CAN_MSG_QUEUE_MAX_LENGTH) {
-        LOG_ERROR("Invalid can proxy msg length=%d", can_msg->h.length);
-        return SBV_ERROR;
-    }
-
-    total_sent_bytes = 0;
-    data_length      = can_msg->h.length;
-
-    // In case peer is MAX, we transmit the message to all peer in the CAN bus
-    // Otherwise, only transmit message if the desired peer is connecting
-    if (can_msg->peer_id != SBV_DEVICE_MAX
-        && sbv_can_proxy_is_peer_active(can_msg->peer_id) == SBV_FALSE) {
-        LOG_ERROR("Peer=%d is inactive, skip sending CAN msg");
-        return SBV_ERROR;
-    }
-
-    if (! sbv_can_msg_is_valid_type(can_msg->msg_type)) {
-        LOG_ERROR("Invalid CAN msg type=%d", can_msg->msg_type);
-        return SBV_ERROR;
-    }
-    msg_id = sbv_can_proxy_get_msg_id(can_msg->msg_type, can_msg->peer_id);
-
-    try_num = 0;
-    do {
-        sent_bytes = sbv_can_send_data(sbv_can_proxy_server.can, msg_id,
-                                       can_msg->msg + total_sent_bytes,
-                                       data_length - total_sent_bytes);
-        if (sent_bytes >= data_length) {
-            break;
-        }
-
-        if (++try_num >=  SBV_CAN_PROXY_CAN_TX_RETRY_MAX) {
-            LOG_ERROR("Failed send CAN msg after %d try", try_num);
-            return SBV_ERROR;
-        }
-
-        total_sent_bytes += sent_bytes;
-    } while (total_sent_bytes < data_length);
 
     return SBV_OK;
 }
@@ -319,7 +214,7 @@ sbv_can_proxy_main_loop(void *param) {
         // Receive queue messages from internal tasks
         ret = sbv_queue_rcv_msg(queue, &can_msg, SBV_CAN_PROXY_QUEUE_RCV_TIMEOUT_MS);
         if (ret == SBV_OK) {
-            sbv_can_proxy_forward_internal_msg(&can_msg);
+            sbv_can_proxy_fwd_handle_internal_msg(&can_msg);
         }
 
         sbv_rtos_task_delay(task_delay_tick);
