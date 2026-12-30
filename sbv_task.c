@@ -55,6 +55,9 @@ extern sbv_uart_handle_t     huart1;
 extern sbv_uart_dma_handle_t hdma_usart1_rx;
 sbv_gpio_num_t               log_uart_pin[2] = {SBV_GPIO_NUM_3, SBV_GPIO_NUM_4};
 
+// CAN proxy task's object
+extern sbv_can_handle_t     hcan;
+
 #ifdef ESP32xx_IDF
 sbv_ota_ipc_t               sbv_ota_queues;
 #endif /* ESP32xx_IDF */
@@ -66,16 +69,17 @@ char sbv_task_names[SBV_TASK_MAX][SBV_MAX_TASK_NAME_LEN] = {
     "Telemetry",
     "Sysmon",
     "Control",
-    "OTA master",
-    "OTA slave",
-    "OTA update",
+    "OTA Master",
+    "OTA Slave",
+    "OTA Update",
     "Wifi",
-    "Debugger"
+    "Debugger",
+    "Can Proxy"
 };
 
 int
 sbv_task_is_valid_task_id (sbv_task_id_t task_id) {
-    return (task_id > SBV_TASK_UNKONWN && task_id < SBV_TASK_MAX);
+    return (task_id > SBV_TASK_UNKNOWN && task_id < SBV_TASK_MAX);
 }
 
 char*
@@ -92,16 +96,16 @@ sbv_task_get_id_from_name(const char* task_name) {
     sbv_task_id_t i;
 
     if (task_name == NULL) {
-        return SBV_TASK_UNKONWN;
+        return SBV_TASK_UNKNOWN;
     }
 
-    for (i = SBV_TASK_UNKONWN + 1; i < SBV_TASK_MAX; ++i) {
+    for (i = SBV_TASK_UNKNOWN + 1; i < SBV_TASK_MAX; ++i) {
         if (strcmp (sbv_task_names[i], task_name) == 0) {
             return i;
         }
     }
 
-    return SBV_TASK_UNKONWN;
+    return SBV_TASK_UNKNOWN;
 }
 
 void

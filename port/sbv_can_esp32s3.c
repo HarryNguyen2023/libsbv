@@ -16,6 +16,40 @@ twai_filter_config_t    filter_config = TWAI_FILTER_CONFIG_ACCEPT_ALL();
 twai_timing_config_t    time_config = TWAI_TIMING_CONFIG_500KBITS();
 
 int
+sbv_can_esp32s3_deinit(sbv_can_instance_t *can_instance) {
+    int ret;
+
+    if (!can_instance)
+        return SBV_ERROR;
+
+    if (can_instance->can_driver_started) {
+        ret = twai_stop();
+        if (ret != ESP_OK) {
+            LOG_ERROR("Failed to stop TWAI driver, ret=%d", ret);
+        } else {
+            can_instance->can_driver_started = SBV_FALSE;
+        }
+    }
+
+    if (can_instance->can_driver_installed) {
+        ret = twai_driver_uninstall();
+        if (ret != ESP_OK) {
+            LOG_ERROR("Failed to uninstall TWAI driver, ret=%d", ret);
+            return SBV_ERROR;
+        }
+        can_instance->can_driver_installed = SBV_FALSE;
+        can_instance->can_driver_started = SBV_FALSE;
+    }
+
+    if (can_instance->can_rcv_buf) {
+        sbv_cqbuff_delete(can_instance->can_rcv_buf);
+        can_instance->can_rcv_buf = NULL;
+    }
+
+    return SBV_OK;
+}
+
+int
 sbv_can_esp32s3_init(sbv_can_instance_t *can_instance,
                      void *can_handle) {
     int ret;
@@ -36,19 +70,19 @@ sbv_can_esp32s3_init(sbv_can_instance_t *can_instance,
         LOG_ERROR("Failed to install TWAI driver, ret=%d", ret);
         goto DE_INIT;
     }
+    can_instance->can_driver_installed = SBV_TRUE;
 
     ret = twai_start();
     if (ret != ESP_OK) {
         LOG_ERROR("Failed to start TWAI driver, ret=%d", ret);
-        twai_driver_uninstall();
         goto DE_INIT;
     }
+    can_instance->can_driver_started = SBV_TRUE;
 
     return SBV_OK;
 
 DE_INIT:
-    sbv_cqbuff_delete(can_instance->can_rcv_buf);
-    can_instance->can_rcv_buf = NULL;
+    sbv_can_esp32s3_deinit(can_instance);
     return SBV_ERROR;
 }
 

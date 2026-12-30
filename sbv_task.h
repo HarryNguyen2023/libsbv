@@ -4,7 +4,7 @@
 #define SBV_MAX_TASK_NAME_LEN   (15)
 
 typedef enum {
-    SBV_TASK_UNKONWN,
+    SBV_TASK_UNKNOWN,
     SBV_TASK_INIT,
     SBV_TASK_LOGGER,
     SBV_TASK_TELEMETRY,
@@ -15,6 +15,7 @@ typedef enum {
     SBV_TASK_OTA_UPDATE,
     SBV_TASK_WIFI,
     SBV_TASK_DEBUGGER,
+    SBV_TASK_CAN_PROXY,
     SBV_TASK_MAX
 } sbv_task_id_t;
 

@@ -3,72 +3,90 @@
 
 #include "sbv.h"
 #include "sbv_rtos.h"
+#include "sbv_task.h"
+#include "sbv_peer.h"
 #include "sbv_log.h"
 #include "sbv_queue.h"
+#include "sbv_can.h"
 #include "sbv_can_msg.h"
 
-/*
- * The STD ID of CAN frame on SBV is comprised of the following components
- * Thus, each node must filter the first 6-bit of the message STD ID to ensure
- * receive the desired message of the system, as well as avoid loopback messages
- *  _____________________________
- * |         |        |         |
- * | Base ID | MSG ID | Node ID |
- * |_________|________|_________|
- *    3-bit    3-bit     5-bit   
- */
-uint32_t
-sbv_can_stm32f1xx_std_id_get (uint32_t msg_id) {
-    return ((SBV_CAN_STD_ID_BASE << SBV_CAN_STD_ID_BASE_OFFSET)
-            | (msg_id << SBV_CAN_STD_ID_OFFSET)
-            | (SBV_CAN_STD_ID_NODE_ID << SBV_CAN_STD_ID_NODE_ID_OFFSET));
+sbv_task_id_t sbv_can_msg_rcv_task_map[SBV_CAN_MSG_MAX] = {
+    SBV_TASK_UNKNOWN,           // SBV_CAN_MSG_UNKNOWN
+    SBV_TASK_CAN_PROXY,         // SBV_CAN_MSG_PEER_HANDSHAKE
+    SBV_TASK_CAN_PROXY,         // SBV_CAN_MSG_CONTROL_SPEED_TWIST_TARGET
+    SBV_TASK_CAN_PROXY,         // SBV_CAN_MSG_CONTROL_BALANCE_TARGET
+    SBV_TASK_TELEMETRY,         // SBV_CAN_MSG_TELEMETRY_REPORT
+    SBV_TASK_OTA_SLAVE,         // SBV_CAN_MSG_OTA_MASTER_REQUEST
+    SBV_TASK_OTA_MASTER,        // SBV_CAN_MSG_OTA_SLAVE_RESPONSE
+};
+
+int
+sbv_can_msg_is_valid_type(sbv_can_msg_type_t msg_type) {
+    return (msg_type > SBV_CAN_MSG_UNKNOWN && msg_type < SBV_CAN_MSG_MAX);
 }
 
-static int
-sbv_can_stm32f1xx_header_format (sbv_can_tx_pkt_t *can_pkt,
-                                sbv_can_msg_type_t msg_type,
-                                uint8_t *data, uint16_t length) {
-    uint32_t std_id;
-    int sent_bytes;
-
-    if(! can_pkt || ! data || length == 0)
-        return 0;
-
-    memset(can_pkt, 0, sizeof(sbv_can_tx_pkt_t));
-
-    /* Fill the CAN header */
-    switch (msg_type) {
-    case SBV_CAN_MSG_TUNNING:
-        std_id = SBV_CAN_STD_ID_TUNNING;
-        break;
-    case SBV_CAN_MSG_COMMAND:
-        std_id = SBV_CAN_STD_ID_COMMAND;
-        break;
-    case SBV_CAN_MSG_LOGGING:
-        std_id = SBV_CAN_STD_ID_LOGGING;
-        break;
-    case SBV_CAN_MSG_OTA:
-        std_id = SBV_CAN_STD_ID_OTA;
-        break;
-
-    default:
-        return 0;
+sbv_task_id_t
+sbv_can_msg_get_task_handle_by_msg_id(sbv_can_msg_type_t msg_type) {
+    if (! sbv_can_msg_is_valid_type(msg_type)) {
+        return SBV_TASK_UNKNOWN;
     }
 
-    can_pkt->sbv_can_header.StdId   = sbv_can_stm32f1xx_std_id_get (std_id);
-    can_pkt->sbv_can_header.IDE     = CAN_ID_STD;
-    can_pkt->sbv_can_header.RTR     = CAN_RTR_DATA;
+    return sbv_can_msg_rcv_task_map[msg_type];
+}
 
-    if(length <= SBV_CAN_DATA_MAX_SIZE) {
-        can_pkt->sbv_can_header.DLC = (length & 0xF);
-        memcpy(can_pkt->sbv_can_data, data, length);
-        sent_bytes                  = length;
-    }
-    else {
-        can_pkt->sbv_can_header.DLC = SBV_CAN_DATA_MAX_SIZE;
-        memcpy(can_pkt->sbv_can_data, data, SBV_CAN_DATA_MAX_SIZE);
-        sent_bytes                  = SBV_CAN_DATA_MAX_SIZE;
+int
+sbv_can_msg_send_to_peer(sbv_can_msg_type_t msg_type, const uint8_t *data,
+                         uint16_t data_length, uint16_t* sent_length,
+                         sbv_peer_id_t peer_id, uint16_t timeout_ms) {
+    sbv_task_id_t task_id;
+    const char* task_name;
+    sbv_can_msg_t can_msg;
+    int ret;
+
+    if (! data || (data_length == 0)) {
+        goto ERROR;
     }
 
-    return sent_bytes;
+    if (! sbv_can_msg_is_valid_type(msg_type)) {
+        LOG_ERROR("Invalid CAN proxy msg type=%d", msg_type);
+        goto ERROR;
+    }
+
+    // Get the current task name and mapping the task ID
+    task_name = sbv_rtos_get_task_name(NULL);
+    if (! task_name) {
+        LOG_ERROR("Not found task, skip CAN msg");
+        goto ERROR;
+    }
+
+    task_id = sbv_task_get_id_from_name(task_name);
+    if (task_id == SBV_TASK_UNKNOWN) {
+        LOG_ERROR("Not found task name=%s", task_name);
+        goto ERROR;
+    }
+
+    memset(&can_msg, 0, sizeof(sbv_can_msg_t));
+
+    *sent_length = (data_length <= SBV_CAN_MSG_QUEUE_MAX_SIZE) ? data_length : SBV_CAN_MSG_QUEUE_MAX_SIZE;
+    memcpy(can_msg.msg, data, *sent_length);
+
+    can_msg.h.client = task_id;
+    can_msg.h.type   = SBV_MSG_CAN_PROXY;
+    can_msg.h.length = *sent_length;
+
+    can_msg.msg_type = msg_type;
+    can_msg.peer_id  = peer_id;
+
+    // Send a blocking queue msg to can proxy task
+    ret = sbv_queue_send_msg_to_task(SBV_TASK_CAN_PROXY, &can_msg, timeout_ms);
+    if (ret != SBV_OK) {
+        LOG_ERROR("Failed send msg to CAN Proxy");
+        goto ERROR;
+    }
+
+    return SBV_OK;
+
+ERROR:
+    *sent_length = 0;
+    return SBV_ERROR;
 }

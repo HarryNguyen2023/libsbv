@@ -33,7 +33,7 @@ struct sbv_uart_instances_list_t {
 #define sbv_uart_esp32s3_driver_install(P, RSIZE, TSIZE, QSIZE, QUEUE, ISR)  \
         uart_driver_install(P, RSIZE, TSIZE, QSIZE, QUEUE, ISR)
 
-define sbv_uart_esp32s3_driver_delete(P) \
+#define sbv_uart_esp32s3_driver_delete(P) \
         uart_driver_delete(P)
 
 #define sbv_uart_esp32s3_param_config(P, C)  \

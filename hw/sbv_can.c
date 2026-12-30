@@ -8,10 +8,12 @@
 sbv_can_hw_cb_t sbv_can_hw_cb = {
 #ifdef STM32F1xx
     .sbv_can_init       = sbv_can_stm32f1xx_init,
+    .sbv_can_deinit     = sbv_can_stm32f1xx_deinit,
     .sbv_can_send_data  = sbv_can_stm32f1xx_send_data,
     .sbv_can_rcv_data   = sbv_can_stm32f1xx_rcv_data,
 #elif defined ESP32xx_IDF
     .sbv_can_init       = sbv_can_esp32s3_init,
+    .sbv_can_deinit     = sbv_can_esp32s3_deinit,
     .sbv_can_send_data  = sbv_can_esp32s3_send_data,
     .sbv_can_rcv_data   = sbv_can_esp32s3_rcv_data,
 #endif /* STM32F1xx */
@@ -23,6 +25,12 @@ sbv_can_init(sbv_can_instance_t *can_instance, void *can_handle) {
         return (sbv_can_hw_cb.sbv_can_init) (can_instance, can_handle);
 
     return SBV_ERROR;
+}
+
+void
+sbv_can_deinit(sbv_can_instance_t *can_instance) {
+    if (sbv_can_hw_cb.sbv_can_deinit)
+        (sbv_can_hw_cb.sbv_can_deinit) (can_instance);
 }
 
 uint16_t

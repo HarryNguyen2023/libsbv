@@ -4,11 +4,6 @@
 #ifdef ESP32xx_IDF
 #include "driver/twai.h"
 
-#define SBV_CAN_DATA_MAX_SIZE           (8)
-
-#define SBV_CAN_STD_ID_NODE_ID          (2)
-#define SBV_CAN_STD_ID_FILTER_ID_OFFSET (21)
-
 #define SBV_CAN_MAX_CHANNEL             (1)
 #define SBV_CAN_RCV_BUFFER_SIZE         (64)
 
@@ -18,11 +13,15 @@ typedef uint8_t             sbv_can_handle_t;
 
 typedef struct sbv_can_instance_t {
     sbv_cqbuff*             can_rcv_buf;
+    uint8_t                 can_driver_installed;
+    uint8_t                 can_driver_started;
 }sbv_can_instance_t;
 
 int
 sbv_can_esp32s3_init(sbv_can_instance_t *can_instance,
                      void *can_handle);
+int
+sbv_can_esp32s3_deinit(sbv_can_instance_t *can_instance);
 uint16_t
 sbv_can_esp32s3_send_data(sbv_can_instance_t *can_instance, uint32_t msg_id,
                           uint8_t *data, uint16_t length);

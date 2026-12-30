@@ -13,14 +13,15 @@ sbv_log_level_t sbv_log_task_levels[SBV_TASK_MAX] = {
     SBV_LOG_LEVEL_DEFAULT,              // Unknown
     SBV_LOG_LEVEL_DEFAULT,              // Init
     SBV_LOG_LEVEL_DEFAULT,              // Logger
-    SBV_LOG_LEVEL_DEFAULT,              // Tel
+    SBV_LOG_LEVEL_DEFAULT,              // Telemetry
     SBV_LOG_LEVEL_DEFAULT,              // Sysmon
     SBV_LOG_LEVEL_DEFAULT,              // Control
     SBV_LOG_LEVEL_DEFAULT,              // OTA master
     SBV_LOG_LEVEL_DEFAULT,              // OTA slave
     SBV_LOG_LEVEL_DEFAULT,              // OTA update
     SBV_LOG_LEVEL_DEFAULT,              // WIFI
-    SBV_LOG_LEVEL_DEFAULT,              // DEBUGGER
+    SBV_LOG_LEVEL_DEFAULT,              // Debugger
+    SBV_LOG_LEVEL_DEFAULT,              // CAN proxy
 };
 
 int
@@ -91,7 +92,7 @@ sbv_log_printf(sbv_log_level_t level, const char *format, ...) {
     }
 
     task_id = sbv_task_get_id_from_name(task_name);
-    if (task_id == SBV_TASK_UNKONWN) {
+    if (task_id == SBV_TASK_UNKNOWN) {
         LOG_ERROR("Not found task name=%s", task_name);
         return;
     }
@@ -124,5 +125,5 @@ sbv_log_printf(sbv_log_level_t level, const char *format, ...) {
     log_msg.h.length = length;
 
     // Send a non-blocking queue msg to logger task
-    sbv_queue_send_msg_to_task (SBV_TASK_LOGGER, &log_msg, 0);
+    sbv_queue_send_msg_to_task(SBV_TASK_LOGGER, &log_msg, 0);
 }

@@ -131,7 +131,7 @@ sbv_logger_deinit(void) {
         sbv_uart_deinit(sbv_logger_task.uart_terminal);
         sbv_logger_task.uart_terminal = NULL;
     }
-    sbv_logger_task.task.id = SBV_TASK_UNKONWN;
+    sbv_logger_task.task.id = SBV_TASK_UNKNOWN;
 }
 
 void

@@ -51,6 +51,23 @@ sbv_uart_esp32s3_add_instance_to_list (sbv_uart_instance_t *uart_instance) {
     return SBV_ERROR;
 }
 
+static int
+sbv_uart_esp32s3_remove_instance_from_list (sbv_uart_instance_t *uart_instance) {
+    int removed = SBV_FALSE;
+
+    if (!uart_instance)
+        return SBV_ERROR;
+
+    for (uint8_t i = 0; i < SBV_UART_MAX_CHANNEL; ++i) {
+        if (sbv_uart_instances_list.list[i] == uart_instance) {
+            sbv_uart_instances_list.list[i] = NULL;
+            removed = SBV_TRUE;
+        }
+    }
+
+    return removed ? SBV_OK : SBV_ERROR;
+}
+
 static void
 sbv_uart_esp32s3_set_config(sbv_uart_cfg_t *uart_cfg, sbv_uart_baudrate_t baudrate) {
     if(! uart_cfg)
@@ -117,16 +134,21 @@ sbv_uart_esp32s3_init(sbv_uart_instance_t *uart_instance, sbv_uart_handle_t* uar
 
 int
 sbv_uart_esp32s3_deinit (sbv_uart_instance_t *uart_instance) {
+    int ret;
+
     if (! uart_instance) {
         return SBV_ERROR;
     }
 
-    if (uart_instance->rx_buffer) {
-        sbv_cqbuff_delete(uart_instance->rx_buffer);
-        uart_instance->rx_buffer = NULL;
-    }
+    sbv_uart_esp32s3_remove_instance_from_list(uart_instance);
 
-    sbv_uart_esp32s3_driver_delete(uart_instance->uart_handle);
+    if (uart_instance->uart_handle) {
+        ret = sbv_uart_esp32s3_driver_delete(*uart_instance->uart_handle);
+        if (ret != ESP_OK) {
+            LOG_ERROR("Failed to delete UART driver, ret=%d", ret);
+            return SBV_ERROR;
+        }
+    }
 
     uart_instance->uart_handle          = NULL;
     uart_instance->uart_rx_dma_handle   = NULL;

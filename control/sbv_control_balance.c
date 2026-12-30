@@ -232,7 +232,7 @@ sbv_control_balance_controller_init(uint32_t stack_depth, uint32_t* stack_buffer
     return SBV_OK;
 
 DE_INIT:
-    sbv_control_balance_controller.task.id = SBV_TASK_UNKONWN;
+    sbv_control_balance_controller.task.id = SBV_TASK_UNKNOWN;
     return SBV_ERROR;
 }
 

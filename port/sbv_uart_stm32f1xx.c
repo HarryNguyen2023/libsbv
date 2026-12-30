@@ -70,6 +70,19 @@ sbv_uart_stm32f1xx_add_instance_to_list (sbv_uart_instance_t *uart_instance) {
     return SBV_OK;
 }
 
+static int
+sbv_uart_stm32f1xx_remove_instance_from_list (sbv_uart_instance_t *uart_instance) {
+    if (!uart_instance
+        || uart_instance->port < 0
+        || uart_instance->port >= SBV_UART_PORT_NUM
+        || uart_instances_list.list[uart_instance->port] != uart_instance) {
+        return SBV_ERROR;
+    }
+
+    uart_instances_list.list[uart_instance->port] = NULL;
+    return SBV_OK;
+}
+
 static void
 sbv_uart_stm32f1xx_rx_idle_deteciton_start (sbv_uart_handle_t* uart_handle,
                                             sbv_uart_dma_handle_t* uart_dma_handle,
@@ -135,12 +148,16 @@ sbv_uart_stm32f1xx_deinit (sbv_uart_instance_t *uart_instance) {
         return SBV_ERROR;
     }
 
+    sbv_uart_stm32f1xx_remove_instance_from_list(uart_instance);
+
+    if (uart_instance->uart_handle) {
+        HAL_UART_DMAStop(uart_instance->uart_handle);
+    }
+
     if (uart_instance->rx_buffer) {
         sbv_cqbuff_delete(uart_instance->rx_buffer);
         uart_instance->rx_buffer = NULL;
     }
-
-    HAL_UART_DMAStop(uart_instance->uart_handle);
 
     uart_instance->uart_handle          = NULL;
     uart_instance->uart_rx_dma_handle   = NULL;

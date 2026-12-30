@@ -147,7 +147,7 @@ sbv_debugger_deinit(void) {
         sbv_uart_deinit(sbv_debugger.uart_terminal);
         sbv_debugger.uart_terminal = NULL;
     }
-    sbv_debugger.task.id = SBV_TASK_UNKONWN;
+    sbv_debugger.task.id = SBV_TASK_UNKNOWN;
 }
 
 /*

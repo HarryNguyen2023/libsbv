@@ -4,6 +4,8 @@
 #include "sbv.h"
 #include "sbv_rtos.h"
 
+#define SBV_CAN_DATA_MAX_SIZE           (8) // Standard CAN2.0 allow 8 bytes data length
+
 #ifdef STM32F1xx
 #include "sbv_can_stm32f1xx.h"
 #elif defined ESP32xx_IDF
@@ -12,12 +14,15 @@
 
 typedef struct sbv_can_hw_cb_t {
     int (*sbv_can_init) (sbv_can_instance_t *, void *);
+    void (*sbv_can_deinit) (sbv_can_instance_t *);
     uint16_t (*sbv_can_send_data) (sbv_can_instance_t *, uint32_t, uint8_t *, uint16_t);
     uint16_t (*sbv_can_rcv_data) (sbv_can_instance_t *, uint8_t *, uint16_t, uint16_t);
 } sbv_can_hw_cb_t;
 
 int
 sbv_can_init(sbv_can_instance_t *can_instance, void *can_handle);
+void
+sbv_can_deinit(sbv_can_instance_t *can_instance);
 uint16_t
 sbv_can_send_data(sbv_can_instance_t *can_instance, uint32_t msg_id,
                   uint8_t *data, uint16_t length);

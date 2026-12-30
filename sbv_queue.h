@@ -7,6 +7,7 @@
 typedef enum {
     SBV_MSG_UNKNOWN,
     SBV_MSG_LOG,
+    SBV_MSG_CAN_PROXY,
     SBV_MSG_MAX
 } sbv_queue_msg_type_t;
 
