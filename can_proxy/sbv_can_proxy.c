@@ -44,7 +44,7 @@ sbv_can_proxy_is_peer_valid(sbv_device_model_t peer) {
 
 uint8_t
 sbv_can_proxy_is_peer_active(sbv_device_model_t peer) {
-    if (! sbv_can_proxy_is_peer_valid) {
+    if (! sbv_can_proxy_is_peer_valid(peer)) {
         return SBV_FALSE;
     }
 

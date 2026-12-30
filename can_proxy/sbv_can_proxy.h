@@ -11,5 +11,9 @@ typedef struct {
     sbv_can_instance_t*     can;
 } sbv_can_proxy_server_t;
 
+int
+sbv_can_proxy_server_init(uint32_t stack_depth, uint32_t* stack_buffer,
+                          uint32_t priority, void* can_handle);
+
 #endif /* SBV_CAN_PROXY_H */
 

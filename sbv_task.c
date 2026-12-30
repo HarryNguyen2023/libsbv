@@ -5,6 +5,7 @@
 #include "sbv.h"
 #include "sbv_rtos.h"
 #include "sbv_task.h"
+#include "sbv_device_model.h"
 #include "sbv_queue.h"
 #include "sbv_system.h"
 #include "sbv_log.h"
@@ -21,6 +22,7 @@
 #include "sbv_control_speed.h"
 #include "sbv_control_balance.h"
 #include "sbv_logger.h"
+#include "sbv_can_proxy.h"
 #ifdef ESP32xx_IDF
 #include "sbv_ota_common.h"
 #include "sbv_ota.h"
@@ -40,6 +42,8 @@ static sbv_rtos_stack_type_t balance_crtl_stack[STACK_SIZE_BASE * 4];
 #endif /* STM32F1xx */
 
 static sbv_rtos_stack_type_t logger_stack[STACK_SIZE_BASE * 2];
+
+static sbv_rtos_stack_type_t can_proxy_stack[STACK_SIZE_BASE * 4];
 
 sbv_rtos_task_handle_t sbv_default_init_handle;
 
@@ -144,7 +148,19 @@ sbv_task_init(void) {
     sbv_debugger_init(STACK_SIZE_BASE * 2, debug_stack, 1, &huart2, &hdma_usart2_rx, debug_uart_pin);
 #endif /* SBV_DEVELOPER_MODE */
 #endif /* STM32F1xx */
+
+    sbv_can_proxy_server_init(STACK_SIZE_BASE * 4, can_proxy_stack, 3, &hcan);
+
     return SBV_OK;
+}
+
+void
+sbv_device_model_init(void) {
+#ifdef STM32F1xx
+    self_device_id = SBV_DEVICE_SLAVE_STM32;
+#elif defined ESP32xx_IDF
+    self_device_id = SBV_DEVICE_MASTER_ESP32;
+#endif /* ESP32xx_IDF */
 }
 
 void
@@ -152,6 +168,8 @@ sbv_default_init_task (void *param) {
     int ret;
 
     (void)param;
+
+    sbv_device_model_init();
 
     /* Built-in LED initialization */
     sbv_gpio_init(SBV_GPIO_BUILT_IN_LED_TYPE, SBV_GPIO_BUILT_IN_LED, SBV_GPIO_MODE_OUTPUT);
