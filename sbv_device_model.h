@@ -8,6 +8,6 @@ typedef enum {
     SBV_DEVICE_MAX
 } sbv_device_model_t;
 
-static sbv_device_model_t self_device_id;
+extern sbv_device_model_t self_device_id;
 
 #endif /* SBV_PEER_H */

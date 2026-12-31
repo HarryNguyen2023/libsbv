@@ -11,6 +11,15 @@ struct sbv_motor_hw_cb_t sbv_motor_hw_cb = {
     .sbv_motor_brake             = sbv_motor_stm32f1xx_brake,
     .sbv_motor_move_cw           = sbv_motor_stm32f1xx_move_cw,
     .sbv_motor_move_ccw          = sbv_motor_stm32f1xx_move_ccw,
+#elif defined STM32F4xx
+    .sbv_motor_init              = sbv_motor_stm32f4xx_init,
+    .sbv_motor_cal_speed         = sbv_motor_stm32f4xx_cal_speed,
+    .sbv_motor_read_encoder      = sbv_motor_stm32f4xx_read_encoder,
+    .sbv_motor_encoder_reset     = sbv_motor_stm32f4xx_encoder_reset,
+    .sbv_motor_output_pwm_update = sbv_motor_stm32f4xx_output_pwm_update,
+    .sbv_motor_brake             = sbv_motor_stm32f4xx_brake,
+    .sbv_motor_move_cw           = sbv_motor_stm32f4xx_move_cw,
+    .sbv_motor_move_ccw          = sbv_motor_stm32f4xx_move_ccw,
 #endif /* STM32F1xx */
 };
 

@@ -11,6 +11,8 @@ typedef enum sbv_i2c_msg_t {
 
 #ifdef STM32F1xx
 #include "sbv_i2c_stm32f1xx.h"
+#elif defined STM32F4xx
+#include "sbv_i2c_stm32f4xx.h"
 #elif defined ESP32xx_IDF
 #include "sbv_i2c_esp32s3.h"
 #endif 

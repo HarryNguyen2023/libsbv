@@ -9,6 +9,11 @@ struct sbv_gpio_hw_cb sbv_gpio_hw =
     .sbv_gpio_set_pin    = sbv_gpio_stm32f1xx_set_pin_level,
     .sbv_gpio_read_pin   = sbv_gpio_stm32f1xx_read_pin,
     .sbv_gpio_toggle_pin = sbv_gpio_stm32f1xx_toggle_pin
+#elif defined STM32F4xx
+    .sbv_gpio_init       = sbv_gpio_stm32f4xx_init,
+    .sbv_gpio_set_pin    = sbv_gpio_stm32f4xx_set_pin_level,
+    .sbv_gpio_read_pin   = sbv_gpio_stm32f4xx_read_pin,
+    .sbv_gpio_toggle_pin = sbv_gpio_stm32f4xx_toggle_pin
 #elif defined ESP32xx_IDF
     .sbv_gpio_init       = sbv_gpio_esp32s3_init,
     .sbv_gpio_set_pin    = sbv_gpio_esp32s3_set_pin_level,

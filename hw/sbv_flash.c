@@ -8,6 +8,9 @@ struct sbv_flash_hw_cb_t sbv_flash_hw_cb = {
 #ifdef STM32F1xx
     .sbv_flash_erase_page = sbv_flash_stm32f1xx_erase_page,
     .sbv_flash_write_page = sbv_flash_stm32f1xx_write_page,
+#elif defined STM32F4xx
+    .sbv_flash_erase_page = sbv_flash_stm32f4xx_erase_page,
+    .sbv_flash_write_page = sbv_flash_stm32f4xx_write_page,
 #endif
 };
 

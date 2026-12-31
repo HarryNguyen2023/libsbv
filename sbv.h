@@ -6,11 +6,13 @@
 
 #ifdef STM32F1xx
 #include "stm32f1xx_hal.h"
+#elif defined STM32F4xx
+#include "stm32f4xx_hal.h"
 #elif defined ESP32xx_IDF
 #include "esp_system.h"
 #endif /*STM32F1xx*/
 
-#ifdef STM32F1xx
+#if defined(STM32F1xx) || defined(STM32F4xx)
 #define SBV_OK      HAL_OK
 #define SBV_ERROR   HAL_ERROR   
 #define SBV_BUSY    HAL_BUSY

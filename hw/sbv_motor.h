@@ -16,6 +16,8 @@ typedef enum sbv_motor_dir_t {
 
 #ifdef STM32F1xx
 #include "sbv_motor_stm32f1xx.h"
+#elif defined STM32F4xx
+#include "sbv_motor_stm32f4xx.h"
 #else
 typedef struct sbv_motor_t sbv_motor_t;
 #endif

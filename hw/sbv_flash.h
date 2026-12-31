@@ -5,6 +5,8 @@
 
 #ifdef STM32F1xx
 #include "sbv_flash_stm32f1xx.h"
+#elif defined STM32F4xx
+#include "sbv_flash_stm32f4xx.h"
 #endif
 
 struct sbv_flash_hw_cb_t {

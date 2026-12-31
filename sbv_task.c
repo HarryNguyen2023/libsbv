@@ -33,12 +33,14 @@
 
 /************************ Gloabal variables declaration ***************************/
 /* Static task objects */
-#ifdef STM32F1xx
+#if defined(STM32F1xx) || defined(STM32F4xx)
 #ifdef SBV_DEVELOPER_MODE
 static sbv_rtos_stack_type_t debug_stack[STACK_SIZE_BASE];
 #endif /* SBV_DEVELOPER_MODE */
 
+#ifdef STM32F1xx
 static sbv_rtos_stack_type_t balance_crtl_stack[STACK_SIZE_BASE * 4];
+#endif
 #endif /* STM32F1xx */
 
 static sbv_rtos_stack_type_t logger_stack[STACK_SIZE_BASE * 2];
@@ -46,6 +48,7 @@ static sbv_rtos_stack_type_t logger_stack[STACK_SIZE_BASE * 2];
 static sbv_rtos_stack_type_t can_proxy_stack[STACK_SIZE_BASE * 4];
 
 sbv_rtos_task_handle_t sbv_default_init_handle;
+sbv_device_model_t self_device_id;
 
 /* Debug task's objects */
 #ifdef SBV_DEVELOPER_MODE
@@ -60,7 +63,13 @@ extern sbv_uart_dma_handle_t hdma_usart1_rx;
 sbv_gpio_num_t               log_uart_pin[2] = {SBV_GPIO_NUM_3, SBV_GPIO_NUM_4};
 
 // CAN proxy task's object
+#ifdef STM32F1xx
 extern sbv_can_handle_t     hcan;
+#define SBV_CAN_HANDLE      hcan
+#elif defined STM32F4xx
+extern sbv_can_handle_t     hcan1;
+#define SBV_CAN_HANDLE      hcan1
+#endif
 
 #ifdef ESP32xx_IDF
 sbv_ota_ipc_t               sbv_ota_queues;
@@ -133,7 +142,9 @@ sbv_led_blink_loop(void) {
 
 int
 sbv_task_init(void) {
+#ifdef STM32F1xx
     int ret;
+#endif
 
     // Logger task must be always init first but acceptable to the robot if it failed
     sbv_logger_init(STACK_SIZE_BASE * 2, logger_stack, 2, &huart1, &hdma_usart1_rx, log_uart_pin);
@@ -149,7 +160,13 @@ sbv_task_init(void) {
 #endif /* SBV_DEVELOPER_MODE */
 #endif /* STM32F1xx */
 
-    sbv_can_proxy_server_init(STACK_SIZE_BASE * 4, can_proxy_stack, 3, &hcan);
+#ifdef STM32F4xx
+#ifdef SBV_DEVELOPER_MODE
+    sbv_debugger_init(STACK_SIZE_BASE * 2, debug_stack, 1, &huart2, &hdma_usart2_rx, debug_uart_pin);
+#endif /* SBV_DEVELOPER_MODE */
+#endif /* STM32F4xx */
+
+    sbv_can_proxy_server_init(STACK_SIZE_BASE * 4, can_proxy_stack, 3, &SBV_CAN_HANDLE);
 
     return SBV_OK;
 }
@@ -157,6 +174,8 @@ sbv_task_init(void) {
 void
 sbv_device_model_init(void) {
 #ifdef STM32F1xx
+    self_device_id = SBV_DEVICE_SLAVE_STM32;
+#elif defined STM32F4xx
     self_device_id = SBV_DEVICE_SLAVE_STM32;
 #elif defined ESP32xx_IDF
     self_device_id = SBV_DEVICE_MASTER_ESP32;

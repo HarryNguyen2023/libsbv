@@ -5,6 +5,8 @@
 
 #ifdef STM32F1xx
 #include "sbv_gpio_stm32f1xx.h"
+#elif defined STM32F4xx
+#include "sbv_gpio_stm32f4xx.h"
 #elif defined ESP32xx_IDF
 #include "sbv_gpio_esp32s3.h"
 #endif /* STM32F1xx */

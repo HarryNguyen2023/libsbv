@@ -5,6 +5,8 @@
 #include "sbv_system.h"
 #ifdef STM32F1xx
 #include "sbv_system_stm32f1xx.h"
+#elif defined STM32F4xx
+#include "sbv_system_stm32f4xx.h"
 #endif /* STM32F1xx */
 
 sbv_system_hw_cb_t sbv_system_hw_cb = {
@@ -15,6 +17,13 @@ sbv_system_hw_cb_t sbv_system_hw_cb = {
     .sbv_system_delay       = sbv_system_stm32f1xx_delay,
     .sbv_system_set_time    = sbv_system_stm32f1xx_set_time,
     .sbv_system_get_time    = sbv_system_stm32f1xx_get_time,
+#elif defined STM32F4xx
+    .sbv_system_get_uid     = sbv_system_stm32f4xx_get_uid,
+    .sbv_system_reset       = sbv_system_stm32f4xx_reset,
+    .sbv_system_application_shift_to_addr = sbv_system_stm32f4xx_application_shift_to_addr,
+    .sbv_system_delay       = sbv_system_stm32f4xx_delay,
+    .sbv_system_set_time    = sbv_system_stm32f4xx_set_time,
+    .sbv_system_get_time    = sbv_system_stm32f4xx_get_time,
 #endif /* STM32F1xx */
 };
 

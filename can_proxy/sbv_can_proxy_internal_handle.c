@@ -10,7 +10,13 @@ extern sbv_control_balance_t sbv_control_balance;
 
 int
 sbv_can_proxy_internal_handle_device_heartbeat(const uint8_t *data, uint16_t data_length) {
+    (void)data;
+    if (data_length != 0) {
+        LOG_ERROR("Heartbeat message must not contain a payload");
+        return SBV_ERROR;
+    }
 
+    return SBV_OK;
 }
 
 int

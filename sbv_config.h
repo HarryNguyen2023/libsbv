@@ -1,9 +1,12 @@
 #ifndef SBV_CONFIG_H
 #define SBV_CONFIG_H
 
-/* Define the HW platform use for the whole sbv library */
+/* Select the STM32 family from the device define supplied by the project. */
+#if defined(STM32F407xx) || defined(STM32F4xx)
+#define STM32F4xx
+#elif !defined(ESP32xx_IDF) && !defined(STM32F1xx)
 #define STM32F1xx
-// #define ESP32xx_IDF
+#endif
 
 /* Define the IMU HW sensor type */
 #define SBV_MPU9250

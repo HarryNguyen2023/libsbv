@@ -3,7 +3,7 @@
 
 #include "sbv.h"
 
-#ifdef STM32F1xx
+#if defined(STM32F1xx) || defined(STM32F4xx)
 #include "cmsis_os.h"
 #include "FreeRTOS.h"
 #include "task.h"
