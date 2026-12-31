@@ -35,12 +35,9 @@
 /* Static task objects */
 #if defined(STM32F1xx) || defined(STM32F4xx)
 #ifdef SBV_DEVELOPER_MODE
-static sbv_rtos_stack_type_t debug_stack[STACK_SIZE_BASE];
+static sbv_rtos_stack_type_t debug_stack[STACK_SIZE_BASE * 2];
 #endif /* SBV_DEVELOPER_MODE */
-
-#ifdef STM32F1xx
-static sbv_rtos_stack_type_t balance_crtl_stack[STACK_SIZE_BASE * 4];
-#endif
+static sbv_rtos_stack_type_t balance_control_stack[STACK_SIZE_BASE * 4];
 #endif /* STM32F1xx */
 
 static sbv_rtos_stack_type_t logger_stack[STACK_SIZE_BASE * 2];
@@ -142,15 +139,15 @@ sbv_led_blink_loop(void) {
 
 int
 sbv_task_init(void) {
-#ifdef STM32F1xx
+#if defined(STM32F1xx) || defined(STM32F4xx)
     int ret;
 #endif
 
     // Logger task must be always init first but acceptable to the robot if it failed
     sbv_logger_init(STACK_SIZE_BASE * 2, logger_stack, 2, &huart1, &hdma_usart1_rx, log_uart_pin);
 
-#ifdef STM32F1xx
-    ret = sbv_control_balance_controller_init(STACK_SIZE_BASE * 4, balance_crtl_stack, 4);
+#if defined(STM32F1xx) || defined(STM32F4xx)
+    ret = sbv_control_balance_controller_init(STACK_SIZE_BASE * 4, balance_control_stack, 4);
     if (ret != SBV_OK) {
         return ret;
     }
@@ -158,13 +155,7 @@ sbv_task_init(void) {
 #ifdef SBV_DEVELOPER_MODE
     sbv_debugger_init(STACK_SIZE_BASE * 2, debug_stack, 1, &huart2, &hdma_usart2_rx, debug_uart_pin);
 #endif /* SBV_DEVELOPER_MODE */
-#endif /* STM32F1xx */
-
-#ifdef STM32F4xx
-#ifdef SBV_DEVELOPER_MODE
-    sbv_debugger_init(STACK_SIZE_BASE * 2, debug_stack, 1, &huart2, &hdma_usart2_rx, debug_uart_pin);
-#endif /* SBV_DEVELOPER_MODE */
-#endif /* STM32F4xx */
+#endif /* STM32F1xx || STM32F4xx */
 
     sbv_can_proxy_server_init(STACK_SIZE_BASE * 4, can_proxy_stack, 3, &SBV_CAN_HANDLE);
 
