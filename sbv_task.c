@@ -32,17 +32,29 @@
 #endif /* ESP32xx_IDF */
 
 /************************ Gloabal variables declaration ***************************/
+#define SBV_TASK_LOGGER_STACK_SIZE          (STACK_SIZE_BASE*2)
+#define SBV_TASK_CONTROL_STACK_SIZE         (STACK_SIZE_BASE*4)
+#define SBV_TASK_DEBUGGER_STACK_SIZE        (STACK_SIZE_BASE*2)
+#define SBV_TASK_CAN_PROXY_STACK_SIZE       (STACK_SIZE_BASE*4)
+#define SBV_TASK_INIT_STACK_SIZE            (STACK_SIZE_BASE)
+
+#define SBV_TASK_LOGGER_PRIORITY            (2)
+#define SBV_TASK_CONTROL_PRIORITY           (4)
+#define SBV_TASK_DEBUGGER_PRIORITY          (1)
+#define SBV_TASK_CAN_PROXY_PRIORITY         (3)
+#define SBV_TASK_INIT_PRIORITY              (4)
+
 /* Static task objects */
 #if defined(STM32F1xx) || defined(STM32F4xx)
 #ifdef SBV_DEVELOPER_MODE
-static sbv_rtos_stack_type_t debug_stack[STACK_SIZE_BASE * 2];
+static sbv_rtos_stack_type_t debug_stack[SBV_TASK_DEBUGGER_STACK_SIZE];
 #endif /* SBV_DEVELOPER_MODE */
-static sbv_rtos_stack_type_t balance_control_stack[STACK_SIZE_BASE * 4];
+static sbv_rtos_stack_type_t balance_control_stack[SBV_TASK_CONTROL_STACK_SIZE];
 #endif /* STM32F1xx */
 
-static sbv_rtos_stack_type_t logger_stack[STACK_SIZE_BASE * 2];
+static sbv_rtos_stack_type_t logger_stack[SBV_TASK_LOGGER_STACK_SIZE];
 
-static sbv_rtos_stack_type_t can_proxy_stack[STACK_SIZE_BASE * 4];
+static sbv_rtos_stack_type_t can_proxy_stack[SBV_TASK_CAN_PROXY_STACK_SIZE];
 
 sbv_rtos_task_handle_t sbv_default_init_handle;
 sbv_device_model_t self_device_id;
@@ -139,34 +151,32 @@ sbv_led_blink_loop(void) {
 
 int
 sbv_task_init(void) {
-#if defined(STM32F1xx) || defined(STM32F4xx)
     int ret;
-#endif
+
+    ret = SBV_OK;
 
     // Logger task must be always init first but acceptable to the robot if it failed
-    sbv_logger_init(STACK_SIZE_BASE * 2, logger_stack, 2, &huart1, &hdma_usart1_rx, log_uart_pin);
+    sbv_logger_init(SBV_TASK_LOGGER_STACK_SIZE, logger_stack, SBV_TASK_LOGGER_PRIORITY, &huart1, &hdma_usart1_rx, log_uart_pin);
 
 #if defined(STM32F1xx) || defined(STM32F4xx)
-    ret = sbv_control_balance_controller_init(STACK_SIZE_BASE * 4, balance_control_stack, 4);
+    ret = sbv_control_balance_controller_init(SBV_TASK_CONTROL_STACK_SIZE, balance_control_stack, SBV_TASK_CONTROL_PRIORITY);
     if (ret != SBV_OK) {
         return ret;
     }
 
 #ifdef SBV_DEVELOPER_MODE
-    sbv_debugger_init(STACK_SIZE_BASE * 2, debug_stack, 1, &huart2, &hdma_usart2_rx, debug_uart_pin);
+    sbv_debugger_init(SBV_TASK_DEBUGGER_STACK_SIZE, debug_stack, SBV_TASK_DEBUGGER_PRIORITY, &huart2, &hdma_usart2_rx, debug_uart_pin);
 #endif /* SBV_DEVELOPER_MODE */
 #endif /* STM32F1xx || STM32F4xx */
 
-    sbv_can_proxy_server_init(STACK_SIZE_BASE * 4, can_proxy_stack, 3, &SBV_CAN_HANDLE);
+    sbv_can_proxy_server_init(SBV_TASK_CAN_PROXY_STACK_SIZE, can_proxy_stack, SBV_TASK_CAN_PROXY_PRIORITY, &SBV_CAN_HANDLE);
 
-    return SBV_OK;
+    return ret;
 }
 
 void
 sbv_device_model_init(void) {
-#ifdef STM32F1xx
-    self_device_id = SBV_DEVICE_SLAVE_STM32;
-#elif defined STM32F4xx
+#if defined(STM32F1xx) || defined(STM32F4xx)
     self_device_id = SBV_DEVICE_SLAVE_STM32;
 #elif defined ESP32xx_IDF
     self_device_id = SBV_DEVICE_MASTER_ESP32;
@@ -234,7 +244,8 @@ sbv_init(void) {
 
     sbv_log_set_task_log_level(SBV_TASK_INIT, LOG_LEVEL_INFO);
 
-    sbv_rtos_task_create(sbv_default_init_task, init_name, STACK_SIZE_BASE, NULL, 4, &sbv_default_init_handle);
+    sbv_rtos_task_create(sbv_default_init_task, init_name, SBV_TASK_INIT_STACK_SIZE,
+                         NULL, SBV_TASK_INIT_PRIORITY, &sbv_default_init_handle);
 
     sbv_rtos_start_task_scheduler();
 }

@@ -9,6 +9,8 @@
 typedef struct {
     sbv_task_t              task;
     sbv_can_instance_t*     can;
+    sbv_rtos_mutex_t        peer_status_mu;
+    sbv_rtos_timer_handle_t heartbeat_broadcast_timer;
 } sbv_can_proxy_server_t;
 
 int

@@ -10,7 +10,7 @@
 extern RTC_HandleTypeDef hrtc;
 
 int
-sbv_system_stm32f4xx_get_uid (uint32_t uid[]) {
+sbv_system_stm32f4xx_get_uid(uint32_t uid[]) {
     const volatile uint32_t *uid_registers = (const volatile uint32_t *)0x1FFF7A10u;
 
     if (!uid) {
@@ -24,14 +24,14 @@ sbv_system_stm32f4xx_get_uid (uint32_t uid[]) {
 }
 
 void
-sbv_system_stm32f4xx_reset (void) {
+sbv_system_stm32f4xx_reset(void) {
     LOG_INFO ("Shutting down the STM32 system");
 
-    HAL_NVIC_SystemReset ();
+    HAL_NVIC_SystemReset();
 }
 
 void
-sbv_system_stm32f4xx_application_shift_to_addr (uint32_t new_app_addr) {
+sbv_system_stm32f4xx_application_shift_to_addr(uint32_t new_app_addr) {
     /* Disable all interrupts */
     __disable_irq();
 
@@ -46,19 +46,19 @@ sbv_system_stm32f4xx_application_shift_to_addr (uint32_t new_app_addr) {
     SCB->VTOR = new_app_addr;
 
     /* Set the main stack pointer to the application slot */
-    __set_MSP(*(volatile uint32_t*) new_app_addr);
+    __set_MSP(*(volatile uint32_t*)new_app_addr);
 
     /* Disable Systick interrupt */
     SysTick->CTRL   = 0;
     SysTick->LOAD   = 0;
     SysTick->VAL    = 0;
 
-    LOG_INFO ("Loading SP and VTOR to new application addr %x", new_app_addr);
+    LOG_INFO ("Loading SP & VTOR to new application addr=%x", new_app_addr);
 }
 
 void
 sbv_system_stm32f4xx_delay (uint32_t delay_ms) {
-    HAL_Delay (delay_ms);
+    HAL_Delay(delay_ms);
 }
 
 int

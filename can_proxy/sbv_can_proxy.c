@@ -22,6 +22,8 @@
 
 #define SBV_CAN_PROXY_DELAY_MS              (5)
 
+#define SBV_CAN_PROXY_CREATE_DEVICE_HEARTBEAT_TIMER_MAX_RETRY  (3)
+
 #define SBV_CAN_PROXY_QUEUE_DEPTH  (10)
 #define SBV_CAN_PROXY_QUEUE_SIZE   (sizeof(sbv_can_msg_t))
 
@@ -222,7 +224,7 @@ sbv_can_proxy_server_deinit(void) {
 int
 sbv_can_proxy_server_init(uint32_t stack_depth, uint32_t* stack_buffer,
                           uint32_t priority, void* can_handle) {
-    int ret;
+    int ret, i;
 
     // Avoid re-init task that finished initialized
     if (SBV_TASK_CAN_PROXY == sbv_can_proxy_server.task.id)
@@ -240,14 +242,20 @@ sbv_can_proxy_server_init(uint32_t stack_depth, uint32_t* stack_buffer,
     // Initiate the rx queue
     ret = sbv_queue_task_queue_create(SBV_TASK_CAN_PROXY, SBV_CAN_PROXY_QUEUE_DEPTH, SBV_CAN_PROXY_QUEUE_SIZE);
     if (ret != SBV_OK) {
-        return SBV_ERROR;
+        goto DE_INIT;
+    }
+
+    sbv_rtos_mutex_create(sbv_can_proxy_server.peer_status_mu);
+    if (! sbv_can_proxy_server.peer_status_mu) {
+        LOG_ERROR("Failed create CAN Proxy peer status mutex");
+        goto DE_INIT;
     }
 
     sbv_can_proxy_server.task.rx_queue = sbv_get_task_queue(SBV_TASK_CAN_PROXY);
 
     ret = sbv_can_init(&can_proxy_instance, can_handle);
     if (ret != SBV_OK) {
-        return SBV_ERROR;
+        goto DE_INIT;
     }
 
     sbv_can_proxy_server.can = &can_proxy_instance;
@@ -258,6 +266,18 @@ sbv_can_proxy_server_init(uint32_t stack_depth, uint32_t* stack_buffer,
     if (sbv_can_proxy_server.task.handle == NULL) {
         LOG_ERROR("Failed to create CAN proxy task");
         goto DE_INIT;
+    }
+
+    for (i = 0; i < SBV_CAN_PROXY_CREATE_DEVICE_HEARTBEAT_TIMER_MAX_RETRY; ++i) {
+        ret = sbv_can_proxy_peer_create_broadcast_heartbeat_timer();
+        if (ret == SBV_OK) {
+            break;
+        }
+    }
+
+    if (ret != SBV_OK) {
+        LOG_ERROR("Failed create device heartbeat broadcast timer");
+        return ret;
     }
 
     return SBV_OK;

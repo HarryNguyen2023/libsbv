@@ -7,6 +7,7 @@
 #include "cmsis_os.h"
 #include "FreeRTOS.h"
 #include "task.h"
+#include "timers.h"
 #include "FreeRTOSConfig.h"
 #include "event_groups.h"
 #include "list.h"
@@ -18,6 +19,7 @@
 #else
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "freertos/timers.h"
 #include "freertos/FreeRTOSConfig.h"
 #include "freertos/event_groups.h"
 #include "freertos/list.h"
@@ -47,6 +49,7 @@ typedef EventGroupHandle_t      sbv_event_group_handle_t;
 typedef EventBits_t             sbv_rtos_event_bits_t;
 typedef QueueHandle_t           sbv_rtos_queue_handle_t;
 typedef StaticTask_t            sbv_rtos_static_task_t;
+typedef TimerHandle_t           sbv_rtos_timer_handle_t;
 
 #define sbv_rtos_mutex_create(M)  \
         M = xSemaphoreCreateMutex()
@@ -131,5 +134,29 @@ typedef StaticTask_t            sbv_rtos_static_task_t;
 
 #define sbv_rtos_queue_rcv(Q, B, T)  \
         xQueueReceive(Q, B, T)
+
+#define sbv_rtos_timer_create(Name, Ticks, Is_reload, ID, Cb) \
+        xTimerCreate(Name, Ticks, Is_reload, ID, Cb)
+
+#define sbv_rtos_timer_start(Timer, Ticks_to_wait) \
+        xTimerStart(Timer, Ticks_to_wait)
+
+#define sbv_rtos_timer_stop(Timer, Ticks_to_wait) \
+        xTimerStop(Timer, Ticks_to_wait)
+
+#define sbv_rtos_timer_reset(Timer, Ticks_to_wait) \
+        xTimerReset(Timer, Ticks_to_wait)
+
+#define sbv_rtos_timer_change_period(Timer, New_period, Ticks_to_wait) \
+        xTimerChangePeriod(Timer, New_period, Ticks_to_wait)
+
+#define sbv_rtos_timer_delete(Timer, Ticks_to_wait) \
+        xTimerDelete(Timer, Ticks_to_wait)
+
+#define sbv_rtos_timer_is_active(Timer) \
+        xTimerIsTimerActive(Timer)
+
+#define sbv_rtos_timer_get_id(Timer) \
+        pvTimerGetTimerID(Timer)
 
 #endif  /*SBV_RTOS_H*/
