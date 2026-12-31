@@ -7,7 +7,7 @@ typedef enum sbv_can_msg_type_t {
     SBV_CAN_MSG_UNKNOWN,
 
     /* CAN Proxy task messages */
-    SBV_CAN_MSG_PEER_HANDSHAKE,
+    SBV_CAN_MSG_DEVICE_HEARTBEAT,
 
     /* Control task messages but handle by CAN Proxy task */
     SBV_CAN_MSG_CONTROL_SPEED_TWIST_TARGET,

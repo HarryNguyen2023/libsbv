@@ -9,11 +9,11 @@
 #include "sbv_can_msg.h"
 #include "sbv_can_proxy.h"
 #include "sbv_can_proxy_fwd_handle.h"
+#include "sbv_can_proxy_peer.h"
 
 #define SBV_CAN_PROXY_CAN_TX_RETRY_MAX (5)
 
 extern sbv_can_proxy_server_t sbv_can_proxy_server;
-extern int sbv_can_proxy_is_peer_active(sbv_device_model_t peer);
 extern uint32_t sbv_can_proxy_get_msg_id(sbv_can_msg_type_t msg_type,
                                          sbv_device_model_t peer);
 
@@ -69,7 +69,7 @@ sbv_can_proxy_fwd_handle_internal_msg(sbv_can_msg_t *can_msg) {
     data_length = can_msg->h.length;
 
     if (can_msg->peer_id != SBV_DEVICE_MAX
-        && sbv_can_proxy_is_peer_active(can_msg->peer_id) == SBV_FALSE) {
+        && sbv_can_proxy_peer_is_active(can_msg->peer_id) == SBV_FALSE) {
         LOG_ERROR("Peer=%d is inactive, skip sending CAN msg", can_msg->peer_id);
         return SBV_ERROR;
     }

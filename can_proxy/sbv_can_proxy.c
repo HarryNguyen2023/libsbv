@@ -13,6 +13,7 @@
 #include "sbv_can_proxy.h"
 #include "sbv_can_proxy_internal_handle.h"
 #include "sbv_can_proxy_fwd_handle.h"
+#include "sbv_can_proxy_peer.h"
 
 #define SBV_CAN_PROXY_CAN_RCV_TIMEOUT_MS    (0)
 
@@ -30,26 +31,6 @@ sbv_can_proxy_server_t sbv_can_proxy_server = {0};
 sbv_rtos_static_task_t sbv_can_proxy_task_handle_buff;
 
 sbv_can_instance_t can_proxy_instance = {0};
-
-uint8_t sbv_can_proxy_peer_status[SBV_DEVICE_MAX] = {
-    SBV_FALSE,  // SBV_PEER_UNKNOWN
-    SBV_FALSE,  // SBV_PEER_MASTER_ESP32
-    SBV_FALSE,  // SBV_PEER_SLAVE_STM32
-};
-
-int
-sbv_can_proxy_is_peer_valid(sbv_device_model_t peer) {
-    return (peer > SBV_DEVICE_UNKNOWN && peer < SBV_DEVICE_MAX);
-}
-
-uint8_t
-sbv_can_proxy_is_peer_active(sbv_device_model_t peer) {
-    if (! sbv_can_proxy_is_peer_valid(peer)) {
-        return SBV_FALSE;
-    }
-
-    return sbv_can_proxy_peer_status[peer];
-}
 
 /*
  * The STD ID of CAN frame on SBV is comprised of the following components
@@ -223,6 +204,8 @@ sbv_can_proxy_main_loop(void *param) {
 
 void
 sbv_can_proxy_server_deinit(void) {
+    sbv_can_proxy_peer_reset();
+
     if (sbv_can_proxy_server.task.rx_queue) {
         sbv_queue_task_queue_delete(SBV_TASK_CAN_PROXY);
         sbv_can_proxy_server.task.rx_queue = NULL;

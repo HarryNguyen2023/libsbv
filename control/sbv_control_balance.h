@@ -9,6 +9,15 @@
 #include "sbv_rtos.h"
 #include "sbv_task.h"
 
+typedef struct __attribute__ ((packed)) {
+    float   speed_target;
+    float   twist_target;
+} sbv_control_balance_speed_twist_target_msg_t;
+
+typedef struct __attribute__ ((packed)) {
+    float   balance_target;
+} sbv_control_balance_target_msg_t;
+
 typedef struct sbv_control_balance_t {
     sbv_imu_instance_t          *imu;
     sbv_pid_t                   balance_pid;

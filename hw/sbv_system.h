@@ -8,7 +8,7 @@ typedef struct {
 } sbv_rtc_time_t;
 
 typedef struct {
-    uint8_t weekDay;
+    uint8_t week_day;
     uint8_t month;
     uint8_t date;
     uint8_t year;
@@ -24,13 +24,13 @@ typedef struct sbv_system_hw_cb_t {
 } sbv_system_hw_cb_t;
 
 int
-sbv_system_get_uid (uint32_t uid[]);
+sbv_system_get_uid(uint32_t uid[]);
 void
-sbv_system_reset (void);
+sbv_system_reset(void);
 void
-sbv_system_application_shift_to_addr (uint32_t new_app_addr);
+sbv_system_application_shift_to_addr(uint32_t new_app_addr);
 void
-sbv_system_delay (uint32_t delay_ms);
+sbv_system_delay(uint32_t delay_ms);
 int
 sbv_system_set_time(sbv_rtc_date_t *date, sbv_rtc_time_t *time);
 int
