@@ -8,15 +8,15 @@
 #include "sbv_ota_common.h"
 #include "sbv_ota_msg.h"
 #include "sbv_ota_fsm_common.h"
-#include "sbv_ota_msg_fsm_helper.h"
+#include "sbv_ota_fsm_helper.h"
 
 int
-sbv_ota_msg_fsm_handle_helper(sbv_cqbuff *pkt_rcv_queue, void *input_param,
+sbv_ota_fsm_handle_helper(sbv_cqbuff *pkt_rcv_queue, void *input_param,
                               uint16_t* peer_seq_num, uint8_t packet_type,
                               uint32_t timeout_ms, void *output_data);
 
 int
-sbv_ota_msg_fsm_handle_cmd_body(sbv_ota_pkt_common_header_t *pkt_header,
+sbv_ota_fsm_handle_cmd_body(sbv_ota_pkt_common_header_t *pkt_header,
                                 sbv_cqbuff *pkt_rcv_queue, uint16_t* peer_seq_num,
                                 sbv_ota_cmd_t *cmd_type, uint32_t timeout_ms) {
     int ret;
@@ -49,18 +49,18 @@ sbv_ota_msg_fsm_handle_cmd_body(sbv_ota_pkt_common_header_t *pkt_header,
 
 
 int
-sbv_ota_msg_fsm_handle_cmd(sbv_cqbuff *pkt_rcv_queue, uint16_t* peer_seq_num,
+sbv_ota_fsm_handle_cmd(sbv_cqbuff *pkt_rcv_queue, uint16_t* peer_seq_num,
                            sbv_ota_cmd_t cmd_type, uint32_t timeout_ms) {
     int ret;
     
-    ret = sbv_ota_msg_fsm_handle_helper (pkt_rcv_queue, &cmd_type,
+    ret = sbv_ota_fsm_handle_helper (pkt_rcv_queue, &cmd_type,
                                         peer_seq_num, SBV_OTA_PACKET_TYPE_CMD,
                                         timeout_ms, NULL);
     return ret;
 }
 
 int
-sbv_ota_msg_fsm_handle_header_body (sbv_ota_pkt_common_header_t *pkt_header,
+sbv_ota_fsm_handle_header_body (sbv_ota_pkt_common_header_t *pkt_header,
                                     sbv_cqbuff *pkt_rcv_queue, uint16_t* peer_seq_num,
                                     uint32_t timeout_ms, sbv_ota_fw_metadata_t *out_fw_metadata) {
     int ret;
@@ -94,19 +94,19 @@ sbv_ota_msg_fsm_handle_header_body (sbv_ota_pkt_common_header_t *pkt_header,
 }
 
 int
-sbv_ota_msg_fsm_handle_header(sbv_cqbuff *pkt_rcv_queue,
+sbv_ota_fsm_handle_header(sbv_cqbuff *pkt_rcv_queue,
                               uint16_t* peer_seq_num, uint32_t timeout_ms,
                               sbv_ota_fw_metadata_t *out_fw_metadata) {
     int ret;
     
-    ret = sbv_ota_msg_fsm_handle_helper(pkt_rcv_queue, NULL,
+    ret = sbv_ota_fsm_handle_helper(pkt_rcv_queue, NULL,
                                         peer_seq_num, SBV_OTA_PACKET_TYPE_HEADER,
                                         timeout_ms, out_fw_metadata);
     return ret;
 }
 
 int
-sbv_ota_msg_fsm_handle_data_body(sbv_ota_pkt_common_header_t *pkt_header,
+sbv_ota_fsm_handle_data_body(sbv_ota_pkt_common_header_t *pkt_header,
                                  sbv_cqbuff *pkt_rcv_queue, uint16_t* peer_seq_num,
                                  uint32_t timeout_ms, uint32_t rcv_image_size,
                                  uint8_t *out_fw_image) {
@@ -155,7 +155,7 @@ EXIT:
 }
 
 int
-sbv_ota_msg_fsm_handle_data(sbv_cqbuff *pkt_rcv_queue, uint16_t* peer_seq_num,
+sbv_ota_fsm_handle_data(sbv_cqbuff *pkt_rcv_queue, uint16_t* peer_seq_num,
                             uint32_t timeout_ms, uint8_t *out_fw_image,
                             uint32_t* total_rcv_image_length,
                             uint32_t expected_total_img_length) {
@@ -166,7 +166,7 @@ sbv_ota_msg_fsm_handle_data(sbv_cqbuff *pkt_rcv_queue, uint16_t* peer_seq_num,
     rcv_image_size = (rcv_image_left_size < SBV_OTA_DATA_MAX_SIZE) ? \
                         rcv_image_left_size : SBV_OTA_DATA_MAX_SIZE;
 
-    ret = sbv_ota_msg_fsm_handle_helper (pkt_rcv_queue, &rcv_image_size,
+    ret = sbv_ota_fsm_handle_helper (pkt_rcv_queue, &rcv_image_size,
                                         peer_seq_num, SBV_OTA_PACKET_TYPE_DATA,
                                         timeout_ms, out_fw_image);
     if (ret == SBV_OK) {
@@ -209,7 +209,7 @@ sbv_ota_validate_mismatch_packet_type (sbv_ota_pkt_common_header_t* pkt_header,
 }
 
 int
-sbv_ota_msg_fsm_handle_helper(sbv_cqbuff *pkt_rcv_queue, void *input_param,
+sbv_ota_fsm_handle_helper(sbv_cqbuff *pkt_rcv_queue, void *input_param,
                               uint16_t* peer_seq_num, uint8_t packet_type,
                               uint32_t timeout_ms, void *output_data) {
     int ret = SBV_OK, packet_ret = SBV_OK;
@@ -251,10 +251,10 @@ sbv_ota_msg_fsm_handle_helper(sbv_cqbuff *pkt_rcv_queue, void *input_param,
             LOG_ERROR ("Failed to receive the cmd start, mistmatch state between master and slave OTA");
             return SBV_ERROR;
         }
-        return sbv_ota_msg_fsm_handle_cmd_body (&common_header, pkt_rcv_queue,
+        return sbv_ota_fsm_handle_cmd_body (&common_header, pkt_rcv_queue,
                                                 peer_seq_num, cmd_type, timeout_ms);
     case SBV_OTA_PACKET_TYPE_HEADER:
-        packet_ret = sbv_ota_msg_fsm_handle_header_body(&common_header, pkt_rcv_queue,
+        packet_ret = sbv_ota_fsm_handle_header_body(&common_header, pkt_rcv_queue,
                                                         peer_seq_num, timeout_ms, &fw_metadata);
         if (ret == SBV_OK && packet_ret == SBV_OK && output_data) {
             memcpy (output_data, &fw_metadata, sizeof (sbv_ota_fw_metadata_t));
@@ -262,7 +262,7 @@ sbv_ota_msg_fsm_handle_helper(sbv_cqbuff *pkt_rcv_queue, void *input_param,
         return packet_ret;
     case SBV_OTA_PACKET_TYPE_DATA:
         rcv_image_length = (uint32_t *)input_param;
-        packet_ret = sbv_ota_msg_fsm_handle_data_body (&common_header, pkt_rcv_queue,
+        packet_ret = sbv_ota_fsm_handle_data_body (&common_header, pkt_rcv_queue,
                                                        peer_seq_num, timeout_ms,
                                                        rcv_image_length, output_data);
         if (ret == SBV_OK && packet_ret == SBV_OK && rcv_image_length) {

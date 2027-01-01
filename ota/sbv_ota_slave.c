@@ -9,7 +9,7 @@
 #include "sbv_ota_msg.h"
 #include "sbv_ota_fsm_common.h"
 #include "sbv_ota_slave.h"
-#include "sbv_ota_msg_fsm_helper.h"
+#include "sbv_ota_fsm_helper.h"
 
 #define SBV_OTA_SLAVE_AND_INSTALLER_QUEUE_LEN    1
 #define SBV_OTA_SLAVE_PRIORITY               2
@@ -254,7 +254,7 @@ sbv_ota_slave_start (sbv_ota_state_t current_state, void *data) {
         return SBV_ERROR;
     }
 
-    ret = sbv_ota_msg_fsm_handle_cmd(sbv_ota_msg_slave_handler.data_queue,
+    ret = sbv_ota_fsm_handle_cmd(sbv_ota_msg_slave_handler.data_queue,
                                      &(sbv_ota_msg_slave_handler.peer_seq_num),
                                      SBV_OTA_CMD_START, SBV_RTOS_MAX_DELAY_MS);
     if (ret != SBV_OK) {
@@ -296,7 +296,7 @@ sbv_ota_slave_header (sbv_ota_state_t current_state, void *data) {
         return SBV_ERROR;
     }
 
-    ret = sbv_ota_msg_fsm_handle_header(sbv_ota_msg_slave_handler.data_queue,
+    ret = sbv_ota_fsm_handle_header(sbv_ota_msg_slave_handler.data_queue,
                                         &(sbv_ota_msg_slave_handler.peer_seq_num),
                                         SBV_RTOS_MAX_DELAY_MS,
                                         &(sbv_ota_msg_slave_handler.new_fw_metadata));
@@ -346,7 +346,7 @@ sbv_ota_slave_data (sbv_ota_state_t current_state, void *data) {
     do {
         fw_image_head = sbv_ota_msg_slave_handler.fw_image +  \
                             sbv_ota_msg_slave_handler.current_rcv_image_size;
-        ret = sbv_ota_msg_fsm_handle_data(sbv_ota_msg_slave_handler.data_queue,
+        ret = sbv_ota_fsm_handle_data(sbv_ota_msg_slave_handler.data_queue,
                                           &(sbv_ota_msg_slave_handler.peer_seq_num),
                                           SBV_RTOS_MAX_DELAY_MS, fw_image_head,
                                           sbv_ota_msg_slave_handler.current_rcv_image_size,
@@ -401,7 +401,7 @@ sbv_ota_slave_end (sbv_ota_state_t current_state, void *data) {
         return SBV_ERROR;
     }
 
-    ret = sbv_ota_msg_fsm_handle_cmd(sbv_ota_msg_slave_handler.data_queue,
+    ret = sbv_ota_fsm_handle_cmd(sbv_ota_msg_slave_handler.data_queue,
                                      &(sbv_ota_msg_slave_handler.peer_seq_num),
                                      SBV_OTA_CMD_END, SBV_RTOS_MAX_DELAY_MS);
     if (ret != SBV_OK) {
