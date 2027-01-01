@@ -27,8 +27,8 @@
 #include "sbv_ota_common.h"
 #include "sbv_ota.h"
 #include "sbv_ota_msg.h"
-#include "sbv_ota_slave_fsm.h"
-#include "sbv_ota_master_fsm.h"
+#include "sbv_ota_slave.h"
+#include "sbv_ota_master.h"
 #endif /* ESP32xx */
 
 /************************ Gloabal variables declaration ***************************/
@@ -227,10 +227,10 @@ sbv_task_ota_init (uint8_t is_master) {
     }
 
     sbv_ota_update_init (&sbv_ota_queues);
-    sbv_ota_slave_fsm_init (&sbv_ota_queues);
+    sbv_ota_slave_init (&sbv_ota_queues);
 
     if (is_master) {
-        sbv_ota_master_fsm_init (&sbv_ota_queues);
+        sbv_ota_master_init (&sbv_ota_queues);
     }
 }
 #endif /* ESP32xx */

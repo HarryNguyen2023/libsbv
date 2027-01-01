@@ -8,11 +8,11 @@
 #include "sbv_ota_common.h"
 #include "sbv_ota_msg.h"
 #include "sbv_ota_fsm_common.h"
-#include "sbv_ota_slave_fsm.h"
+#include "sbv_ota_slave.h"
 #include "sbv_ota_msg_fsm_helper.h"
 
 #define SBV_OTA_SLAVE_AND_INSTALLER_QUEUE_LEN    1
-#define SBV_OTA_SLAVE_FSM_PRIORITY               2
+#define SBV_OTA_SLAVE_PRIORITY               2
 
 #define SBV_OTA_SLAVE_RCV_BUFFER_SIZE   (SBV_OTA_PACKET_MAX_SIZE)
 #define SBV_OTA_SLAVE_MSG_TIMEOUT_MS    100
@@ -26,66 +26,66 @@
     ((RETURN)!=SBV_OK) ? (((RETURN)==SVB_OTA_SEQ_DUP) ? CS : SBV_OTA_STATE_IDLE) : \
         (((RESPONSE)!=SBV_OTA_ACK) ? SBV_OTA_STATE_IDLE : NS)
 
-int sbv_ota_slave_fsm_idle (sbv_ota_state_t current_state, void *data);
-int sbv_ota_slave_fsm_start (sbv_ota_state_t current_state, void *data);
-int sbv_ota_slave_fsm_header (sbv_ota_state_t current_state, void *data);
-int sbv_ota_slave_fsm_data (sbv_ota_state_t current_state, void *data);
-int sbv_ota_slave_fsm_end (sbv_ota_state_t current_state, void *data);
-void sbv_ota_slave_fsm_handle_state (void *data);
+int sbv_ota_slave_idle (sbv_ota_state_t current_state, void *data);
+int sbv_ota_slave_start (sbv_ota_state_t current_state, void *data);
+int sbv_ota_slave_header (sbv_ota_state_t current_state, void *data);
+int sbv_ota_slave_data (sbv_ota_state_t current_state, void *data);
+int sbv_ota_slave_end (sbv_ota_state_t current_state, void *data);
+void sbv_ota_slave_handle_state (void *data);
 
-int sbv_ota_slave_fsm_start_fw_update (void);
-int sbv_ota_slave_fsm_send_img_to_installer (void);
-int sbv_ota_slave_fsm_stop_fw_update (void);
+int sbv_ota_slave_start_fw_update (void);
+int sbv_ota_slave_send_img_to_installer (void);
+int sbv_ota_slave_stop_fw_update (void);
 
 void sbv_task_ota_update_fw_slave (void* param);
 
-static sbv_rtos_stack_type_t sbv_ota_slave_fsm_stack[STACK_SIZE_BASE * 4];
+static sbv_rtos_stack_type_t sbv_ota_slave_stack[STACK_SIZE_BASE * 4];
 sbv_rtos_static_task_t       sbv_ota_slave_handle;
 
 sbv_ota_msg_slave_handler_t sbv_ota_msg_slave_handler;
 
-struct sbv_ota_fsm_cb_t sbv_ota_slave_fsm_state[SBV_OTA_STATE_MAX][SBV_OTA_STATE_MAX] = {
-    {{SBV_OTA_STATE_IDLE,   sbv_ota_slave_fsm_idle},
-     {SBV_OTA_STATE_START,  sbv_ota_slave_fsm_start},
-     {SBV_OTA_STATE_HEADER, sbv_ota_slave_fsm_idle},
-     {SBV_OTA_STATE_DATA,   sbv_ota_slave_fsm_idle},
-     {SBV_OTA_STATE_END,    sbv_ota_slave_fsm_idle}},
+struct sbv_ota_fsm_cb_t sbv_ota_slave_state[SBV_OTA_STATE_MAX][SBV_OTA_STATE_MAX] = {
+    {{SBV_OTA_STATE_IDLE,   sbv_ota_slave_idle},
+     {SBV_OTA_STATE_START,  sbv_ota_slave_start},
+     {SBV_OTA_STATE_HEADER, sbv_ota_slave_idle},
+     {SBV_OTA_STATE_DATA,   sbv_ota_slave_idle},
+     {SBV_OTA_STATE_END,    sbv_ota_slave_idle}},
     
-    {{SBV_OTA_STATE_IDLE,   sbv_ota_slave_fsm_idle},
-     {SBV_OTA_STATE_START,  sbv_ota_slave_fsm_idle},
-     {SBV_OTA_STATE_HEADER, sbv_ota_slave_fsm_header},
-     {SBV_OTA_STATE_DATA,   sbv_ota_slave_fsm_idle},
-     {SBV_OTA_STATE_END,    sbv_ota_slave_fsm_idle}},
+    {{SBV_OTA_STATE_IDLE,   sbv_ota_slave_idle},
+     {SBV_OTA_STATE_START,  sbv_ota_slave_idle},
+     {SBV_OTA_STATE_HEADER, sbv_ota_slave_header},
+     {SBV_OTA_STATE_DATA,   sbv_ota_slave_idle},
+     {SBV_OTA_STATE_END,    sbv_ota_slave_idle}},
 
-    {{SBV_OTA_STATE_IDLE,   sbv_ota_slave_fsm_idle},
-     {SBV_OTA_STATE_START,  sbv_ota_slave_fsm_idle},
-     {SBV_OTA_STATE_HEADER, sbv_ota_slave_fsm_idle},
-     {SBV_OTA_STATE_DATA,   sbv_ota_slave_fsm_data},
-     {SBV_OTA_STATE_END,    sbv_ota_slave_fsm_idle}},
+    {{SBV_OTA_STATE_IDLE,   sbv_ota_slave_idle},
+     {SBV_OTA_STATE_START,  sbv_ota_slave_idle},
+     {SBV_OTA_STATE_HEADER, sbv_ota_slave_idle},
+     {SBV_OTA_STATE_DATA,   sbv_ota_slave_data},
+     {SBV_OTA_STATE_END,    sbv_ota_slave_idle}},
 
-    {{SBV_OTA_STATE_IDLE,   sbv_ota_slave_fsm_idle},
-     {SBV_OTA_STATE_START,  sbv_ota_slave_fsm_idle},
-     {SBV_OTA_STATE_HEADER, sbv_ota_slave_fsm_idle},
-     {SBV_OTA_STATE_DATA,   sbv_ota_slave_fsm_idle},
-     {SBV_OTA_STATE_END,    sbv_ota_slave_fsm_end}},
+    {{SBV_OTA_STATE_IDLE,   sbv_ota_slave_idle},
+     {SBV_OTA_STATE_START,  sbv_ota_slave_idle},
+     {SBV_OTA_STATE_HEADER, sbv_ota_slave_idle},
+     {SBV_OTA_STATE_DATA,   sbv_ota_slave_idle},
+     {SBV_OTA_STATE_END,    sbv_ota_slave_end}},
 
-    {{SBV_OTA_STATE_IDLE,   sbv_ota_slave_fsm_idle},
-     {SBV_OTA_STATE_START,  sbv_ota_slave_fsm_idle},
-     {SBV_OTA_STATE_HEADER, sbv_ota_slave_fsm_idle},
-     {SBV_OTA_STATE_DATA,   sbv_ota_slave_fsm_idle},
-     {SBV_OTA_STATE_END,    sbv_ota_slave_fsm_idle}},
+    {{SBV_OTA_STATE_IDLE,   sbv_ota_slave_idle},
+     {SBV_OTA_STATE_START,  sbv_ota_slave_idle},
+     {SBV_OTA_STATE_HEADER, sbv_ota_slave_idle},
+     {SBV_OTA_STATE_DATA,   sbv_ota_slave_idle},
+     {SBV_OTA_STATE_END,    sbv_ota_slave_idle}},
 };
 
 typedef int (*sbv_ota_slave_fw_installer_func_t)(void);
 
 sbv_ota_slave_fw_installer_func_t sbv_ota_slave_fw_installer_tasks[3] = {
-    sbv_ota_slave_fsm_start_fw_update,
-    sbv_ota_slave_fsm_send_img_to_installer,
-    sbv_ota_slave_fsm_stop_fw_update
+    sbv_ota_slave_start_fw_update,
+    sbv_ota_slave_send_img_to_installer,
+    sbv_ota_slave_stop_fw_update
 };
 
 int
-sbv_ota_slave_fsm_fw_installer_tasks_process (void) {
+sbv_ota_slave_fw_installer_tasks_process (void) {
     int ret;
 
     for (uint8_t i = 0; i < 3; ++i) {
@@ -102,7 +102,7 @@ sbv_ota_slave_fsm_fw_installer_tasks_process (void) {
 }
 
 void
-sbv_ota_slave_fsm_init (void* param) {
+sbv_ota_slave_init (void* param) {
     sbv_ota_ipc_t *ipc;
 
     memset(&sbv_ota_msg_slave_handler, 0, sizeof (sbv_ota_msg_slave_handler_t));
@@ -132,11 +132,11 @@ sbv_ota_slave_fsm_init (void* param) {
     LOG_INFO ("Initializating the OTA Slave FSM task ...");
 
     sbv_rtos_task_create_static(sbv_task_ota_update_fw_slave, "ota_slave", STACK_SIZE_BASE * 4,
-                                NULL, SBV_OTA_SLAVE_FSM_PRIORITY, sbv_ota_slave_fsm_stack, &sbv_ota_slave_handle);
+                                NULL, SBV_OTA_SLAVE_PRIORITY, sbv_ota_slave_stack, &sbv_ota_slave_handle);
 }
 
 void
-sbv_ota_slave_fsm_reset (void) {
+sbv_ota_slave_reset (void) {
     sbv_ota_msg_slave_handler.state             = SBV_OTA_STATE_IDLE;
     sbv_ota_msg_slave_handler.next_state        = SBV_OTA_STATE_START;
     sbv_ota_msg_slave_handler.is_updating       = SBV_FALSE;
@@ -148,34 +148,34 @@ sbv_ota_slave_fsm_reset (void) {
 }
 
 static uint8_t
-sbv_ota_slave_fsm_is_updating (void) {
+sbv_ota_slave_is_updating (void) {
     return sbv_ota_msg_slave_handler.is_updating;
 }
 
 static uint8_t
-sbv_ota_slave_fsm_is_update_enable (void) {
+sbv_ota_slave_is_update_enable (void) {
     return sbv_ota_msg_slave_handler.is_update_enable;
 }
 
 uint8_t
-sbv_ota_slave_fsm_is_updating_locked (void) {
+sbv_ota_slave_is_updating_locked (void) {
     uint8_t is_updating;
 
     sbv_rtos_mutex_lock (sbv_ota_msg_slave_handler.mu);
 
-    is_updating = sbv_ota_slave_fsm_is_updating();
+    is_updating = sbv_ota_slave_is_updating();
 
     sbv_rtos_mutex_unlock (sbv_ota_msg_slave_handler.mu);
     return is_updating;
 }
 
 static sbv_ota_state_t
-sbv_ota_slave_fsm_get_current_state (void) {
+sbv_ota_slave_get_current_state (void) {
     return sbv_ota_msg_slave_handler.state;
 }
 
 static sbv_ota_state_t
-sbv_ota_slave_fsm_get_next_state (void) {
+sbv_ota_slave_get_next_state (void) {
     return sbv_ota_msg_slave_handler.next_state;
 }
 
@@ -186,23 +186,23 @@ sbv_task_ota_update_fw_slave (void* param) {
     for(;;) {
         // Waiting for msg from Master FSM on Master device on every state
         // Blocking for receiving the cmd start msg from Master
-        sbv_ota_slave_fsm_handle_state (NULL);
+        sbv_ota_slave_handle_state (NULL);
     }
 }
 
 void
-sbv_ota_slave_fsm_handle_state (void *data) {
+sbv_ota_slave_handle_state (void *data) {
     int ret;
     sbv_ota_state_t current_state, next_state;
 
     sbv_rtos_mutex_lock (sbv_ota_msg_slave_handler.mu);
 
-    current_state = sbv_ota_slave_fsm_get_current_state();
-    next_state    = sbv_ota_slave_fsm_get_next_state();
+    current_state = sbv_ota_slave_get_current_state();
+    next_state    = sbv_ota_slave_get_next_state();
 
     // The firmware installer is going to resetting the device
     // Blocking from any further processing of Slave FSM task
-    if (! sbv_ota_slave_fsm_is_update_enable ()) {
+    if (! sbv_ota_slave_is_update_enable ()) {
         LOG_ERROR ("OTA update is disabled, aborting to run OTA Slave FSM process");
         sbv_rtos_mutex_unlock (sbv_ota_msg_slave_handler.mu);
 
@@ -213,19 +213,19 @@ sbv_ota_slave_fsm_handle_state (void *data) {
     // Reset when transit from any other state to IDLE
     if (current_state != SBV_OTA_STATE_IDLE
         && next_state == SBV_OTA_STATE_IDLE) {
-        sbv_ota_slave_fsm_reset ();
+        sbv_ota_slave_reset ();
 
         goto EXIT;
     }
 
-    ret = sbv_ota_fsm_handle_state (sbv_ota_slave_fsm_state,
+    ret = sbv_ota_fsm_handle_state (sbv_ota_slave_state,
                                     current_state, next_state, data);
     if (ret != SBV_OK) {
         LOG_ERROR ("Failed executing state transition cb from current state %s to next state %s",
                    sbv_ota_fsm_state_to_string(current_state),
                    sbv_ota_fsm_state_to_string(next_state));
 
-        sbv_ota_slave_fsm_reset ();
+        sbv_ota_slave_reset ();
         goto EXIT;
     }
     sbv_ota_msg_slave_handler.state = next_state;
@@ -238,13 +238,13 @@ EXIT:
 
 
 int
-sbv_ota_slave_fsm_idle (sbv_ota_state_t current_state, void *data) {
+sbv_ota_slave_idle (sbv_ota_state_t current_state, void *data) {
     /* Do nothing */
     return SBV_OK;
 }
 
 int
-sbv_ota_slave_fsm_start (sbv_ota_state_t current_state, void *data) {
+sbv_ota_slave_start (sbv_ota_state_t current_state, void *data) {
     int ret;
     uint8_t resp_type;
 
@@ -283,16 +283,16 @@ sbv_ota_slave_fsm_start (sbv_ota_state_t current_state, void *data) {
 }
 
 int
-sbv_ota_slave_fsm_header (sbv_ota_state_t current_state, void *data) {
+sbv_ota_slave_header (sbv_ota_state_t current_state, void *data) {
     int ret;
     uint8_t resp_type;
 
     if (current_state != SBV_OTA_STATE_START
-        || ! sbv_ota_slave_fsm_is_updating()) {
+        || ! sbv_ota_slave_is_updating()) {
         LOG_ERROR ("Invalid state transition, current state %s, \
                     required state START, is updating %s, transitting back to IDLE",
                     sbv_ota_fsm_state_to_string(current_state),
-                    sbv_ota_slave_fsm_is_updating() ? "True" : "False");
+                    sbv_ota_slave_is_updating() ? "True" : "False");
         return SBV_ERROR;
     }
 
@@ -329,17 +329,17 @@ sbv_ota_slave_fsm_header (sbv_ota_state_t current_state, void *data) {
 }
 
 int
-sbv_ota_slave_fsm_data (sbv_ota_state_t current_state, void *data) {
+sbv_ota_slave_data (sbv_ota_state_t current_state, void *data) {
     int ret;
     uint8_t resp_type;
     uint8_t* fw_image_head;
 
     if (current_state != SBV_OTA_STATE_HEADER
-        || ! sbv_ota_slave_fsm_is_updating()) {
+        || ! sbv_ota_slave_is_updating()) {
         LOG_ERROR ("Invalid state transition, current state %s, \
                     required state HEADER, is updating %s, transitting back to IDLE",
                     sbv_ota_fsm_state_to_string(current_state),
-                    sbv_ota_slave_fsm_is_updating() ? "True" : "False");
+                    sbv_ota_slave_is_updating() ? "True" : "False");
         return SBV_ERROR;
     }
 
@@ -387,17 +387,17 @@ sbv_ota_slave_validate_rcv_fw_image_crc (void) {
 }
 
 int
-sbv_ota_slave_fsm_end (sbv_ota_state_t current_state, void *data) {
+sbv_ota_slave_end (sbv_ota_state_t current_state, void *data) {
     int ret;
     uint8_t resp_type;
     sbv_ota_upd_status upd_status;
 
     if (current_state != SBV_OTA_STATE_DATA
-        || ! sbv_ota_slave_fsm_is_updating()) {
+        || ! sbv_ota_slave_is_updating()) {
         LOG_ERROR ("Invalid state transition, current state %s, \
                     required state HEADER, is updating %s, transitting back to IDLE",
                     sbv_ota_fsm_state_to_string(current_state),
-                    sbv_ota_slave_fsm_is_updating() ? "True" : "False");
+                    sbv_ota_slave_is_updating() ? "True" : "False");
         return SBV_ERROR;
     }
 
@@ -421,7 +421,7 @@ sbv_ota_slave_fsm_end (sbv_ota_state_t current_state, void *data) {
         goto SEND_REPORT;
     }
 
-    ret = sbv_ota_slave_fsm_fw_installer_tasks_process ();
+    ret = sbv_ota_slave_fw_installer_tasks_process ();
     if (ret != SBV_OK) {
         LOG_ERROR ("Failed to process fw installer control task process");
     }
@@ -487,7 +487,7 @@ sbv_ota_rcv_system_msg (sbv_rtos_queue_handle_t queue, sbv_ota_system_msg_t* sys
 }
 
 int
-sbv_ota_slave_fsm_system_msg_handle (void) {
+sbv_ota_slave_system_msg_handle (void) {
     int ret;
     sbv_ota_system_msg_t system_msg;
 
@@ -514,7 +514,7 @@ sbv_ota_slave_fsm_system_msg_handle (void) {
 }
 
 int
-sbv_ota_slave_fsm_start_fw_update (void) {
+sbv_ota_slave_start_fw_update (void) {
     int ret;
 
     ret = sbv_ota_send_system_msg_udp_start (sbv_ota_msg_slave_handler.tx_queue,
@@ -525,7 +525,7 @@ sbv_ota_slave_fsm_start_fw_update (void) {
         return ret;
     }
 
-    ret = sbv_ota_slave_fsm_system_msg_handle ();
+    ret = sbv_ota_slave_system_msg_handle ();
     if (ret != SBV_OK) {
         LOG_ERROR ("Failed to handle the response message from fw installer task");
         return ret;
@@ -535,7 +535,7 @@ sbv_ota_slave_fsm_start_fw_update (void) {
 }
 
 int
-sbv_ota_slave_fsm_send_img_to_installer (void) {
+sbv_ota_slave_send_img_to_installer (void) {
     int ret;
 
     ret = sbv_ota_send_system_msg_image_write (sbv_ota_msg_slave_handler.tx_queue,
@@ -546,7 +546,7 @@ sbv_ota_slave_fsm_send_img_to_installer (void) {
         return ret;
     }
 
-    ret = sbv_ota_slave_fsm_system_msg_handle ();
+    ret = sbv_ota_slave_system_msg_handle ();
     if (ret != SBV_OK) {
         LOG_ERROR ("Failed to handle the response message from fw installer task");
         return ret;
@@ -556,7 +556,7 @@ sbv_ota_slave_fsm_send_img_to_installer (void) {
 }
 
 int
-sbv_ota_slave_fsm_stop_fw_update (void) {
+sbv_ota_slave_stop_fw_update (void) {
     int ret;
 
     ret = sbv_ota_send_system_msg_udp_finalize (sbv_ota_msg_slave_handler.tx_queue,
@@ -566,7 +566,7 @@ sbv_ota_slave_fsm_stop_fw_update (void) {
         return ret;
     }
 
-    ret = sbv_ota_slave_fsm_system_msg_handle ();
+    ret = sbv_ota_slave_system_msg_handle ();
     if (ret != SBV_OK) {
         LOG_ERROR ("Failed to handle the response message from fw installer task");
         return ret;

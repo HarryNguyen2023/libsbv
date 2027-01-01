@@ -1,5 +1,5 @@
-#ifndef SBV_OTA_SLAVE_FSM_T
-#define SBV_OTA_SLAVE_FSM_T
+#ifndef SBV_OTA_SLAVE_H
+#define SBV_OTA_SLAVE_H
 
 typedef struct sbv_ota_msg_slave_handler_t {
   sbv_cqbuff*               data_queue;
@@ -23,6 +23,6 @@ typedef struct sbv_ota_msg_slave_handler_t {
 } sbv_ota_msg_slave_handler_t;
 
 void
-sbv_ota_slave_fsm_init (void* param);
+sbv_ota_slave_init (void* param);
 
-#endif /* SBV_OTA_SLAVE_FSM_T */
+#endif /* SBV_OTA_SLAVE_H */

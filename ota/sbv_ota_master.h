@@ -1,5 +1,5 @@
-#ifndef SBV_OTA_MASTER_FSM_H
-#define SBV_OTA_MASTER_FSM_H
+#ifndef SBV_OTA_MASTER_H
+#define SBV_OTA_MASTER_H
 
 typedef struct sbv_ota_msg_master_handler_t {
   sbv_cqbuff*             data_queue;
@@ -21,6 +21,6 @@ typedef struct sbv_ota_msg_master_handler_t {
 } sbv_ota_msg_master_handler_t;
 
 void
-sbv_ota_master_fsm_init (void *param);
+sbv_ota_master_init (void *param);
 
-#endif /* SBV_OTA_MASTER_FSM_H */
+#endif /* SBV_OTA_MASTER_H */
