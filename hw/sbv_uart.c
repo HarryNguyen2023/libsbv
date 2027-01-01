@@ -18,7 +18,7 @@ struct sbv_uart_hw_cb_t sbv_uart_hw_cb = {
     .sbv_uart_send_data         = sbv_uart_stm32f4xx_send_data,
     .sbv_uart_rcv_data          = sbv_uart_stm32f4xx_rcv_data,
     .sbv_uart_register_rx_cb    = sbv_uart_stm32f4xx_register_rx_cb,
-#elif defined ESP32xx_IDF
+#elif defined ESP32xx
     .sbv_uart_init              = sbv_uart_esp32s3_init,
     .sbv_uart_deinit            = sbv_uart_esp32s3_deinit,
     .sbv_uart_send_data         = sbv_uart_esp32s3_send_data,

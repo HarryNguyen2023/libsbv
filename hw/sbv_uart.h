@@ -17,7 +17,7 @@ typedef enum sbv_uart_baudrate_t {
 #include "sbv_uart_stm32f1xx.h"
 #elif defined STM32F4xx
 #include "sbv_uart_stm32f4xx.h"
-#elif defined ESP32xx_IDF
+#elif defined ESP32xx
 #include "sbv_uart_esp32s3.h"
 #endif
 

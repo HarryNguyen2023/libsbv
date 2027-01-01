@@ -9,7 +9,7 @@
 #include "sbv_can.h"
 #include "sbv_can_esp32s3.h"
 
-#ifdef ESP32xx_IDF
+#ifdef ESP32xx
 
 twai_general_config_t   gen_config = TWAI_GENERAL_CONFIG_DEFAULT(GPIO_NUM_5, GPIO_NUM_4, TWAI_MODE_NORMAL);
 twai_filter_config_t    filter_config = TWAI_FILTER_CONFIG_ACCEPT_ALL();
@@ -216,4 +216,4 @@ sbv_can_esp32s3_rcv_data (sbv_can_instance_t *can_instance,
 
     return rx_buffer_size;
 }
-#endif /* ESP32xx_IDF */
+#endif /* ESP32xx */

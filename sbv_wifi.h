@@ -3,7 +3,7 @@
 
 #include "sbv.h"
 
-#ifdef ESP32xx_IDF
+#ifdef ESP32xx
 #include "esp_netif.h"
 #include "esp_wifi.h"
 #include "esp_event.h"
@@ -49,5 +49,5 @@ sbv_wifi_sta_deinit(void);
 int
 sbv_wifi_sta_wait_for_connection(void);
 
-#endif /*ESP32xx_IDF*/
+#endif /*ESP32xx*/
 #endif /*SBV_WIFI_H*/

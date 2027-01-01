@@ -12,7 +12,7 @@
 #ifdef SBV_HW_CRC
 #ifdef STM32F1xx
 extern CRC_HandleTypeDef hcrc;
-#elif defined ESP32xx_IDF
+#elif defined ESP32xx
 #include "esp_crc.h"
 #endif /*STM32F1xx*/
 #endif /* SBV_HW_CRC */
@@ -216,7 +216,7 @@ sbv_ota_calculate_crc (const uint8_t *buffer, const uint32_t buffer_length) {
 #ifdef SBV_HW_CRC
 #ifdef STM32F1xx
     return HAL_CRC_Calculate(&hcrc, buffer, buffer_length);
-#elif defined ESP32xx_IDF
+#elif defined ESP32xx
     return esp_crc32_le(0xFFFFFFFF, (uint8_t *)buffer, buffer_length);
 #endif /*STM32F1xx*/
 #else

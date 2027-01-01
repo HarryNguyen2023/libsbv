@@ -14,7 +14,7 @@ sbv_i2c_hw_cb_t sbv_i2c_hw_cb = {
     .sbv_i2c_master_deinit      = sbv_i2c_stm32f4xx_master_deinit,
     .sbv_i2c_master_send_data   = sbv_i2c_stm32f4xx_master_send_data,
     .sbv_i2c_master_rcv_data    = sbv_i2c_stm32f4xx_master_rcv_data,
-#elif defined ESP32xx_IDF
+#elif defined ESP32xx
     .sbv_i2c_master_init        = sbv_i2c_esp32s3_master_init,
     .sbv_i2c_master_deinit      = sbv_i2c_esp32s3_master_deinit,
     .sbv_i2c_master_send_data   = sbv_i2c_esp32s3_master_send_data,

@@ -10,7 +10,7 @@
 #include "sbv_can_stm32f1xx.h"
 #elif defined STM32F4xx
 #include "sbv_can_stm32f4xx.h"
-#elif defined ESP32xx_IDF
+#elif defined ESP32xx
 #include "sbv_can_esp32s3.h"
 #endif /*STM32F1xx*/
 

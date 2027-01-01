@@ -1,7 +1,7 @@
 #ifndef __SBV_UART_ESP32S3_H__
 #define __SBV_UART_ESP32S3_H__
 
-#ifdef ESP32xx_IDF
+#ifdef ESP32xx
 #include "hal/uart_ll.h"
 #include "soc/interrupts.h"
 #include "driver/uart.h"
@@ -58,5 +58,5 @@ sbv_uart_esp32s3_rcv_data (sbv_uart_instance_t* uart_instance,
 int
 sbv_uart_esp32s3_register_rx_cb (sbv_uart_instance_t* uart_instance,
                                  int (*uart_rx_cb)(uint8_t *, const uint16_t));
-#endif /* ESP32xx_IDF */
+#endif /* ESP32xx */
 #endif /* __SBV_UART_ESP32S3_H__ */

@@ -8,7 +8,7 @@
 #include "sbv_uart.h"
 #include "sbv_uart_esp32s3.h"
 
-#ifdef ESP32xx_IDF
+#ifdef ESP32xx
 struct sbv_uart_instances_list_t sbv_uart_instances_list = {0};
 
 void sbv_uart_esp32s3_rx_hw_callback(void *arg);
@@ -230,4 +230,4 @@ sbv_uart_esp32s3_register_rx_cb (sbv_uart_instance_t* uart_instance,
 
     return SBV_OK;
 }
-#endif /* ESP32xx_IDF */
+#endif /* ESP32xx */

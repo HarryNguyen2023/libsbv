@@ -4,7 +4,7 @@
 /* Select the STM32 family from the device define supplied by the project. */
 #if defined(STM32F407xx) || defined(STM32F4xx)
 #define STM32F4xx
-#elif !defined(ESP32xx_IDF) && !defined(STM32F1xx)
+#elif !defined(ESP32xx) && !defined(STM32F1xx)
 #define STM32F1xx
 #endif
 

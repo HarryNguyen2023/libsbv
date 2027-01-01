@@ -4,7 +4,7 @@
 #include "sbv.h"
 #include "sbv_rtos.h"
 
-#ifdef ESP32xx_IDF
+#ifdef ESP32xx
 #include "driver/i2c_master.h"
 
 #define SBV_I2C_MAX_CHANNEL         2

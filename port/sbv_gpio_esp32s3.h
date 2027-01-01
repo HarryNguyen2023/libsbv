@@ -1,7 +1,7 @@
 #ifndef __SBV_GPIO_ESP32S3_H__
 #define __SBV_GPIO_ESP32S3_H__
 
-#ifdef ESP32xx_IDF
+#ifdef ESP32xx
 #include "driver/gpio.h"
 
 #define SBV_GPIO_BUILT_IN_LED       GPIO_NUM_13
@@ -72,5 +72,5 @@ sbv_gpio_esp32s3_read_pin (uint8_t *unsused, sbv_gpio_num_t gpio_num);
 void
 sbv_gpio_esp32s3_toggle_pin (uint8_t *unsused, sbv_gpio_num_t gpio_num, uint16_t delay_ms);
 
-#endif /* ESP32xx_IDF */
+#endif /* ESP32xx */
 #endif /* __SBV_GPIO_ESP32S3_H__ */

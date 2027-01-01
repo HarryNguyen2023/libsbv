@@ -8,7 +8,7 @@
 #include "stm32f1xx_hal.h"
 #elif defined STM32F4xx
 #include "stm32f4xx_hal.h"
-#elif defined ESP32xx_IDF
+#elif defined ESP32xx
 #include "esp_system.h"
 #endif /*STM32F1xx*/
 
@@ -21,7 +21,7 @@
 #define SBV_TRUE    1
 #define SBV_FALSE   0
 
-#elif defined ESP32xx_IDF
+#elif defined ESP32xx
 #define SBV_OK      ESP_OK
 #define SBV_ERROR   1u
 #define SBV_BUSY    2u

@@ -5,7 +5,7 @@
 #include "sbv_rtos.h"
 #include "sbv_wifi.h"
 
-#ifdef ESP32xx_IDF
+#ifdef ESP32xx
 static sbv_wifi_instance_t sbv_wifi_instance;
 
 static int
@@ -203,4 +203,4 @@ sbv_wifi_sta_wait_for_connection(void) {
 
     return ret;
 }
-#endif /*ESP32xx_IDF*/
+#endif /*ESP32xx*/

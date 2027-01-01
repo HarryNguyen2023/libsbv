@@ -34,7 +34,7 @@
 Edit `sbv_config.h` to configure the library for your hardware and feature set.
 
 Common options:
-- `STM32F1xx` or `ESP32xx_IDF` to select target platform
+- `STM32F1xx` or `ESP32xx` to select target platform
 - `SBV_MPU9250` to enable MPU9250 IMU support
 - `SBV_DEBUG` to enable debug logging
 - `SBV_HW_CRC` to use hardware CRC if available

@@ -23,13 +23,13 @@
 #include "sbv_control_balance.h"
 #include "sbv_logger.h"
 #include "sbv_can_proxy.h"
-#ifdef ESP32xx_IDF
+#ifdef ESP32xx
 #include "sbv_ota_common.h"
 #include "sbv_ota.h"
 #include "sbv_ota_msg.h"
 #include "sbv_ota_slave_fsm.h"
 #include "sbv_ota_master_fsm.h"
-#endif /* ESP32xx_IDF */
+#endif /* ESP32xx */
 
 /************************ Gloabal variables declaration ***************************/
 #define SBV_TASK_LOGGER_STACK_SIZE          (STACK_SIZE_BASE*2)
@@ -80,9 +80,9 @@ extern sbv_can_handle_t     hcan1;
 #define SBV_CAN_HANDLE      hcan1
 #endif
 
-#ifdef ESP32xx_IDF
+#ifdef ESP32xx
 sbv_ota_ipc_t               sbv_ota_queues;
-#endif /* ESP32xx_IDF */
+#endif /* ESP32xx */
 
 char sbv_task_names[SBV_TASK_MAX][SBV_MAX_TASK_NAME_LEN] = {
     "Unknown",
@@ -179,9 +179,9 @@ void
 sbv_device_model_init(void) {
 #if defined(STM32F1xx) || defined(STM32F4xx)
     self_device_id = SBV_DEVICE_SLAVE_STM32;
-#elif defined ESP32xx_IDF
+#elif defined ESP32xx
     self_device_id = SBV_DEVICE_MASTER_ESP32;
-#endif /* ESP32xx_IDF */
+#endif /* ESP32xx */
 }
 
 void
@@ -203,9 +203,9 @@ sbv_default_init_task (void *param) {
         goto BLINK_LOOP;
     }
 
-#ifdef ESP32xx_IDF
+#ifdef ESP32xx
     sbv_task_ota_init (SBV_TRUE);
-#endif /* ESP32xx_IDF */
+#endif /* ESP32xx */
 
     LOG_INFO("SBV system initialized!");
 
@@ -215,7 +215,7 @@ BLINK_LOOP:
     sbv_led_blink_loop();
 }
 
-#ifdef ESP32xx_IDF
+#ifdef ESP32xx
 void
 sbv_task_ota_init (uint8_t is_master) {
     int ret;
@@ -233,7 +233,7 @@ sbv_task_ota_init (uint8_t is_master) {
         sbv_ota_master_fsm_init (&sbv_ota_queues);
     }
 }
-#endif /* ESP32xx_IDF */
+#endif /* ESP32xx */
 
 void
 sbv_init(void) {

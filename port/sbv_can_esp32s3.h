@@ -1,7 +1,7 @@
 #ifndef __SBV_CAN_ESP32S3_H__
 #define __SBV_CAN_ESP32S3_H__
 
-#ifdef ESP32xx_IDF
+#ifdef ESP32xx
 #include "driver/twai.h"
 
 #define SBV_CAN_MAX_CHANNEL             (1)
@@ -36,5 +36,5 @@ sbv_can_esp32s3_std_id_get(const sbv_can_rx_header_t *can_header,
 int
 sbv_can_esp32s3_data_length_get(const sbv_can_rx_header_t *can_header,
                                 uint8_t *data_length);
-#endif /* ESP32xx_IDF */
+#endif /* ESP32xx */
 #endif /* __SBV_CAN_ESP32S3_H__ */
