@@ -22,6 +22,7 @@ sbv_log_level_t sbv_log_task_levels[SBV_TASK_MAX] = {
     SBV_LOG_LEVEL_DEFAULT,              // WIFI
     SBV_LOG_LEVEL_DEFAULT,              // Debugger
     SBV_LOG_LEVEL_DEFAULT,              // CAN proxy
+    SBV_LOG_LEVEL_DEFAULT,              // Timer service
 };
 
 int

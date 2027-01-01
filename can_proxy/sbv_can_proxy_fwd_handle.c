@@ -11,8 +11,6 @@
 #include "sbv_can_proxy_fwd_handle.h"
 #include "sbv_can_proxy_peer.h"
 
-
-
 extern sbv_can_proxy_server_t sbv_can_proxy_server;
 extern uint32_t sbv_can_proxy_get_msg_id(sbv_can_msg_type_t msg_type,
                                          sbv_device_model_t peer);

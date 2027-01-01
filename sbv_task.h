@@ -16,6 +16,7 @@ typedef enum {
     SBV_TASK_WIFI,
     SBV_TASK_DEBUGGER,
     SBV_TASK_CAN_PROXY,
+    SBV_TASK_TIMER,
     SBV_TASK_MAX
 } sbv_task_id_t;
 

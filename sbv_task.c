@@ -96,7 +96,8 @@ char sbv_task_names[SBV_TASK_MAX][SBV_MAX_TASK_NAME_LEN] = {
     "OTA Update",
     "Wifi",
     "Debugger",
-    "Can Proxy"
+    "Can Proxy",
+    "Tmr Svc"
 };
 
 int
@@ -242,7 +243,9 @@ sbv_init(void) {
     init_id     = SBV_TASK_INIT;
     init_name   = sbv_task_get_name_from_id(init_id);
 
+    // Set log level for our init task and the default enabled software timer service task
     sbv_log_set_task_log_level(SBV_TASK_INIT, LOG_LEVEL_INFO);
+    sbv_log_set_task_log_level(SBV_TASK_TIMER, LOG_LEVEL_INFO);
 
     sbv_rtos_task_create(sbv_default_init_task, init_name, SBV_TASK_INIT_STACK_SIZE,
                          NULL, SBV_TASK_INIT_PRIORITY, &sbv_default_init_handle);
