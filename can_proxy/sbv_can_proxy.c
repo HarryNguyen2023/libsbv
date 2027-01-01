@@ -24,6 +24,8 @@
 
 #define SBV_CAN_PROXY_CREATE_DEVICE_HEARTBEAT_TIMER_MAX_RETRY  (3)
 
+#define SBV_CAN_PROXY_CAN_TX_RETRY_MAX (5)
+
 #define SBV_CAN_PROXY_QUEUE_DEPTH  (10)
 #define SBV_CAN_PROXY_QUEUE_SIZE   (sizeof(sbv_can_msg_t))
 
@@ -167,6 +169,61 @@ sbv_can_proxy_handle_external_message(uint16_t rcv_length) {
             return ret;
         }
     }
+
+    return SBV_OK;
+}
+
+int
+sbv_can_proxy_fwd_handle_internal_msg(sbv_can_msg_t *can_msg) {
+    uint16_t sent_bytes, total_sent_bytes, data_length;
+    uint32_t msg_id;
+    uint8_t try_num;
+
+    if (!can_msg)
+        return SBV_ERROR;
+
+    if (can_msg->h.type != SBV_MSG_CAN_PROXY) {
+        LOG_ERROR("Invalid can proxy msg type=%d", can_msg->h.type);
+        return SBV_ERROR;
+    }
+
+    if (can_msg->h.length == 0
+        || can_msg->h.length >= SBV_CAN_MSG_QUEUE_MAX_LENGTH) {
+        LOG_ERROR("Invalid can proxy msg length=%d", can_msg->h.length);
+        return SBV_ERROR;
+    }
+
+    total_sent_bytes = 0;
+    data_length = can_msg->h.length;
+
+    if (can_msg->peer_id != SBV_DEVICE_MAX
+        && sbv_can_proxy_peer_is_active(can_msg->peer_id) == SBV_FALSE) {
+        LOG_ERROR("Peer=%d is inactive, skip sending CAN msg", can_msg->peer_id);
+        return SBV_ERROR;
+    }
+
+    if (!sbv_can_msg_is_valid_type(can_msg->msg_type)) {
+        LOG_ERROR("Invalid CAN msg type=%d", can_msg->msg_type);
+        return SBV_ERROR;
+    }
+    msg_id = sbv_can_proxy_get_msg_id(can_msg->msg_type, can_msg->peer_id);
+
+    try_num = 0;
+    do {
+        sent_bytes = sbv_can_send_data(sbv_can_proxy_server.can, msg_id,
+                                       can_msg->msg + total_sent_bytes,
+                                       data_length - total_sent_bytes);
+        if (sent_bytes >= data_length) {
+            break;
+        }
+
+        if (++try_num >= SBV_CAN_PROXY_CAN_TX_RETRY_MAX) {
+            LOG_ERROR("Failed send CAN msg after %d try", try_num);
+            return SBV_ERROR;
+        }
+
+        total_sent_bytes += sent_bytes;
+    } while (total_sent_bytes < data_length);
 
     return SBV_OK;
 }
