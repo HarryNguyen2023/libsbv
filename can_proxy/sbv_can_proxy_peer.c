@@ -79,6 +79,8 @@ sbv_can_proxy_peer_set_last_active(sbv_device_model_t peer, uint8_t is_active,
     }
 
     sbv_can_proxy_peer_status[peer] = peer_status;
+
+    LOG_INFO("Peer=%d last active tick=%u", peer, last_active_tick);
     return SBV_OK;
 }
 
@@ -89,6 +91,8 @@ sbv_can_proxy_peer_set_inactive(sbv_device_model_t peer) {
     }
 
     sbv_can_proxy_peer_status[peer].is_active = SBV_FALSE;
+
+    LOG_INFO("Peer=%d becoming inactive", peer);
     return SBV_OK;
 }
 
@@ -169,6 +173,8 @@ sbv_can_proxy_peer_create_heartbeat_timer(sbv_device_model_t peer) {
 
     sbv_can_proxy_peer_status[peer].heartbeat_timer = heartbeat_timer;
 
+    LOG_INFO("Create and start heartbeat monitor timer of peer=%d", peer);
+
     return SBV_OK;
 }
 
@@ -189,6 +195,8 @@ sbv_can_proxy_peer_delete_heartbeat_timer(sbv_device_model_t peer) {
     }
 
     sbv_can_proxy_peer_status[peer].heartbeat_timer = NULL;
+
+    LOG_INFO("Delete heartbeat monitor timer of peer=%d", peer);
 }
 
 int
@@ -206,6 +214,8 @@ sbv_can_proxy_peer_reset_heartbeat_timer(sbv_device_model_t peer) {
         return SBV_ERROR;
     }
 
+    LOG_INFO("Reset heartbeat monitor timer of peer=%d", peer);
+
     return SBV_OK;
 }
 
@@ -222,6 +232,8 @@ sbv_can_proxy_peer_reset(void) {
         sbv_can_proxy_peer_delete_heartbeat_timer(peer);
         sbv_can_proxy_peer_status[peer] = reset_peer_status;
     }
+
+    LOG_INFO("Reset CAN proxy peer table");
 }
 
 void
@@ -242,7 +254,10 @@ sbv_can_proxy_peer_broadcast_heartbeat(sbv_rtos_timer_handle_t timer) {
                                    (uint8_t *)&heartbeat_msg, data_length);
     if (sent_bytes != data_length) {
         LOG_ERROR("Failed broadcast device hearbeat msg[sent=%d][length=%d]", sent_bytes, data_length);
+        return;
     }
+
+    LOG_INFO("Broadcast heartbeat msg to CAN bus");
 }
 
 int
@@ -265,6 +280,7 @@ sbv_can_proxy_peer_create_broadcast_heartbeat_timer(void) {
         sbv_rtos_timer_delete(heartbeat_broadcast_timer,
                               sbv_rtos_ms_to_tick(SBV_CAN_PROXY_TIMER_DELETE_TIMEOUT_MS));
     }
+    LOG_INFO("Create and start heartbeat broadcast timer");
 
     sbv_can_proxy_server.heartbeat_broadcast_timer = heartbeat_broadcast_timer;
     return SBV_OK;

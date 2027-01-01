@@ -24,6 +24,7 @@ sbv_can_proxy_internal_handle_device_heartbeat(const uint8_t *data, uint16_t dat
 
     heartbeat_msg = (sbv_can_proxy_peer_heartbeat_msg_t *)data;
     peer = heartbeat_msg->device;
+    LOG_INFO("Receive heartbeat msg from peer=%d", peer);
 
     if (! sbv_can_proxy_peer_is_device_valid(peer)) {
         LOG_ERROR("Receive invalid peer heartbeat msg, peer=%d", peer);
