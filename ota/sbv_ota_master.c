@@ -795,6 +795,9 @@ sbv_ota_master_handle_fsm_msg(uint8_t* payload, uint16_t payload_len) {
         sbv_ota_master_set_device_state(src_device, current_state);
     } else if (sbv_ota_master_is_send_all_data()) {
         sbv_ota_master_set_device_state(src_device, current_state);
+    } else {
+        // Continue send all left DATA chunks
+        sbv_ota_master_handle_state(NULL);
     }
 
     // Move on to the new state if receive responses from all slave devices
