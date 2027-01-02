@@ -20,14 +20,7 @@
 #define SBV_OTA_MASTER_TX_MAX_RETRY     5
 
 #define SBV_OTA_MASTER_RCV_DELAY_MS     (100)
-
-#define SBV_OTA_MASTER_RCV_BUFFER_SIZE      (sizeof(sbv_ota_report_pkt_t))
-#define SBV_OTA_MASTER_MSG_TIMEOUT_MS       50
-#define SBV_OTA_MASTER_END_MSG_TIMEOUT_MS   (10 * 1000)
-
-#define SBV_OTA_MASTER_NEXT_STATE(NS,T,ACK) \
-    ((T) == SBV_OTA_MASTER_TX_MAX_RETRY) ? SBV_OTA_STATE_IDLE : \
-        (((ACK)!=SBV_TRUE) ? SBV_OTA_STATE_IDLE : NS)
+#define SBV_OTA_MASTER_MSG_TIMEOUT_MS   50
 
 int sbv_ota_master_idle(sbv_ota_state_t current_state, void *data);
 int sbv_ota_master_start(sbv_ota_state_t current_state, void *data);
