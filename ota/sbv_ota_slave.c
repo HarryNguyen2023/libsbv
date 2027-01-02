@@ -23,7 +23,7 @@
 #define SBV_OTA_SLAVE_SYSTEM_MSG_RX_TIMEOUT_MS  (2 * 1000)
 
 #define SBV_OTA_SLAVE_NEXT_STATE(CS,NS,RETURN,RESPONSE)   \
-    ((RETURN)!=SBV_OK) ? (((RETURN)==SVB_OTA_SEQ_DUP) ? CS : SBV_OTA_STATE_IDLE) : \
+    ((RETURN)!=SBV_OK) ? (((RETURN)==SBV_OTA_SEQ_DUP) ? CS : SBV_OTA_STATE_IDLE) : \
         (((RESPONSE)!=SBV_OTA_ACK) ? SBV_OTA_STATE_IDLE : NS)
 
 int sbv_ota_slave_idle (sbv_ota_state_t current_state, void *data);
@@ -301,7 +301,7 @@ sbv_ota_slave_header (sbv_ota_state_t current_state, void *data) {
                                         SBV_RTOS_MAX_DELAY_MS,
                                         &(sbv_ota_msg_slave_handler.new_fw_metadata));
     if (ret != SBV_OK) {
-        if (ret == SVB_OTA_SEQ_DUP) {
+        if (ret == SBV_OTA_SEQ_DUP) {
             LOG_WARN ("Received duplication cmd start packet, sending ACK to OTA Master FSM");
         } else {
             LOG_ERROR ("Failed to handle header packet, sending NACK to OTA Master FSM");
@@ -311,7 +311,7 @@ sbv_ota_slave_header (sbv_ota_state_t current_state, void *data) {
     // Send ACK when header pkt is valid or when we receive again the start cmd packet
     // in the last state, since the master may not received our last response packet
     // and still retrying on sending that msg to us
-    resp_type = (ret == SBV_OK || ret == SVB_OTA_SEQ_DUP) ? SBV_OTA_ACK : SBV_OTA_NACK;
+    resp_type = (ret == SBV_OK || ret == SBV_OTA_SEQ_DUP) ? SBV_OTA_ACK : SBV_OTA_NACK;
 
     // Only increase the sequence number when receiving a valid Header packet
     sbv_ota_msg_slave_handler.seq_num += ((ret == SBV_OK) ? \
@@ -352,7 +352,7 @@ sbv_ota_slave_data (sbv_ota_state_t current_state, void *data) {
                                           sbv_ota_msg_slave_handler.current_rcv_image_size,
                                           sbv_ota_msg_slave_handler.new_fw_metadata.fw_size);
         if (ret != SBV_BUSY && ret != SBV_OK) {
-            if (ret == SVB_OTA_SEQ_DUP) {
+            if (ret == SBV_OTA_SEQ_DUP) {
                 LOG_WARN ("Received duplication packet, sending ACK to OTA Master FSM");
             } else {
                 LOG_ERROR ("Failed to handle data packet, sending NACK to OTA Master FSM");
@@ -360,7 +360,7 @@ sbv_ota_slave_data (sbv_ota_state_t current_state, void *data) {
         }
 
         resp_type = (ret == SBV_OK || ret == SBV_BUSY \
-                        || ret == SVB_OTA_SEQ_DUP) ? SBV_OTA_ACK : SBV_OTA_NACK;
+                        || ret == SBV_OTA_SEQ_DUP) ? SBV_OTA_ACK : SBV_OTA_NACK;
 
         // Only increase the sequence number when receiving valid Data packet
         sbv_ota_msg_slave_handler.seq_num += ((ret == SBV_OK \
@@ -370,7 +370,7 @@ sbv_ota_slave_data (sbv_ota_state_t current_state, void *data) {
                                       SBV_OTA_SLAVE_MSG_MAX_RETRY,
                                       SBV_OTA_SLAVE_MSG_TIMEOUT_MS);
         // Not yet receive all the firmware image, stay at the current DATA state
-    } while (ret == SBV_BUSY || ret == SVB_OTA_SEQ_DUP);
+    } while (ret == SBV_BUSY || ret == SBV_OTA_SEQ_DUP);
 
     sbv_ota_msg_slave_handler.next_state = SBV_OTA_SLAVE_NEXT_STATE(SBV_OTA_STATE_DATA,
                                                                     SBV_OTA_STATE_END,
@@ -405,7 +405,7 @@ sbv_ota_slave_end (sbv_ota_state_t current_state, void *data) {
                                      &(sbv_ota_msg_slave_handler.peer_seq_num),
                                      SBV_OTA_CMD_END, SBV_RTOS_MAX_DELAY_MS);
     if (ret != SBV_OK) {
-        if (ret == SVB_OTA_SEQ_DUP) {
+        if (ret == SBV_OTA_SEQ_DUP) {
             LOG_WARN ("Received duplication data packet, sending ACK to OTA Master FSM");
             goto SEND_RESP;
         } else {
@@ -442,7 +442,7 @@ SEND_REPORT:
     return SBV_OK;
 
 SEND_RESP:
-    resp_type = (ret == SVB_OTA_SEQ_DUP) ? SBV_OTA_ACK : SBV_OTA_NACK;
+    resp_type = (ret == SBV_OTA_SEQ_DUP) ? SBV_OTA_ACK : SBV_OTA_NACK;
 
     sbv_ota_send_resp_with_retry (resp_type, sbv_ota_msg_slave_handler.seq_num,
                                   SBV_OTA_SLAVE_MSG_MAX_RETRY,

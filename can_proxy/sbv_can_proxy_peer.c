@@ -169,6 +169,7 @@ sbv_can_proxy_peer_create_heartbeat_timer(sbv_device_model_t peer) {
             sbv_rtos_ms_to_tick(SBV_CAN_PROXY_TIMER_START_TIMEOUT_MS)) != SBV_RTOS_PASS) {
         sbv_rtos_timer_delete(heartbeat_timer,
                               sbv_rtos_ms_to_tick(SBV_CAN_PROXY_TIMER_DELETE_TIMEOUT_MS));
+        return SBV_ERROR;
     }
 
     sbv_can_proxy_peer_status[peer].heartbeat_timer = heartbeat_timer;
@@ -228,7 +229,7 @@ sbv_can_proxy_peer_reset(void) {
         .heartbeat_timer    = NULL
     };
 
-    for (peer = SBV_DEVICE_MASTER_ESP32; peer < SBV_DEVICE_MAX && peer != self_device_id; peer++) {
+    for (peer = SBV_DEVICE_UNKNOWN + 1; peer < SBV_DEVICE_MAX && peer != self_device_id; peer++) {
         sbv_can_proxy_peer_delete_heartbeat_timer(peer);
         sbv_can_proxy_peer_status[peer] = reset_peer_status;
     }
@@ -279,6 +280,7 @@ sbv_can_proxy_peer_create_broadcast_heartbeat_timer(void) {
             sbv_rtos_ms_to_tick(SBV_CAN_PROXY_TIMER_START_TIMEOUT_MS)) != SBV_RTOS_PASS) {
         sbv_rtos_timer_delete(heartbeat_broadcast_timer,
                               sbv_rtos_ms_to_tick(SBV_CAN_PROXY_TIMER_DELETE_TIMEOUT_MS));
+        return SBV_ERROR;
     }
     LOG_INFO("Create and start heartbeat broadcast timer");
 

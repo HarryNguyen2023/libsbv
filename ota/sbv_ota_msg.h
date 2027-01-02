@@ -4,7 +4,6 @@
 
 #include "sbv.h"
 
-#define SBV_OTA_SOF 	0xAA	/* Start of frame */
 #define SBV_OTA_ACK 	0x00	/* ACK */
 #define SBV_OTA_NACK	0x01	/* NACK */
 
@@ -27,8 +26,8 @@ typedef enum sbv_ota_cmd_t {
 	SBV_OTA_CMD_END,
 } sbv_ota_cmd_t;
 
-typedef struct sbv_ota_pkt_common_header_t {
-  uint8_t   sof;
+typedef struct __attribute__((packed))  {
+  uint8_t   src_device;
   uint8_t   packet_type;
   uint16_t  length;
 #define SBV_OTA_CMD_PACKET_LEN    (1)
@@ -37,14 +36,14 @@ typedef struct sbv_ota_pkt_common_header_t {
 #define SBV_OTA_REP_PACKET_LEN    (1 + sizeof(sbv_ota_fw_metadata_t))
   uint16_t  seq_num;
   uint32_t  crc;
-} __attribute__((packed)) sbv_ota_pkt_common_header_t;
+} sbv_ota_pkt_common_header_t;
 
 /*
  * OTA Command format
  *
  * ________________________________________
  * |     | Packet |     |     |     |     |
- * | SOF |  Type  | LEN | SEQ | CRC | CMD |
+ * | SRC |  Type  | LEN | SEQ | CRC | CMD |
  * |_____|________|_____|_____|_____|_____|
  *   1B      1B     2B    2B     4B    1B
  */
@@ -58,7 +57,7 @@ typedef struct sbv_ota_cmd_pkt_t {
  *
  * ___________________________________________
  * |     | Packet |     |     |     | HEADER |
- * | SOF |  Type  | LEN | SEQ | CRC |  DATA  |
+ * | SRC |  Type  | LEN | SEQ | CRC |  DATA  |
  * |_____|________|_____|_____|_____|________|
  *   1B      1B     2B    2B    4B     40B
  */
@@ -72,7 +71,7 @@ typedef struct sbv_ota_header_pkt_t {
  *
  * __________________________________________
  * |     | Packet |     |     |     |        |
- * | SOF |  Type  | LEN | SEQ | CRC |  Data  |
+ * | SRC |  Type  | LEN | SEQ | CRC |  Data  |
  * |_____|________|_____|_____|_____|________|
  *   1B      1B     2B    2B     4B    nBytes  
  */
@@ -86,7 +85,7 @@ typedef struct sbv_ota_data_pkt_t {
  *
  * ___________________________________________
  * |     | Packet |     |     |     |        |
- * | SOF |  Type  | LEN | SEQ | CRC | Status |
+ * | SRC |  Type  | LEN | SEQ | CRC | Status |
  * |_____|________|_____|_____|_____|________|
  *   1B      1B     2B    2B     4B     1B
  */
@@ -100,7 +99,7 @@ typedef struct sbv_ota_resp_pkt_t {
  *
  * ____________________________________________________
  * |     | Packet |     |     |     |        | Header |
- * | SOF |  Type  | LEN | SEQ_| CRC | Status |  Data  |
+ * | SRC |  Type  | LEN | SEQ_| CRC | Status |  Data  |
  * |_____|________|_____|_____|_____|________|________|
  *   1B      1B     2B    2B     4B     1B       40B
  */
@@ -122,7 +121,7 @@ int
 sbv_ota_msg_send_report (const sbv_ota_upd_status upd_status, uint16_t seq_num,
                          const sbv_ota_fw_metadata_t *fw_metadata, uint16_t timeout_ms);
 int
-sbv_ota_msg_send_cmd (sbv_ota_cmd_t cmd_type, uint16_t seq_num, uint16_t timeout_ms);
+sbv_ota_msg_send_cmd(sbv_device_model_t device, sbv_ota_cmd_t cmd_type, uint16_t seq_num, uint16_t timeout_ms);
 int
 sbv_ota_msg_send_data_header(uint8_t *data, sbv_ota_fw_metadata_t* data_info, uint16_t seq_num, uint16_t timeout_ms);
 int 

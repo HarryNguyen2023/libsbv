@@ -3,7 +3,7 @@
 
 #include "sbv_queue.h"
 
-#define SBV_LOG_MAX_LEN  (40)
+#define SBV_LOG_MAX_LEN  (80)
 
 typedef enum {
     LOG_LEVEL_UNKNOWN,

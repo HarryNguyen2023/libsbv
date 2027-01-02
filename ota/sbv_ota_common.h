@@ -1,6 +1,9 @@
 #ifndef SBV_OTA_COMMON_H
 #define SBV_OTA_COMMON_H
 
+#include "sbv_device_model.h"
+#include "sbv_common_types.h"
+
 // #ifdef STM32F1xx
 #define SBV_OTA_SLOT_NO           2
 #define SBV_OTA_INVALID_SLOT      (0xFFu)
@@ -32,14 +35,8 @@
 #define SBV_OTA_FW_VERSION_LENGTH   20
 #define SBV_OTA_FW_TIME_LENGTH      20
 
-#define SVB_OTA_SEQ_DUP             (-3)
+#define SBV_OTA_SEQ_DUP             (-3)
 #define SVB_OTA_PKT_TYPE_MISMATCH   (-4)
-
-typedef struct sbv_ota_fw_version_t {
-  uint8_t  major;   // A
-  uint8_t  minor;   // B
-  uint16_t build;   // CDEF
-} sbv_ota_fw_version_t;
 
 typedef enum sbv_ota_upd_status {
 	SBV_OTA_UPD_SUCCESS,
@@ -102,6 +99,12 @@ typedef struct sbv_ota_ipc_t {
   sbv_rtos_queue_handle_t to_slave_fsm;
   sbv_rtos_queue_handle_t to_master_fsm;
 } sbv_ota_ipc_t;
+
+typedef struct __attribute__ ((packed)) {
+  sbv_ota_fw_version_t      version;
+  sbv_rtc_date_t            last_udp_date;
+  sbv_rtc_time_t            last_udp_time;
+} sbv_ota_device_fw_status_t;
 
 int
 sbv_ota_erase_flash_data (uint32_t page_addr, uint16_t pages_num);

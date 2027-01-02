@@ -26,7 +26,7 @@ sbv_ota_msg_hw_cb_t sbv_ota_msg_hw_cb = {
 };
 
 static int
-sbv_ota_msg_send (uint8_t *data, uint16_t length, uint16_t timeout_ms) {
+sbv_ota_msg_send_device(sbv_device_model_t device, uint8_t *data, uint16_t length, uint16_t timeout_ms) {
     // if (sbv_ota_msg_hw_cb.sbv_ota_msg_send) {
     //     // When sending OTA msg via UART, the first parameters will be ignored
     //     return (sbv_ota_msg_hw_cb.sbv_ota_msg_send) (SBV_CAN_MSG_OTA, data, length, timeout_ms);
@@ -54,7 +54,7 @@ sbv_ota_msg_send_resp (uint8_t resp_type, uint16_t seq_num, uint16_t timeout_ms)
         return SBV_ERROR;
     }
 
-    resp_pkt.h.sof 			= SBV_OTA_SOF;
+    resp_pkt.h.src_device 	= self_device_id;
     resp_pkt.h.packet_type 	= SBV_OTA_PACKET_TYPE_RESPONSE;
     resp_pkt.h.length       = SBV_OTA_RESP_PACKET_LEN;
     resp_pkt.h.seq_num      = seq_num;
@@ -78,7 +78,7 @@ sbv_ota_msg_send_report (const sbv_ota_upd_status upd_status, uint16_t seq_num,
 
     memset(&report_pkt, 0, sizeof(sbv_ota_report_pkt_t));
 
-    report_pkt.h.sof 			= SBV_OTA_SOF;
+    report_pkt.h.src_device 	= self_device_id;
     report_pkt.h.packet_type 	= SBV_OTA_PACKET_TYPE_REPORT;
     report_pkt.h.length         = SBV_OTA_REP_PACKET_LEN;
     report_pkt.h.seq_num        = seq_num;
@@ -93,11 +93,11 @@ sbv_ota_msg_send_report (const sbv_ota_upd_status upd_status, uint16_t seq_num,
 }
 
 int
-sbv_ota_msg_send_cmd (sbv_ota_cmd_t cmd_type, uint16_t seq_num, uint16_t timeout_ms) {
+sbv_ota_msg_send_cmd(sbv_device_model_t device, sbv_ota_cmd_t cmd_type, uint16_t seq_num, uint16_t timeout_ms) {
     uint32_t pkt_crc;
 	sbv_ota_cmd_pkt_t cmd_pkt;
 
-    cmd_pkt.h.sof 			= SBV_OTA_SOF;
+    cmd_pkt.h.src_device 	= self_device_id;
     cmd_pkt.h.packet_type 	= SBV_OTA_PACKET_TYPE_CMD;
     cmd_pkt.h.length        = SBV_OTA_CMD_PACKET_LEN;
     cmd_pkt.h.seq_num       = seq_num;
@@ -107,7 +107,7 @@ sbv_ota_msg_send_cmd (sbv_ota_cmd_t cmd_type, uint16_t seq_num, uint16_t timeout
 	pkt_crc = sbv_ota_frame_crc((uint8_t *)&cmd_pkt, sizeof(sbv_ota_cmd_pkt_t));
     cmd_pkt.h.crc = pkt_crc;
 
-    return sbv_ota_msg_send((uint8_t *)&cmd_pkt, sizeof(sbv_ota_cmd_pkt_t), timeout_ms);
+    return sbv_ota_msg_send(device, (uint8_t *)&cmd_pkt, sizeof(sbv_ota_cmd_pkt_t), timeout_ms);
 }
 
 int
@@ -124,7 +124,7 @@ sbv_ota_msg_send_data_header(uint8_t *data, sbv_ota_fw_metadata_t* data_info, ui
         return SBV_ERROR;
     }
 
-    header_pkt.h.sof           = SBV_OTA_SOF;
+    header_pkt.h.src_device    = self_device_id;
     header_pkt.h.packet_type   = SBV_OTA_PACKET_TYPE_HEADER;
     header_pkt.h.length        = SBV_OTA_HEADER_PACKET_LEN;
     header_pkt.h.seq_num       = seq_num;
@@ -159,7 +159,7 @@ sbv_ota_msg_send_data_frame(uint8_t *data, uint32_t data_length, uint16_t seq_nu
         return SBV_ERROR;
     }
 
-    data_pkt->h.sof           = SBV_OTA_SOF;
+    data_pkt->h.src_device    = self_device_id;
     data_pkt->h.packet_type   = SBV_OTA_PACKET_TYPE_DATA;
     data_pkt->h.length        = data_length;
     data_pkt->h.seq_num       = seq_num;
@@ -189,21 +189,21 @@ ERR:
 }
 
 int
-sbv_ota_packet_header_validate (sbv_ota_pkt_common_header_t *header, uint8_t packet_type) {
+sbv_ota_packet_header_validate(sbv_ota_pkt_common_header_t *header, uint8_t packet_type) {
     uint16_t pkt_default_length;
 
     if (! header) {
-        LOG_ERROR ("Invalid OTA packet input: header of packet is nil");
+        LOG_ERROR("Invalid OTA packet input: header of packet is nil");
         return SBV_ERROR;
     }
 
-    if(header->sof != SBV_OTA_SOF) {
-        LOG_ERROR ("Invalid OTA packet header field, sof=%u which must be %u", header->sof, SBV_OTA_SOF);
+    if(! (sbv_device_model_is_device_valid(header->src_device))) {
+        LOG_ERROR("Invalid OTA packet src device=%d", header->src_device);
         return SBV_ERROR;
     }
 
     if (header->length == 0 || header->length > SBV_OTA_DATA_MAX_SIZE) {
-        LOG_ERROR ("Invalid OTA packet length, length=%u, maximum allowable length=%u", header->length, SBV_OTA_DATA_MAX_SIZE);
+        LOG_ERROR("Invalid OTA packet length, length=%u, maximum allowable length=%u", header->length, SBV_OTA_DATA_MAX_SIZE);
         return SBV_ERROR;
     }
 
@@ -220,7 +220,7 @@ sbv_ota_packet_header_validate (sbv_ota_pkt_common_header_t *header, uint8_t pac
     case SBV_OTA_PACKET_TYPE_REPORT:
         pkt_default_length = SBV_OTA_REP_PACKET_LEN;
         break;
-    
+
     default:
         pkt_default_length = 0;
         break;
@@ -333,7 +333,7 @@ sbv_ota_msg_rx_data_packet_validate (sbv_ota_data_pkt_t* data_pkt, uint16_t pkt_
 }
 
 int
-sbv_ota_msg_rx_resp_packet_validate (sbv_ota_resp_pkt_t* resp_pkt, uint16_t* seq_num) {
+sbv_ota_msg_rx_resp_packet_validate(sbv_ota_resp_pkt_t* resp_pkt, uint16_t* seq_num) {
     int ret;
     uint32_t pkt_crc, new_crc;
 
@@ -344,26 +344,22 @@ sbv_ota_msg_rx_resp_packet_validate (sbv_ota_resp_pkt_t* resp_pkt, uint16_t* seq
     resp_pkt->h.crc = 0;
     new_crc         = sbv_ota_frame_crc((uint8_t *)resp_pkt, sizeof(sbv_ota_resp_pkt_t));
     if(pkt_crc != new_crc) {
-        LOG_ERROR ("Invalid OTA response packet CRC, calculated crc=%x, expected crc=%x", new_crc, pkt_crc);
-        goto ERR_EXIT;
+        LOG_ERROR ("Invalid OTA response packet CRC, calculated=%x, expected=%x", new_crc, pkt_crc);
+        return SBV_ERROR;
     }
 
-    ret = sbv_ota_seq_num_validate (seq_num, resp_pkt->h.seq_num, SBV_OTA_RESP_PACKET_LEN);
+    ret = sbv_ota_seq_num_validate(seq_num, resp_pkt->h.seq_num, SBV_OTA_RESP_PACKET_LEN);
     if (ret != SBV_OK) {
-        LOG_ERROR ("Failed to validate the sequence number of OTA response packet");
+        LOG_ERROR ("Invalid sequence number of OTA response packet");
         return ret;
     }
 
-    return 0;
-
-ERR_EXIT:
-    return SBV_ERROR;
+    return SBV_OK;
 }
 
 int
-sbv_ota_msg_rx_report_packet_validate (sbv_ota_report_pkt_t* report_pkt, uint16_t* seq_num) {
+sbv_ota_msg_rx_report_packet_validate(sbv_ota_report_pkt_t* report_pkt, uint16_t* seq_num) {
     int ret;
-    uint16_t expected_seq_num;
     uint32_t pkt_crc, new_crc;
 
     if (! report_pkt)
@@ -373,20 +369,17 @@ sbv_ota_msg_rx_report_packet_validate (sbv_ota_report_pkt_t* report_pkt, uint16_
     report_pkt->h.crc  = 0;
     new_crc            = sbv_ota_frame_crc((uint8_t *)report_pkt, sizeof(sbv_ota_report_pkt_t));
     if(pkt_crc != new_crc) {
-        LOG_ERROR ("Invalid OTA report packet CRC, calculated crc=%x, expected crc=%x", new_crc, pkt_crc);
-        goto ERR_EXIT;
+        LOG_ERROR ("Invalid OTA report packet CRC, calculated=%x, expected=%x", new_crc, pkt_crc);
+        return SBV_ERROR;
     }
 
-    ret = sbv_ota_seq_num_validate (seq_num, report_pkt->h.seq_num, SBV_OTA_REP_PACKET_LEN);
+    ret = sbv_ota_seq_num_validate(seq_num, report_pkt->h.seq_num, SBV_OTA_REP_PACKET_LEN);
     if (ret != SBV_OK) {
-        LOG_ERROR ("Failed to validate the sequence number of OTA report packet");
+        LOG_ERROR ("Invalid sequence number of OTA report packet");
         return ret;
     }
 
-    return 0;
-
-ERR_EXIT:
-    return SBV_ERROR;
+    return SBV_OK;
 }
 
 int
@@ -412,7 +405,7 @@ sbv_ota_msg_get_rcv_data (void *queue_instance, sbv_cqbuff *queue,
         }
     }
 
-    if(sbv_cqbuff_get_size (queue) < data_size) {
+    if(sbv_cqbuff_get_size(queue) < data_size) {
         LOG_ERROR ("Failed to read %u bytes of OTA msg", data_size);
         goto ERR_EXIT;
     }
@@ -431,8 +424,8 @@ ERR_EXIT:
 }
 
 int
-sbv_ota_send_resp_with_retry (uint8_t resp_type, uint16_t seq_num,
-                              uint8_t retry_num, uint16_t timeout_ms) {
+sbv_ota_send_resp_with_retry(uint8_t resp_type, uint16_t seq_num,
+                             uint8_t retry_num, uint16_t timeout_ms) {
     uint8_t i;
     uint32_t start_tick = sbv_rtos_get_tick();
     int ret = SBV_OK;
@@ -449,9 +442,9 @@ sbv_ota_send_resp_with_retry (uint8_t resp_type, uint16_t seq_num,
 }
 
 int
-sbv_ota_send_report_with_retry (const sbv_ota_upd_status upd_status,
-                                const sbv_ota_fw_metadata_t *fw_metadata,
-                                uint16_t seq_num, uint8_t retry_num, uint16_t timeout_ms) {
+sbv_ota_send_report_with_retry(const sbv_ota_upd_status upd_status,
+                               const sbv_ota_fw_metadata_t *fw_metadata,
+                               uint16_t seq_num, uint8_t retry_num, uint16_t timeout_ms) {
     uint8_t i;
     uint32_t start_tick = sbv_rtos_get_tick();
     int ret = SBV_OK;

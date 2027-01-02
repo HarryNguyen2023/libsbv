@@ -93,7 +93,7 @@ char sbv_task_names[SBV_TASK_MAX][SBV_MAX_TASK_NAME_LEN] = {
     "Control",
     "OTA Master",
     "OTA Slave",
-    "OTA Update",
+    "OTA FW Download",
     "Wifi",
     "Debugger",
     "Can Proxy",

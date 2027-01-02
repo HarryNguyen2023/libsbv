@@ -235,11 +235,8 @@ sbv_can_proxy_main_loop(void *param) {
     uint16_t can_rcv_bytes;
     sbv_rtos_tick_type_t task_delay_tick;
     sbv_can_msg_t can_msg;
-    sbv_rtos_queue_handle_t queue;
     
     task_delay_tick = sbv_rtos_ms_to_tick(SBV_CAN_PROXY_DELAY_MS);
-
-    queue = sbv_can_proxy_server.task.rx_queue;
 
     LOG_INFO("Can Proxy task starting up...");
 
@@ -252,7 +249,8 @@ sbv_can_proxy_main_loop(void *param) {
         }
 
         // Receive queue messages from internal tasks
-        ret = sbv_queue_rcv_msg(queue, &can_msg, SBV_CAN_PROXY_QUEUE_RCV_TIMEOUT_MS);
+        ret = sbv_queue_rcv_msg(SBV_TASK_CAN_PROXY, &can_msg,
+                                SBV_CAN_PROXY_QUEUE_RCV_TIMEOUT_MS);
         if (ret == SBV_OK) {
             sbv_can_proxy_fwd_handle_internal_msg(&can_msg);
         }
@@ -297,7 +295,10 @@ sbv_can_proxy_server_init(uint32_t stack_depth, uint32_t* stack_buffer,
     sbv_log_set_task_log_level(SBV_TASK_CAN_PROXY, LOG_LEVEL_INFO);
 
     // Initiate the rx queue
-    ret = sbv_queue_task_queue_create(SBV_TASK_CAN_PROXY, SBV_CAN_PROXY_QUEUE_DEPTH, SBV_CAN_PROXY_QUEUE_SIZE);
+    ret = sbv_queue_task_queue_create(SBV_TASK_CAN_PROXY,
+                                      SBV_CAN_PROXY_QUEUE_DEPTH,
+                                      SBV_CAN_PROXY_QUEUE_SIZE,
+                                      SBV_QUEUE_ITEM_TYPED);
     if (ret != SBV_OK) {
         goto DE_INIT;
     }

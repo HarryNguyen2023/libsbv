@@ -333,7 +333,6 @@ sbv_ota_seq_num_validate (uint16_t* curr_seq_num, uint16_t new_seq_num, uint16_t
     uint16_t expected_seq_num;
 
     if (! curr_seq_num) {
-        LOG_ERROR ("Invalid input: current sequence number is nil");
         return SBV_ERROR;
     }
 
@@ -343,10 +342,10 @@ sbv_ota_seq_num_validate (uint16_t* curr_seq_num, uint16_t new_seq_num, uint16_t
         *curr_seq_num = expected_seq_num;
         return SBV_OK;
     }
-    
+
     if (new_seq_num == *curr_seq_num) {
-        LOG_WARN ("Rcv duplicated msg, current sequence number equal new sequence number=%u", new_seq_num);
-        return SVB_OTA_SEQ_DUP;
+        LOG_WARN ("Duplicated msg, current sequence num = new sequence num=%u", new_seq_num);
+        return SBV_OTA_SEQ_DUP;
     }
 
     return SBV_ERROR;

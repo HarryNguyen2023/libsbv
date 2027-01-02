@@ -86,9 +86,12 @@ sbv_logger_init(uint32_t stack_depth, uint32_t* stack_buffer, uint32_t priority,
     sbv_log_set_task_log_level(SBV_TASK_LOGGER, LOG_LEVEL_INFO);
 
     // Initiate the rx queue
-    ret = sbv_queue_task_queue_create(SBV_TASK_LOGGER, SBV_LOGGER_QUEUE_DEPTH, SBV_LOGGER_QUEUE_SIZE);
+    ret = sbv_queue_task_queue_create(SBV_TASK_LOGGER,
+                                      SBV_LOGGER_QUEUE_DEPTH,
+                                      SBV_LOGGER_QUEUE_SIZE,
+                                      SBV_QUEUE_ITEM_TYPED);
     if (ret != SBV_OK) {
-        return SBV_ERROR;
+        goto DE_INIT;
     }
 
     sbv_logger_task.task.rx_queue = sbv_get_task_queue(SBV_TASK_LOGGER);
@@ -141,16 +144,14 @@ sbv_logger_deinit(void) {
 void
 sbv_logger_main_loop(void* param) {
     int ret;
-    sbv_rtos_queue_handle_t queue;
     sbv_log_msg_t log_msg;
-
-    queue = sbv_logger_task.task.rx_queue;
 
     LOG_INFO("Logger task starting up...");
 
     for (;;) {
         // Waiting for receiving logger msg from other tasks
-        ret = sbv_queue_rcv_msg(queue, &log_msg, SBV_LOGGER_QUEUE_RCV_TIMEOUT_MS);
+        ret = sbv_queue_rcv_msg(SBV_TASK_LOGGER, &log_msg,
+                                SBV_LOGGER_QUEUE_RCV_TIMEOUT_MS);
         if (ret != SBV_OK) {
             continue;
         }
